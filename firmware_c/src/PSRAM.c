@@ -27,6 +27,7 @@
 #include "PSRAM.h"
 
 #include <stdio.h>
+#include <stdint.h>
 #include "pico/stdlib.h"
 #include "hardware/gpio.h"
 #include "hardware/structs/ioqspi.h"
@@ -44,8 +45,12 @@ static size_t __no_inline_not_in_flash_func(psram_detect)(void) {
     // Need to poll for the cooldown on the last XIP transfer to expire
     // (via direct-mode BUSY flag) before it is safe to perform the first
     // direct-mode operation
-    while ((qmi_hw->direct_csr & QMI_DIRECT_CSR_BUSY_BITS) != 0) {
+
+    uint32_t timeout = 100000;  // arbitrary generous bound, see note below
+    while ((qmi_hw->direct_csr & QMI_DIRECT_CSR_BUSY_BITS) != 0 && --timeout) {
     }
+    if (timeout == 0) return 0; // bail out
+
 
     // Exit out of QMI in case we've inited already
     qmi_hw->direct_csr |= QMI_DIRECT_CSR_ASSERT_CS1N_BITS;
@@ -53,8 +58,10 @@ static size_t __no_inline_not_in_flash_func(psram_detect)(void) {
     // Transmit as quad.
     qmi_hw->direct_tx = QMI_DIRECT_TX_OE_BITS | QMI_DIRECT_TX_IWIDTH_VALUE_Q << QMI_DIRECT_TX_IWIDTH_LSB | 0xf5;
 
-    while ((qmi_hw->direct_csr & QMI_DIRECT_CSR_BUSY_BITS) != 0) {
+    timeout = 100000;
+    while ((qmi_hw->direct_csr & QMI_DIRECT_CSR_BUSY_BITS) != 0 && --timeout) {
     }
+    if (timeout == 0) return 0; // bail out
 
     (void)qmi_hw->direct_rx;
 
@@ -72,11 +79,15 @@ static size_t __no_inline_not_in_flash_func(psram_detect)(void) {
             qmi_hw->direct_tx = 0xff;
         }
 
-        while ((qmi_hw->direct_csr & QMI_DIRECT_CSR_TXEMPTY_BITS) == 0) {
+        timeout = 100000;
+        while ((qmi_hw->direct_csr & QMI_DIRECT_CSR_TXEMPTY_BITS) == 0 && --timeout) {
         }
+        if (timeout == 0) return 0; // bail out
 
-        while ((qmi_hw->direct_csr & QMI_DIRECT_CSR_BUSY_BITS) != 0) {
+        timeout = 100000;
+        while ((qmi_hw->direct_csr & QMI_DIRECT_CSR_BUSY_BITS) != 0 && --timeout) {
         }
+        if (timeout == 0) return 0; // bail out
 
         if (i == 5) {
             kgd = qmi_hw->direct_rx;
@@ -123,16 +134,28 @@ size_t __no_inline_not_in_flash_func(psram_bringup)(unsigned int cs_pin) {
     qmi_hw->direct_csr = 10 << QMI_DIRECT_CSR_CLKDIV_LSB |
         QMI_DIRECT_CSR_EN_BITS |
         QMI_DIRECT_CSR_AUTO_CS1N_BITS;
-    while (qmi_hw->direct_csr & QMI_DIRECT_CSR_BUSY_BITS) {
+
+    uint32_t timeout = 100000;
+    while (qmi_hw->direct_csr & QMI_DIRECT_CSR_BUSY_BITS && --timeout) {
+    }
+    if (timeout == 0) { // bail out
+        restore_interrupts(intr_stash);
+        return 0;
     }
 
     // Enable QPI mode on the PSRAM
     const uint CMD_QPI_EN = 0x35;
+
     qmi_hw->direct_tx = QMI_DIRECT_TX_NOPUSH_BITS | CMD_QPI_EN;
 
-    while (qmi_hw->direct_csr & QMI_DIRECT_CSR_BUSY_BITS) {
+    timeout = 100000;
+    while (qmi_hw->direct_csr & QMI_DIRECT_CSR_BUSY_BITS && --timeout) {
     }
-
+    if (timeout == 0) { // bail out
+        restore_interrupts(intr_stash);
+        return 0;
+    }
+    
     // Set PSRAM timing for APS6404
     //
     // Using an rxdelay equal to the divisor isn't enough when running the APS6404 close to 133MHz.
