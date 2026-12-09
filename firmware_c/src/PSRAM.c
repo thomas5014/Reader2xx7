@@ -24,6 +24,28 @@
 // ID via printf, call it after stdio_init_all() (and its settle delay)
 // if you want to actually see that line, same as every other driver's
 // init print in main.c.
+//
+// KNOWN ISSUE, unresolved (2026-12): on some cold boots, execution hangs
+// completely inside psram_detect()/psram_bringup(), before any of its
+// printf's ever appear -- confirmed (via a GPIO/LED probe placed after
+// this call) to be a genuine CPU stall, not just a USB-CDC/printf
+// transport issue. All six busy-wait loops in this file are already
+// bounded with a software iteration counter (see `timeout` below), but
+// that fix had zero effect on this symptom -- which rules out "a status
+// bit never clears" as the cause, since a bounded spin on that would
+// bail out in microseconds, not hang for seconds. The likely remaining
+// explanation is a stall at the bus level itself (the CPU's read of a
+// qmi_hw register never completing), which no software timeout can
+// catch, since the loop body never finishes an iteration to begin with.
+// Also ruled out: PSRAM being left in a bad state by a previously
+// interrupted transaction, recoverable only by a true power-cycle --
+// tested via a genuine full power removal (not just the RUN-pin reset,
+// and not just this board's power-switch, which is soft-latched through
+// an LTC2954 and may not fully discharge the rails on a quick toggle),
+// and the hang still recurs intermittently even then. Root cause not
+// yet found; would need a scope/logic analyzer on the QMI/PSRAM CS1 and
+// SCLK lines during a hang to go further. For now: just a known quirk,
+// recoverable by retrying the reset/power-cycle a few times.
 #include "PSRAM.h"
 
 #include <stdio.h>
@@ -45,6 +67,10 @@ static size_t __no_inline_not_in_flash_func(psram_detect)(void) {
     // Need to poll for the cooldown on the last XIP transfer to expire
     // (via direct-mode BUSY flag) before it is safe to perform the first
     // direct-mode operation
+
+    // While functioning 80-90% of the time, there are still times when the
+    // the psram during starting power up and init will get caught in a dead loop.
+    // with timers and interrupts being ingored for the most part a simple count down is the easiest way to break out
 
     uint32_t timeout = 100000;  // arbitrary generous bound, see note below
     while ((qmi_hw->direct_csr & QMI_DIRECT_CSR_BUSY_BITS) != 0 && --timeout) {
@@ -124,6 +150,9 @@ size_t __no_inline_not_in_flash_func(psram_bringup)(unsigned int cs_pin) {
     uint32_t intr_stash = save_and_disable_interrupts();
 
     size_t psram_size = psram_detect();
+
+    printf("psram bringup debug, psram detect passed\n");
+    sleep_ms(100);
 
     if (!psram_size) {
         restore_interrupts(intr_stash);
