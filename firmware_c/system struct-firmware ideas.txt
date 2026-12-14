@@ -1,0 +1,286 @@
+// This is a general mapping of the ereader system I am developing.
+// while the general structure has been made, quite a bit of it also just aspirational at the present
+// they are just ideas I hope to sometime implement
+// I was thinking of marking them as such, but I have not and am too lazy to do so now
+
+Battery/Power:
+    when sysv exceeds 4.2v:
+        show as conencted to usb
+        check mcu and acc for temp increasse, there should be some after a while.
+            more noticable when voltage is lower
+    see if you can pull usb connected state from wireless module
+    track power-off to power-on v diffs
+    have clock based interrupt system for:
+        discharge data/graph
+        running power consumption
+        calculated cell-cycles count
+        'health' tracking
+    low cell voltage/percent banner
+    prob no change but can toggle haptic driver en 
+
+Backlight:
+    auto dimming:
+        watchdog ~30s idle off
+        return to higher state when accel interrupt
+    start up to ~60% duty cycle
+    make more linear brightness control with strength out to percent
+    screen sleep - side button interrupt -- tripple click?
+
+Wireless:
+    pins:
+        WL_ON
+        WL_D
+        WL_CS
+        WL_CLK
+    auto off
+    over air firware update?
+    power modes
+    bluetooth:
+        music mode - switch visual media to audio
+        phone pairing
+    power monitering - consumption
+    basic browsing of web
+
+Jpeg:
+    quality:
+        either at or below the 480 width or 800 height limit
+        4:2:0 - 4l 1c 0?
+        maybe depenting on real decode time could increase resolution for rescaleableness
+    circular buffer:
+        aim for ~24fps scroll
+        ~4-6mb in psram:
+            interreger multiple of frames(480*800*2b)
+            3,840,000mb - 5, 6,144,000 - 8
+            ~24ms to pull and push to panel - conservative ~40 fps 
+        core two push in with processed blocks:
+            psram blocking
+            handles reading from sdio sdcard   
+    thumb nails
+    scrolling content - manhwa
+    paged content     - manga
+
+System status modes(overlaping/round robin/idk):
+    charging
+    done charging
+    error
+    firware load
+    low power
+    wireless active
+    sd missing:
+        firware no dect
+        physical no dect
+        
+Scard:
+    detect  pin on gpio21 - trigger reinit when card is put back
+    command pin on gpio22
+    clock   pin on gpio23
+    sdio qpsi like interface - gpio24-27
+    frequency:
+        20mhz standard
+        could go to ~30-40mhz
+    using pio state machine on PIO0
+    data purge:
+        SDIO: card ready, 62333952 sectors
+        SDIO A/B: WITHOUT CMD6: 2048 KB in 256 ms (7.81 MB/s) crc=0 data_to=0 cmd_to=0 other=0 read_retries=0 read_fails=0
+        enable_high_speed: switched to high-speed mode (50 MHz nominal)
+        SDIO A/B: WITH CMD6 (high-speed): 2048 KB in 112 ms (17.86 MB/s) crc=0 data_to=0 cmd_to=0 other=0 read_retries=0 read_fails=0
+
+Cores/Hardware Blocks:
+    C0:
+        outputs:
+            lvgl ui drawing:
+                double buffers - send one draw the other
+            neopixel indicator:
+                system status - red: smth fcked, blue: charging, green: done charging    -- should go into battery sect prob
+                customizable - set up system state triggers
+                fun rainbows
+            haptic buzzing:
+                trigger on imputs
+                timers maybe
+        interrupts:
+            touch:
+                lvgl doesn't use
+                wake from dim mode
+            accel:
+                shake wake
+            rtc:
+                deepsleep wakeup
+                10 min sys off
+            side button:
+                single - double - tripple:
+                    quick sleep
+                    settings drop down:
+                        ignore touch and shake inters
+                        brightness
+                    mode switch
+                    shortcut
+                no long click :(                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 )    didn't like the weird syntax coloring
+        display writing:
+            sio: bit bagging for solid colors
+            dma-pio: bytearray/buffer to buffer - no direct cpu overhead
+        general everything
+    C1:
+        jpeg decode:
+            interp rescaling
+            4:2:0
+            blocked or by row
+        pdf processing:
+            yes...
+        sdio:
+            fs handling
+            generator system - c0 asks c1 pulls
+            writing 
+    DMA(channels 0-16):
+        is fluid and hard to say what is on what
+    (the pio can change a bit depending how everything gets intiialized)
+    (each has three state machines)
+    (limit of 32 instrustion at once per pio block)
+    PIO0:
+        sdio    - sdcard
+    PIO1:
+        nt35510 - display
+    PIO2:
+        ws2818  - neopixel
+        cyw43   - wireless
+    I2C0(gpio28-29):
+        rtc:
+            timekeeping
+            internal resync
+            has interrupt on gpio 42
+        ina:
+            system current 3:1 div
+            system voltage 3:1 div
+        haptic:
+            linear resonant accuator
+            has en pin - kinda wastefull - gpio41
+        io multiplexer:
+            gpio 43
+            broken out to backside of board
+    I2C1(gpio30-31):
+        touch panel:
+            capacitive
+            interrupt on gpio32
+            reset pin on gpio33
+        accelerometer:
+            has temperature sensor
+            interrupt on gpio35
+            second broken out to tp on backside
+    ADC:
+        Bat voltage - gpio45
+        Sys voltage - gpio46
+    PWM:
+        Backlight:
+            50khz   - gpio20
+    XIP:
+        qspi bus for memory devices
+        has 4kb cache
+        Flash:
+            default connected
+        PSRAM:
+            en on gpio47
+    SIO:
+        single cycle io 
+        handles core to core communication
+        interp:
+            the interpolators - idk look them up again
+            sound processing
+            this is like a specialized alu sorta (ACCUM0/1 + BASE0/1/2)
+    GPIO(0-47):
+        gpio0-19    - 16bit rgb panel               -
+        gpio20      - backlight pwm                 -
+        gpio21-27   - sdcard                        - inter(ish)
+        gpio28-29   - I2C0                          -
+        gpio30-31   - I2C1                          -
+        gpio32      - tp interrupt                  - inter
+        gpio33      - tp reset                      -
+        gpio34      - side button interrupt         - inter
+        gpio35      - accel interrupt               - inter
+        gpio36-39   - wireless module pio           -
+        gpio40      - sys pwr off interrupt         -
+        gpio41      - haptic en                     -
+        gpio42      - rtc interrupt                 - inter
+        gpio43      - io multipexer pin             - inter
+        gpio44      - neopixel pio                  -
+        gpio45-46   - voltage measurers ADC         -
+        gpio47      - psram en xip level control    -
+
+Memory:
+    SRAM:   - return for stack and heap assesment -- he means he needs to recheck how all this works again
+        small framebuffers
+        hot loop code
+        decoder scripts
+        any mid and long lived objects
+    PSRAM: -- loves to fuckign hangs sometimes
+        Jpeg              - ring buffer
+        large text blocks - xhtml, txt, etc
+        cached fs         - directories, paths - sorted
+        low access bufs   - other data
+    Flash(nor):
+        firmware          - compiled image
+        logging           - errors with time stamps, battery, usage stats, etc
+    SD:
+        longer term logging
+        media storage:
+            text
+            images:
+                jpeg - usually in the 4:2:1 format for decode ease
+                raw  - little-endian 16bit bytearrays
+            pdfs - (requires more encode method understanding):
+                either just text
+                though depending mabye some more advanced rendering later on
+            music - (requires more encode method understanding):
+                mp3
+                wav - ig it's like the raw bytearry of music formats
+            corrupted partitions (joke)
+
+########################################################################################
+# Future possible rewiring ideas: - pcb level
+########################################################################################
+
+Interrupts:
+    PCF8575 pin moves:
+        pins:
+            sd detect   
+            haptic en
+            rtc
+            side button
+            accelerometer
+        adds in i2c call and recieve
+        fine for HID pins - slow doesn't matter much
+    free space for bare gpios - i3c?
+
+Wireless:
+    gspi to sdio: - HIGH effort
+        maybe share bus with sd card sdio
+        needs an entire rework of the interfaces backend - pico sdk doesn't currently support this
+    
+Shifting spot:
+    40pin zif connector to the left by ~1mm
+    push wireless even more out to put more distance between the antena and the metal frame of the display
+
+Sd card socket:
+    maybe see if you can find socket with pin out on back or one where I dont have to ignore the keepout area when designing
+    either:
+        push placement out by 2-3mm
+    or:
+        expand size of board by 1-3mm
+        and replace push-pull socket for push-push - wider but easier removel(removeal?)
+
+General revisions:
+    make not size critical componets size 0402 or 0603 rather than the current 0201
+    button solder points larger
+    signal vias have neighborning grounding vias
+    not super necessary but move flash to top side
+    possibly better switching battery chip, the bq24 gets quite warm - prob fine as it is though
+
+ADC:
+    with shifted interrupts have third sensor switch for 3v3 rail
+
+Sdio:
+    looking into level shift for higher speeds
+    maybe have secondary device on sdio bus - emmc
+
+Test points:
+    add one for neopixel output - jsut cuz
+    backlight cathode
+    

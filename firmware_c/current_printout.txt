@@ -1,0 +1,79 @@
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+start up system clock: 150mhz/nBringing up PSRAM...
+PSRAM ID: kgd=0x5d eid=0x53
+psram bringup debug, psram detect ppsram_brignup done, size: 8388608
+psram readback: 0x42
+nt35510_init done
+cst3240_init done
+ws2818_init done
+setting color...
+color set to red
+init writes done
+lis2dw12_init done
+x: -129, y: -731, z: 4114 
+sdio_sdcard_init: starting SD card init (0, 0)
+sdcard_init: ocr=0xc0ff8000 is_sdhc=1
+sdcard_init: CID MID=0x03 OID=SD PNM=SD32G PRV=8.5
+sdcard_init: CID raw: 03 53 44 53 44 33 32 47 85 5c 03 0b a2 01 5c 19
+sdcard_init: rca=0xaaaa0000 CMD3_status=0x0520
+sdcard_init: CSD ver=1 TRAN_SPEED=0x32 CCCL=0x5b5 sectors=62333952
+sdcard_init: CSD raw: 40 0e 00 32 5b 59 00 00 ed c8 7f 80 0a 40 40 c3
+sdcard_init: CMD7 reply=0x00000700
+sdcard_init: ACMD42 reply=0x00000920
+sdcard_init: CMD55 reply=0x00000920 (APP_CMD=1)
+sdcard_init: ACMD6 reply=0x00000920 (ILLEGAL_CMD=0)
+sdcard_init: CMD16 reply=0x00000900
+sdcard_init: GPIO after ACMD6/CMD16: CLK=0 CMD=1 D0=1 D1=1 D2=1 D3=1
+sdcard_init: SCR st=0 raw: 02 35 80 43 00 00 00 00
+SDIO: card ready, 62333952 sectors
+SDIO A/B: WITHOUT CMD6: 2048 KB in 256 ms (7.81 MB/s) crc=0 data_to=0 cmd_to=0 other=0 read_retries=0 read_fails=0
+enable_high_speed: switched to high-speed mode (50 MHz nominal)
+SDIO A/B: WITH CMD6 (high-speed): 2048 KB in 112 ms (17.86 MB/s) crc=0 data_to=0 cmd_to=0 other=0 read_retries=0 read_fails=0
+Mounting sd card:
+sdio_sdcard_init: starting SD card init (0, 0)
+sdcard_init: ocr=0xc0ff8000 is_sdhc=1
+sdcard_init: CID MID=0x03 OID=SD PNM=SD32G PRV=8.5
+sdcard_init: CID raw: 03 53 44 53 44 33 32 47 85 5c 03 0b a2 01 5c 19
+sdcard_init: rca=0xaaaa0000 CMD3_status=0x0520
+sdcard_init: CSD ver=1 TRAN_SPEED=0x32 CCCL=0x5b5 sectors=62333952
+sdcard_init: CSD raw: 40 0e 00 32 5b 59 00 00 ed c8 7f 80 0a 40 40 c3
+sdcard_init: CMD7 reply=0x00000700
+sdcard_init: ACMD42 reply=0x00000920
+sdcard_init: CMD55 reply=0x00000920 (APP_CMD=1)
+sdcard_init: ACMD6 reply=0x00000920 (ILLEGAL_CMD=0)
+sdcard_init: CMD16 reply=0x00000900
+sdcard_init: GPIO after ACMD6/CMD16: CLK=0 CMD=1 D0=1 D1=1 D2=1 D3=1
+sdcard_init: SCR st=0 raw: 02 35 80 43 00 00 00 00
+Mount result: 0 - 1
+Opening dir
+Printing dir contents:
+  .Spotlight-V100
+  hellow_w.py
+  __init__.py
+  .Trashes
+  Novels
+  Settings.json
+  DBROOT
+  record
+  ._Settings.json
+  .fseventsd
+  Novels1
+  burto.raw_480-700.raw
+  image1-2.jpg
+  Wallpapers
+  burto_480-700.raw
+  berto_480-700.raw
+  bertto_480-700.raw
+  speedtest.bin
+  image1.jpg
+  ._image1-2.jpg
+Closing link to dir
+drv2605l_init done
+RTC: 2000-01-08 00:17:50 (weekday 0)
+INA226: bus-v: 4.400000, shunt-v: 1.287500
+rail voltages: sys rail: 4.391675, bat rail: 2.941479
+lv_init + display + indev done
+demo screen built, entering main loop
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+/////// note, this does not include following interraction printout, which there is much - just didn't want to do it right now
