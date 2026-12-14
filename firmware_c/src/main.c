@@ -31,6 +31,8 @@
 // the existing C code in, write whatever small amount of glue main() needs.
 
 #include <stdio.h>
+#include <string.h>
+#include <math.h>
 
 #include "pico/stdlib.h"
 #include "hardware/pwm.h"
@@ -41,6 +43,7 @@
 #include "cst3240_c/cst3240.h"
 #include "RV3028.h"
 #include "INA226.h"
+#include "BUSADC.h"
 #include "WS2818.h"
 #include "LIS2DW12.h"
 #include "SDIO.h"
@@ -50,7 +53,16 @@
 
 #define PSRAMSC_PIN 47
 
+// cumiliative system power in  mili watt hours
+static float sys_power_total = 0;
+
+// File system objects and save states
+static char cur_path[256] = "/";
+static struct { char name[FF_LFN_BUF + 1]; bool is_dir; } row_info[64]; // max dir size of 46 *could cause issues later with the hundreds dirs
+static lv_obj_t *file_list;   // so the click callback can get back to the list widget
+
 static FATFS fs;
+
 
 #define BACKLIGHT_PIN 20
 #define SYSPWROFF_PIN 40
@@ -66,7 +78,8 @@ static FATFS fs;
 // the DMA finishes) -- deliberately left for later.
 #define LV_BUF_LINES 80
 
-static uint8_t draw_buf[LV_W * LV_BUF_LINES * 2] __attribute__((aligned(64)));
+static uint8_t draw_buf0[LV_W * LV_BUF_LINES * 2] __attribute__((aligned(64)));
+static uint8_t draw_buf1[LV_W * LV_BUF_LINES * 2] __attribute__((aligned(64)));
 
 // --- LVGL <-> hardware glue -------------------------------------------
 
@@ -80,14 +93,35 @@ static uint32_t tick_cb(void) {
 
 // Called by LVGL whenever a rendered area needs to reach the physical
 // screen. Identical in spirit to modlvport.c's flush_cb: hand the pixels to
-// the PIO/DMA driver, block until it's done, then tell LVGL the buffer is
-// free to reuse. The "blocking" part is exactly what double-buffering would
-// remove later.
+// the PIO/DMA driver, return immeadately to leave time for other processes on core0
 static void flush_cb(lv_display_t *disp, const lv_area_t *area, uint8_t *px_map) {
     nt35510_draw_buf_dma(area->x1, area->y1,
                          lv_area_get_width(area), lv_area_get_height(area),
                          (const uint16_t *)px_map);
+}
+
+// checks in on dma rbg writing status
+// if true signals lvgl for flush vacancy
+// may not be used - flaush_wait_cb main func for double buffering
+static void check_flush_state(lv_display_t *disp) {
+    if (!nt35510_draw_buf_dma_poll()) return;
     lv_display_flush_ready(disp);
+}
+
+// LVGL calls this *synchronously* from inside lv_timer_handler() whenever it
+// needs to start flushing the other buffer before this one's DMA has been
+// confirmed done (partial mode draws the screen in multiple buffer-sized
+// strips per refresh, so this fires between strips, not just at idle).
+// Without this, LVGL's own fallback is an unconditional `while(disp->flushing);`
+// which can only be cleared by check_flush_state() above -- but that can't
+// run while we're stuck inside this very call stack, so it deadlocks after
+// exactly one strip. Spinning here on the real poll is safe: it's bounded by
+// how long the DMA actually takes, and LVGL clears disp->flushing itself the
+// moment this returns.
+static void flush_wait_cb(lv_display_t *disp) {
+    while (!nt35510_draw_buf_dma_poll()) {
+        tight_loop_contents();
+    }
 }
 
 // Sends kill interrupt to sys pwr switch
@@ -116,6 +150,7 @@ static void touch_read_cb(lv_indev_t *indev, lv_indev_data_t *data) {
     }
 }
 
+
 static void backlight_init(void) {
     gpio_set_function(BACKLIGHT_PIN, GPIO_FUNC_PWM);
     uint slice = pwm_gpio_to_slice_num(BACKLIGHT_PIN);
@@ -131,6 +166,24 @@ static void backlight_init(void) {
     pwm_set_enabled(slice, true);
 }
 
+// 0 to 1999
+static void backlight_set(uint8_t brightness) {
+    if (!brightness) { // don't want to get lost in the dark
+        float brightness = 0.5f;
+    }
+    int level = round(19.99 * (float)brightness);
+    pwm_set_gpio_level(BACKLIGHT_PIN,level);
+}
+
+// Brightness slider cb, 0-100%
+static void backlight_slide_cb(lv_event_t *e) {
+    lv_obj_t *slider = lv_event_get_target(e);
+    lv_obj_t *label = lv_event_get_user_data(e);
+    uint8_t value = (uint8_t)lv_slider_get_value(slider);
+    lv_label_set_text_fmt(label, "%d%%", value);
+    backlight_set(value);
+}
+
 // --- Demo screen (same widgets as modlvport.c's lvport_demo) -----------
 
 static void btn_event_cb(lv_event_t *e) {
@@ -140,6 +193,8 @@ static void btn_event_cb(lv_event_t *e) {
     lis2dw12_data_t data;
     lis2dw12_get(&data);
     printf("x: %d, y: %d, z: %d \n", data.x, data.y, data.z);
+    printf("INA226: bus-v: %F, shunt-v: %F\n",ina226_bus_voltage(),ina226_shunt_voltage());
+    printf("rail voltages: sys rail: %f, bat rail: %f\n",read_rail_voltage(SYS_RAIL),read_rail_voltage(BAT_RAIL));
 }
 
 static void slider_event_cb(lv_event_t *e) {
@@ -200,7 +255,7 @@ static void color_sliders(lv_obj_t *scr) {
 
         lv_obj_t *val = lv_label_create(scr);
         lv_obj_set_style_text_color(val, lv_color_hex(0xE8ECF0), 0);
-        lv_label_set_text(val, "0%");
+        lv_label_set_text(val, "0%"); // why tf am i using percents on non percent values?!
         lv_obj_align_to(val, slider, LV_ALIGN_OUT_RIGHT_MID, 20, 0);
         lv_obj_add_event_cb(slider, slider_event_cb, LV_EVENT_VALUE_CHANGED, val);
     }
@@ -234,6 +289,109 @@ static void accel_timer_cb(lv_timer_t *timer) {
     if (data.y > max_accs.y) max_accs.y = data.y;
     if (data.z > max_accs.z) max_accs.z = data.z;
     lv_label_set_text_fmt(accel_text, "x:%d y:%d z:%d \nmax: x:%d y:%d z:%d", data.x, data.y, data.z, max_accs.x, max_accs.y, max_accs.z);
+}
+
+static void vpower_timer_cb(lv_timer_t *power) {
+    lv_obj_t *vpower_text = lv_timer_get_user_data(power);
+    // V
+    float bat = read_rail_voltage(BAT_RAIL);
+    float sys = read_rail_voltage(SYS_RAIL);
+    float sys_ina = ina226_bus_voltage();
+    // mV
+    float shunt = ina226_shunt_voltage();
+    // mA
+    float sys_cur = shunt / 0.04;
+    // mW
+    float sys_pow = sys_cur * sys_ina; // this should the higher of the two possible measurements: sys_ina + ~0.03 > sys
+    sys_power_total += sys_pow / 3600; // 3600s in an hour
+    lv_label_set_text_fmt(vpower_text, "Voltages: bat: %.2f, sys: %.2f, ina_sys: %.2f shunt: %.2f \nCurrent: sys: %.1f, Power: sys: %.1f, total: %.1f", bat, sys, sys_ina, shunt, sys_cur, sys_pow, sys_power_total);
+}
+
+static void build_file_list(lv_obj_t *lst);
+
+static void path_asend() {
+    printf("path_asend, current path: %s\n",cur_path);
+    int i = (int)strlen(cur_path) - 1;
+    // march backwards to the previous '/', truncating there. Never touch
+    // index 0 -- if nothing is found above it, we're one level below root
+    // (e.g. "/foo"), so collapse straight back to root instead.
+    for (; i > 0; i--) {
+        if (cur_path[i] == '/') {
+            cur_path[i] = 0;
+            printf("Pre diretory level path: %s\n",cur_path);
+            return;
+        }
+    }
+    cur_path[0] = '/';
+    cur_path[1] = 0;
+    printf("Pre diretory level path: %s\n",cur_path);
+}
+
+static void file_row_cb(lv_event_t *e) {
+    // Recover selected file index 
+    uintptr_t idx = (uintptr_t)lv_event_get_user_data(e);
+
+    if (idx == 100) { // lazy hardcoded check -- must come before row_info[idx] is touched, idx 100 is out of its bounds
+        path_asend();
+            // Reasigning list info
+        build_file_list(file_list);
+    } else if (row_info[idx].is_dir) {
+        // Possible spot for file path error with it getting clipped
+        if (strcmp(cur_path, "/") == 0) {
+            snprintf(cur_path, sizeof(cur_path), "/%s", row_info[idx].name);
+        } else {
+            snprintf(cur_path, sizeof(cur_path), "%s/%s", cur_path, row_info[idx].name);
+        }
+        // Reasigning list info
+        build_file_list(file_list);
+    } else {
+        printf("tapped file: %s\n", row_info[idx].name);
+    }
+}
+
+// File view: Pull fatfs data over sdio from attached sd card
+static void build_file_list(lv_obj_t *lst) {
+    FILINFO fno; FF_DIR dir; FRESULT result;
+    // Cleaning/removing preexisting items from list
+    lv_obj_clean(lst);
+
+    // Opening/Entering directory
+    f_opendir(&fs, &dir, cur_path);
+
+    // list title - note for future thomas: figure out string manipluations better
+    char title[300];
+    snprintf(title, sizeof(title), "Fs: %s", cur_path);
+    lv_list_add_text(lst, title);
+
+    // Adding path traversal button (../)
+    if (cur_path[1] != '\0') {     // not cur_path != '/'
+        lv_obj_t *btn = lv_list_add_button(lst, LV_SYMBOL_DIRECTORY, "...\0");
+        lv_obj_add_event_cb(btn, file_row_cb, LV_EVENT_CLICKED, (void *)(uintptr_t)100); // 100 is just a temperary index value
+    }
+
+    // Item read loop, lim 64 elements
+    for (int i = 0; i < 64; i++) {
+        result = f_readdir(&dir, &fno);
+        if (result != FR_OK || fno.fname[0] == 0) break; // if file 'generater' is depleted or fname is of length 0
+       
+        // Saving file state
+        strncpy(row_info[i].name, fno.fname, sizeof(row_info[i].name) - 1); // oh god
+        row_info[i].name[sizeof(row_info[i].name) - 1] = '\0';
+        row_info[i].is_dir = fno.fattrib & AM_DIR;
+
+        // Adding items from row_info to lvgl list
+        const char * icon;
+        if (fno.fattrib & AM_DIR) {
+            icon = LV_SYMBOL_DIRECTORY;
+        } else { 
+            icon = LV_SYMBOL_FILE;
+        }
+        lv_obj_t *btn = lv_list_add_button(lst, icon, fno.fname);
+
+        // Adding per button callback
+        lv_obj_add_event_cb(btn, file_row_cb, LV_EVENT_CLICKED, (void *)(uintptr_t)i);
+    }
+
 }
 
 
@@ -270,19 +428,22 @@ static void build_demo_screen(void) {
 
     // Test switch, no functionality
     lv_obj_t *sw = lv_switch_create(scr);
-    lv_obj_align(sw, LV_ALIGN_TOP_MID, 0, 580);
+    lv_obj_align(sw, LV_ALIGN_TOP_MID, 0, 540);
     
     // Test list, no functionality
     lv_obj_t *lst = lv_list_create(scr);
+    file_list = lst;
     lv_obj_set_align(lst, LV_ALIGN_BOTTOM_MID);
-    lv_obj_set_size(lst, 400, 150);
+    lv_obj_set_size(lst, 400, 200);
     lv_obj_set_style_bg_color(lst, lv_color_hex(0x202020), 0);
-    // lv_obj_set_st
-    lv_obj_t *list_title = lv_list_add_text(lst, "List Items:");
-    lv_list_add_button(lst, LV_SYMBOL_FILE, "New");
-    lv_list_add_button(lst, LV_SYMBOL_EDIT, "Edit");
-    lv_list_add_button(lst, LV_SYMBOL_BATTERY_1, "Battery");
-    lv_list_add_button(lst, LV_SYMBOL_BLUETOOTH, "Bluetooth");
+    // list title
+    lv_obj_t *list_title = lv_list_add_text(lst, "List Items:"); // justing going to be lazzy and will rebuild every fs update
+    build_file_list(lst);
+    // // list items -- ignored:
+    // lv_list_add_button(lst, LV_SYMBOL_FILE, "New");
+    // lv_list_add_button(lst, LV_SYMBOL_EDIT, "Edit");
+    // lv_list_add_button(lst, LV_SYMBOL_BATTERY_1, "Battery");
+    // lv_list_add_button(lst, LV_SYMBOL_BLUETOOTH, "Bluetooth");
 
     // test drop down, no functionality
     lv_obj_t *thing2 = lv_dropdown_create(scr);
@@ -320,6 +481,29 @@ static void build_demo_screen(void) {
 
     lv_timer_create(accel_timer_cb, 100, accel_text);  // e.g. 10Hz, faster than the 1Hz clock
 
+    // Power and voltage readouts - copying functionality of the accelerometer
+    lv_obj_t *vpower_text = lv_label_create(scr);
+    lv_obj_set_style_text_font(vpower_text, &lv_font_montserrat_16, 0);
+    lv_obj_set_style_text_color(vpower_text, lv_color_hex(0xE8ECF0), 0);
+    lv_label_set_text(vpower_text, "voltage and power: ...");
+    lv_obj_align(vpower_text, LV_ALIGN_BOTTOM_LEFT, 0, 270);
+
+    lv_timer_create(vpower_timer_cb, 1000, vpower_text);  // e.g. 1Hz also tracks total session consumption
+
+    // Backlight brightness slider, right under the power/voltage printout
+    lv_obj_t *backlight_slide = lv_slider_create(scr);
+    lv_slider_set_range(backlight_slide, 0, 100);
+    lv_slider_set_value(backlight_slide, 100, LV_ANIM_OFF);
+    lv_obj_set_width(backlight_slide, 400);
+    lv_obj_align_to(backlight_slide, vpower_text, LV_ALIGN_OUT_BOTTOM_LEFT, 30, 10);
+
+    lv_obj_t *backlight_label = lv_label_create(scr);
+    lv_obj_set_style_text_color(backlight_label, lv_color_hex(0xE8ECF0), 0);
+    lv_label_set_text(backlight_label, "100%");
+    lv_obj_align_to(backlight_label, backlight_slide, LV_ALIGN_OUT_BOTTOM_MID, 0, 20);
+
+    lv_obj_add_event_cb(backlight_slide, backlight_slide_cb, LV_EVENT_VALUE_CHANGED, backlight_label);
+
     // Haptic tone picker slider and label for tone number
     lv_obj_t *buzz_slide = lv_slider_create(scr);
     lv_slider_set_range(buzz_slide, 1, 123);
@@ -335,7 +519,7 @@ static void build_demo_screen(void) {
     lv_obj_add_event_cb(buzz_slide, buzz_slide_cb, LV_EVENT_VALUE_CHANGED, buzzlabel);
     lv_obj_add_event_cb(buzzbtn, buzz_btn_cb, LV_EVENT_CLICKED, buzz_slide);
 
-} 
+}
 
 int main(void) {
     stdio_init_all();
@@ -348,14 +532,9 @@ int main(void) {
     printf("rpr480 bare-metal: boot\n");
     printf("start up system clock: %dmhz/n",clock_get_hz(clk_sys)/1000000);
 
-    // Start 16bit parallel communication with display panel
-    // DMA and PIO protocalls initialized for zero cpu overhead bit banging
-    // backlight only turned on later, this is in part to avoid showing gram noise
-    nt35510_init();
-    printf("nt35510_init done\n");
-
     // External memory device - shares same bus as flash, select pin is 47
     // Will later be used for large multi-page buff, current it is fine if it fails in an expected manor, there are still instances where it will just hang tho
+    // placed before nt35510 init so that possible system clock changes don't interfere with its init sequence
     printf("Bringing up PSRAM...\n"); // should the following be in a function?... yeah, prob
     int psram_size = psram_bringup(PSRAMSC_PIN);
     printf("psram_brignup done, size: %d\n",psram_size); // 8,388,608 8,388,608
@@ -367,6 +546,12 @@ int main(void) {
     } else {
         printf("PSRAM not detected, skipping readback test\n");
     }
+
+    // Start 16bit parallel communication with display panel
+    // DMA and PIO protocalls initialized for zero cpu overhead bit banging
+    // backlight only turned on later, this is in part to avoid showing gram noise
+    nt35510_init();
+    printf("nt35510_init done\n");
 
     // Touch panel, first device on I2C1 - sets clock to 400khz, on gpio30-31
     // device adress: 0x5A, LVGL handlers pull state regularly to parse gestures, no additional parsers needed
@@ -399,7 +584,7 @@ int main(void) {
     // With the connecting of the card, it will be mounted then opened to the base dir and the contents will be printed out -- man someone cant think of a more inteligent way of stating that
     if (sdio_sdcard_init()) {
         printf("SDIO: card ready, %lu sectors\n", (unsigned long)sdio_sdcard_sector_count());
-        
+
         // Creating/Mounting file system
         printf("Mounting sd card:\n");
         FRESULT result = f_mount(&fs);
@@ -456,6 +641,12 @@ int main(void) {
     ina226_init();
     printf("INA226: bus-v: %F, shunt-v: %F\n",ina226_bus_voltage(),ina226_shunt_voltage());
 
+    // ADC measurement of:
+    // system voltage - after shunt resistor
+    // or battery voltage - before ti management chip.
+    rail_adc_init();
+    printf("rail voltages: sys rail: %f, bat rail: %f\n",read_rail_voltage(SYS_RAIL),read_rail_voltage(BAT_RAIL));
+
     // PWM en to led driver for backlight, gpio20
     // set to full brightness at the moment
     backlight_init();
@@ -466,9 +657,10 @@ int main(void) {
 
     lv_display_t *disp = lv_display_create(LV_W, LV_H);
     lv_display_set_color_format(disp, LV_COLOR_FORMAT_RGB565);
-    lv_display_set_buffers(disp, draw_buf, NULL, sizeof(draw_buf),
+    lv_display_set_buffers(disp, draw_buf0, draw_buf1, sizeof(draw_buf0),
                            LV_DISPLAY_RENDER_MODE_PARTIAL);
     lv_display_set_flush_cb(disp, flush_cb);
+    lv_display_set_flush_wait_cb(disp, flush_wait_cb);
 
     lv_indev_t *indev = lv_indev_create();
     lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
@@ -485,6 +677,7 @@ int main(void) {
     // pattern (avoids busy-waiting when nothing's animating).
     while (true) {
         uint32_t next_ms = lv_timer_handler();
+        check_flush_state(disp);
         sleep_ms(next_ms ? next_ms : 5);
     }
 }

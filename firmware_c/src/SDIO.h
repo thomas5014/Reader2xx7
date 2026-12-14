@@ -7,9 +7,10 @@
 #include <stdbool.h>
 
 // Call once at startup, before any other sdio_sdcard_* function. Brings the
-// SD card up through CMD0..CMD16 (see SDIO.c for the full sequence) and
-// leaves the bus running at SDIO_DEFAULT_SPEED (sdio_rp2350_config.h).
-// Returns true on success.
+// SD card up through CMD0..CMD16 (see SDIO.c for the full sequence), then
+// negotiates CMD6 high-speed mode automatically -- falling back to
+// SDIO_DEFAULT_SPEED (sdio_rp2350_config.h) if the card doesn't support it
+// or the switch fails. Returns true on success either way.
 bool sdio_sdcard_init(void);
 
 // Read/write `count` consecutive 512-byte blocks starting at `sector`.
@@ -23,3 +24,23 @@ int sdio_sdcard_write_blocks(uint32_t sector, const uint8_t *buf, uint32_t count
 // Total card capacity in 512-byte sectors, valid after sdio_sdcard_init()
 // succeeds.
 uint32_t sdio_sdcard_sector_count(void);
+
+// Negotiates SD high-speed mode via CMD6 (nominal 50 MHz) and, only if a
+// real test read at the new timing succeeds, switches the bus to it.
+// Returns false, leaving the bus at its previous speed, if the card doesn't
+// support high speed, the switch is rejected, or the test read fails.
+bool sdio_sdcard_enable_high_speed(void);
+
+// Transfer-error counters, tracked internally since sdio_sdcard_init().
+typedef struct {
+    uint32_t reads, read_blocks, read_retries, read_fails;
+    uint32_t writes, write_blocks, write_retries, write_fails;
+    uint32_t crc_errors, data_timeouts, cmd_timeouts, other_errors;
+} sdio_sdcard_stats_t;
+
+// Snapshot of the counters above -- for comparing runs, e.g. before/after
+// sdio_sdcard_enable_high_speed().
+void sdio_sdcard_get_stats(sdio_sdcard_stats_t *out);
+
+// Zeroes the counters above, so a fresh comparison run starts from 0.
+void sdio_sdcard_reset_stats(void);

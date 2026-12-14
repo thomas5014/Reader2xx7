@@ -25,27 +25,23 @@
 // if you want to actually see that line, same as every other driver's
 // init print in main.c.
 //
-// KNOWN ISSUE, unresolved (2026-12): on some cold boots, execution hangs
-// completely inside psram_detect()/psram_bringup(), before any of its
-// printf's ever appear -- confirmed (via a GPIO/LED probe placed after
-// this call) to be a genuine CPU stall, not just a USB-CDC/printf
-// transport issue. All six busy-wait loops in this file are already
-// bounded with a software iteration counter (see `timeout` below), but
-// that fix had zero effect on this symptom -- which rules out "a status
-// bit never clears" as the cause, since a bounded spin on that would
-// bail out in microseconds, not hang for seconds. The likely remaining
-// explanation is a stall at the bus level itself (the CPU's read of a
-// qmi_hw register never completing), which no software timeout can
-// catch, since the loop body never finishes an iteration to begin with.
-// Also ruled out: PSRAM being left in a bad state by a previously
-// interrupted transaction, recoverable only by a true power-cycle --
-// tested via a genuine full power removal (not just the RUN-pin reset,
-// and not just this board's power-switch, which is soft-latched through
-// an LTC2954 and may not fully discharge the rails on a quick toggle),
-// and the hang still recurs intermittently even then. Root cause not
-// yet found; would need a scope/logic analyzer on the QMI/PSRAM CS1 and
-// SCLK lines during a hang to go further. For now: just a known quirk,
-// recoverable by retrying the reset/power-cycle a few times.
+// RESOLVED (2026-12): on some cold boots, execution used to hang completely
+// inside psram_detect()/psram_bringup(), before any of its printf's ever
+// appeared -- confirmed (via a GPIO/LED probe placed after this call) to be
+// a genuine CPU stall, not just a USB-CDC/printf transport issue. All six
+// busy-wait loops in this file already had a bounded software iteration
+// counter (see `timeout` below), and that alone had zero effect on the
+// symptom, which ruled out "a status bit never clears" as the cause.
+// The actual cause was call order in main(): nt35510_init() (PIO/GPIO
+// display bring-up) was running before psram_bringup(), and something in
+// that sequence was disturbing the QMI bus enough to wedge a register read
+// mid-instruction on some cold boots -- not a PSRAM-side fault, not a
+// pre-main() clock-lock race (ruled out by reading the SDK's xosc_init():
+// it already blocks on a real hardware STABLE status bit before main() is
+// ever entered, so extra settle time inside main() was never going to help
+// either way). Moving the psram_bringup() call ahead of nt35510_init() in
+// main() made the hang go away. If it ever resurfaces, suspect whatever
+// nt35510_init() does to PIO/GPIO state first, not this file.
 #include "PSRAM.h"
 
 #include <stdio.h>

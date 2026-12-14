@@ -11,13 +11,16 @@
 // stats/VFS glue) is left behind -- bare-metal has no VFS to plug into, just
 // the plain-C functions declared in SDIO.h.
 //
-// Also NOT ported yet, deliberately (same "keep the first skeleton small"
-// approach as main.c's SDIO/CYW43/PSRAM notes): modsdio.c's CMD6/high-speed
-// negotiation (sdcard_cmd6()/sdcard_enable_high_speed()). The bus runs at
-// whatever SDIO_DEFAULT_SPEED is set to in sdio_rp2350_config.h (currently
-// SDIO_MMC, 20 MHz) for the whole session. That config file also documents
-// known raw-wire ringing/CRC issues on this board -- not something this
-// port fixes, just inherited as-is.
+// modsdio.c's CMD6/high-speed negotiation (sdcard_cmd6()/
+// sdcard_enable_high_speed()) is also ported below, essentially unchanged.
+// sdcard_init() now negotiates it automatically on every bring-up: measured
+// clean (0 crc/timeout/retry errors) and ~2.3x faster than the SDIO_MMC
+// default speed on this board's real wiring (2026-12 A/B test), resolving
+// the raw-wire ringing/CRC concern documented in sdio_rp2350_config.h in
+// CMD6's favor -- the historical CRC errors there were from running
+// default-speed's sampling scheme out of spec, not from clock speed itself.
+// Fails closed if a card doesn't support it: bus just stays at
+// SDIO_DEFAULT_SPEED, same as before this was added.
 
 #include "SDIO.h"
 
@@ -44,6 +47,7 @@
 #define SD_CMD24  24  /* WRITE_BLOCK */
 #define SD_CMD25  25  /* WRITE_MULTIPLE_BLOCK */
 #define SD_CMD55  55  /* APP_CMD prefix */
+#define SD_CMD6   6   /* SWITCH_FUNC */
 #define SD_ACMD6  6   /* SET_BUS_WIDTH */
 #define SD_ACMD41 41  /* SD_SEND_OP_COND */
 #define SD_ACMD42 42  /* SET_CLR_CARD_DETECT (disconnect DAT3 pull-up) */
@@ -75,11 +79,7 @@ void sdio_mp_print(const char *msg, int arg1, int arg2) {
 }
 
 /* ── transfer statistics ──────────────────────────────────────────────── */
-static struct {
-    uint32_t reads, read_blocks, read_retries, read_fails;
-    uint32_t writes, write_blocks, write_retries, write_fails;
-    uint32_t crc_errors, data_timeouts, cmd_timeouts, other_errors;
-} g_stats;
+static sdio_sdcard_stats_t g_stats;
 
 static void note_status(sdio_status_t st) {
     switch (st) {
@@ -148,6 +148,8 @@ static uint32_t parse_sector_count(const uint8_t csd[16]) {
         return (c_size + 1) * mult * (block_len / 512u);
     }
 }
+
+static bool sdcard_enable_high_speed(void);
 
 /* ── SD card initialisation ──────────────────────────────────────────── */
 static int sdcard_init(void) {
@@ -325,6 +327,25 @@ static int sdcard_init(void) {
     }
 
     g_sdcard.initialized = true;
+
+    /* Negotiate CMD6 high-speed mode as part of normal bring-up -- measured
+     * clean (0 crc/timeout/retry errors) and ~2.3x faster than default-speed
+     * on this board's wiring (2026-12 A/B test, see SDIO A/B printfs this
+     * replaced). Fails closed: sdcard_enable_high_speed() leaves the bus at
+     * SDIO_DEFAULT_SPEED and init still succeeds if the card doesn't support
+     * it or the switch/verify fails.
+     *
+     * NOTE for a future low-power/powman wake tier (see project power-mode
+     * notes): this always pushes the bus to the faster mode. A power-
+     * constrained wake path that only needs a few sectors (e.g. a bookmark
+     * read before going back to sleep) may prefer to skip this and stay at
+     * the slower SDIO_DEFAULT_SPEED -- the higher clock draws more current
+     * while running, and for a tiny transfer the negotiation overhead
+     * itself (two CMD6 round trips plus a verify read) can cost more than
+     * it saves. Worth a parameter here, or a separate low-power init path,
+     * if/when that tier gets built -- not needed yet. */
+    sdcard_enable_high_speed();
+
     return 0;
 }
 
@@ -424,6 +445,78 @@ static bool sd_wait_ready(uint32_t timeout_us) {
     return false;
 }
 
+/* ── CMD6 (SWITCH_FUNC) / high-speed mode ────────────────────────────────
+ * Ported from modsdio.c's sdcard_cmd6()/sdcard_enable_high_speed() -- see
+ * that file's CLAUDE.md discussion for the full derivation. CMD6's response
+ * is a 64-byte status block read over the data line, not a normal R1 reply:
+ *   byte 13 bit 1       = group-1 function 1 (high speed) is supported
+ *   byte 16 low nibble  = group-1 function CURRENTLY selected (1 = high speed)
+ * Those offsets come from the SD Physical Layer spec, not vendored here, so
+ * enable_high_speed() below does a real test read at the new timing before
+ * committing to it rather than trusting the parsed bytes alone -- if the
+ * offsets are wrong, this fails closed (reverts, returns false) instead of
+ * silently running the bus at a timing the card never actually agreed to. */
+#define SD_CMD6_ARG(mode, g1) (((uint32_t)(mode) << 31) | 0x00FFFFF0u | (uint32_t)(g1))
+
+static uint8_t g_cmd6_status[64] __attribute__((aligned(4)));
+
+static bool sdcard_cmd6(uint32_t arg) {
+    uint32_t reply;
+    if (rp2350_sdio_command_u32(SD_CMD6, arg, &reply, SDIO_FLAG_STOP_CLK) != SDIO_OK) {
+        return false;
+    }
+    if (rp2350_sdio_rx_start(g_cmd6_status, 1, 64) != SDIO_OK) {
+        rp2350_sdio_stop();
+        return false;
+    }
+    sdio_status_t st;
+    do { st = rp2350_sdio_rx_poll(NULL); } while (st == SDIO_BUSY);
+    rp2350_sdio_stop();
+    return st == SDIO_OK;
+}
+
+static bool sdcard_enable_high_speed(void) {
+    if (!g_sdcard.initialized) return false;
+
+    rp2350_sdio_clock_info_t before;
+    rp2350_sdio_get_clock_info(&before);
+
+    if (!sd_wait_ready(SD_READY_TIMEOUT_US)) {
+        if (g_verbose) printf("enable_high_speed: card not ready\n");
+        return false;
+    }
+
+    /* Check mode: does the card claim to support high speed at all? */
+    if (!sdcard_cmd6(SD_CMD6_ARG(0, 1)) || !(g_cmd6_status[13] & 0x02)) {
+        if (g_verbose) printf("enable_high_speed: not supported by card\n");
+        return false;
+    }
+
+    /* Set mode: actually select it. */
+    if (!sdcard_cmd6(SD_CMD6_ARG(1, 1)) || (g_cmd6_status[16] & 0x0F) != 1) {
+        if (g_verbose) printf("enable_high_speed: switch command failed\n");
+        return false;
+    }
+
+    rp2350_sdio_set_timing(rp2350_sdio_get_timing(SDIO_HIGHSPEED));
+
+    /* Functional check, not just a status-byte trust -- block 0 always
+     * exists and reading it is non-destructive. Single-attempt low-level
+     * read (not the retrying, stats-counted sdcard_readblocks): a failure
+     * here means revert, not retry. */
+    uint32_t verify_buf[SDIO_BLOCK_SIZE / 4] __attribute__((aligned(4)));
+    if (sdcard_readblocks_once(0, (uint8_t *)verify_buf, 1, false) != 0) {
+        if (g_verbose) {
+            printf("enable_high_speed: switch reported ok but test read failed, reverting\n");
+        }
+        rp2350_sdio_set_timing(rp2350_sdio_get_timing_hz(before.target_hz));
+        return false;
+    }
+
+    if (g_verbose) printf("enable_high_speed: switched to high-speed mode (50 MHz nominal)\n");
+    return true;
+}
+
 static int sdcard_writeblocks_once(uint32_t sector, const uint8_t *buf, uint32_t count) {
     uint32_t reply;
     uint8_t  cmd     = (count == 1) ? SD_CMD24 : SD_CMD25;
@@ -511,4 +604,16 @@ int sdio_sdcard_write_blocks(uint32_t sector, const uint8_t *buf, uint32_t count
 
 uint32_t sdio_sdcard_sector_count(void) {
     return g_sdcard.sector_count;
+}
+
+bool sdio_sdcard_enable_high_speed(void) {
+    return sdcard_enable_high_speed();
+}
+
+void sdio_sdcard_get_stats(sdio_sdcard_stats_t *out) {
+    *out = g_stats;
+}
+
+void sdio_sdcard_reset_stats(void) {
+    memset(&g_stats, 0, sizeof(g_stats));
 }

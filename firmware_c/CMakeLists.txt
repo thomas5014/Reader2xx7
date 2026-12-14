@@ -71,18 +71,24 @@ target_include_directories(lvgl PUBLIC
 )
 
 # --- Drivers --------------------------------------------------------------
-# Reused as-is from the MicroPython build (ports/rp2/nt35510_c,
-# ports/rp2/cst3240_c, ports/rp2/sdio_rp2350) -- referenced in place rather
-# than copied, so there's one copy of each driver and no risk of the two
-# builds drifting apart. sdio_rp2350.cpp is the only C++ translation unit in
-# this build (everything else is C) -- it's a plain pico-sdk PIO driver with
+# cst3240_c and sdio_rp2350 are reused as-is from the MicroPython build
+# (ports/rp2/cst3240_c, ports/rp2/sdio_rp2350) -- referenced in place rather
+# than copied, so there's one copy of each and no risk of the two builds
+# drifting apart. sdio_rp2350.cpp is the only C++ translation unit in this
+# build (everything else is C) -- it's a plain pico-sdk PIO driver with
 # extern "C" linkage, no MicroPython dependency, so it links in cleanly
 # alongside src/SDIO.c (which ports modsdio.c's SD-card protocol layer, see
 # that file's header comment).
+#
+# nt35510_c is the exception: it's now a local copy (src/nt35510_c/), not
+# referenced in place, because the DMA draw path is diverging on purpose
+# (becoming non-blocking for double-buffered LVGL render/flush) -- see that
+# file's own header comment.
 set(MPY_RP2_DIR "/Users/thomas/micropython/ports/rp2")
 
 add_executable(rpr480_bare
     src/main.c
+    src/BUSADC.c
     src/RV3028.c
     src/INA226.c
     src/WS2818.c
@@ -93,7 +99,7 @@ add_executable(rpr480_bare
     src/fatfs/ff.c
     src/fatfs/ffunicode.c
     src/fatfs/diskio.c
-    ${MPY_RP2_DIR}/nt35510_c/nt35510.c
+    src/nt35510_c/nt35510.c
     ${MPY_RP2_DIR}/cst3240_c/cst3240.c
     ${MPY_RP2_DIR}/sdio_rp2350/src/sdio_rp2350.cpp
 )
@@ -113,7 +119,16 @@ target_link_libraries(rpr480_bare
     hardware_clocks
     hardware_sync
     hardware_pwm
+    hardware_adc
     lvgl
+)
+
+# newlib-nano strips float support from printf/sprintf by default; pull it
+# back in. Covers both plain printf("%f") and lv_label_set_text_fmt("%.2f"),
+# since LV_USE_STDLIB_SPRINTF is set to LV_STDLIB_CLIB -- they're the same
+# underlying C library formatter, not two separate code paths.
+target_link_options(rpr480_bare PRIVATE
+    -Wl,-u,_printf_float
 )
 
 # USB CDC for stdio (printf), no UART -- matches how the board has actually
