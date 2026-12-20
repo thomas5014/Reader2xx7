@@ -51,8 +51,10 @@
 #include "hardware/structs/ioqspi.h"
 #include "hardware/structs/qmi.h"
 #include "hardware/structs/xip_ctrl.h"
+#include "hardware/structs/pads_bank0.h"
 #include "hardware/clocks.h"
 #include "hardware/sync.h"
+#include "hardware/address_mapped.h"
 
 static size_t __no_inline_not_in_flash_func(psram_detect)(void) {
     int psram_size = 0;
@@ -142,6 +144,19 @@ static size_t __no_inline_not_in_flash_func(psram_detect)(void) {
 
 size_t __no_inline_not_in_flash_func(psram_bringup)(unsigned int cs_pin) {
     gpio_set_function(cs_pin, GPIO_FUNC_XIP_CS1);
+
+    // Workaround for RP2350-E14 (confirmed applicable: rpr480_board.h sets
+    // PICO_RP2350_A2_SUPPORTED=1): the bootrom's automatic pad-isolation
+    // clear on boot only runs for GPIO0, not whatever the real PSRAM CS1
+    // pin actually is. cs_pin here is GPIO47 -- if its pad is left isolated,
+    // it can't actually drive/sense CS1 at all, which would explain the
+    // intermittent cold-boot hang documented above far better than a
+    // timing race ever did (a CS line that's electrically isolated means
+    // the PSRAM chip never sees a transaction start, so QMI's BUSY bit has
+    // nothing to ever clear -- a genuine stall, not a slow status bit).
+    // Ported from pico-sdk 2.3.1's hardware_psram/psram.c (not present in
+    // the MicroPython rp2_psram.c this file was originally based on).
+    hw_clear_bits(&pads_bank0_hw->io[cs_pin], PADS_BANK0_GPIO0_ISO_BITS);
 
     uint32_t intr_stash = save_and_disable_interrupts();
 

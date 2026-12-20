@@ -37,6 +37,7 @@
 #include "pico/stdlib.h"
 #include "hardware/pwm.h"
 #include "hardware/clocks.h"
+#include "hardware/watchdog.h"
 
 #include "lvgl/lvgl.h"
 #include "nt35510_c/nt35510.h"
@@ -49,6 +50,7 @@
 #include "SDIO.h"
 #include "DRV2605L.h"
 #include "PSRAM.h"
+#include "jpeg_decode.h"
 #include "ff.h"
 
 #define PSRAMSC_PIN 47
@@ -530,13 +532,54 @@ int main(void) {
     // the way re-running a script could in the MicroPython build.
     sleep_ms(1500);
     printf("rpr480 bare-metal: boot\n");
-    printf("start up system clock: %dmhz/n",clock_get_hz(clk_sys)/1000000);
+    const char* build_time = __DATE__ " " __TIME__;
+    printf("%s\n",build_time);
+    printf("start up system clock: %dmhz\n",clock_get_hz(clk_sys)/1000000);
+
+    // Overclock, attempt 3 (2026-12): moved here, before almost anything
+    // else, to match MicroPython's rp2 port -- which runs set_sys_clock_khz()
+    // immediately before psram_init() in main(), and did this same
+    // overclock+PSRAM combination repeatedly with no hang issues. Earlier
+    // attempts in this C port ran the clock switch much later (inside
+    // nt35510_init(), after psram_bringup() already ran at 150MHz) and both
+    // 258MHz and 240MHz at that location correlated with severe PSRAM
+    // cold-boot hang streaks (see PSRAM.c, nt35510_init()). PSRAM.c itself
+    // reads clock_get_hz(clk_sys) to size its own QMI timing, so it needs
+    // the final clock in place before it runs, not after -- this ordering
+    // was never actually tested until now.
+    set_sys_clock_khz(258000, true);
+    printf("overclocked, system clock now: %dmhz\n", clock_get_hz(clk_sys)/1000000);
+
+    // individual addressable rgb indicator led, controlled over pio on gpio 44
+    // not core to system function
+    if (ws2818_init()) {
+        printf("ws2818_init done\nsetting color...\n");
+        ws2818_set_color(0,100,100);
+        printf("color set to green-blue\n");
+    } else {
+        printf("ws2818_init failed\n");
+    }
+
+    if (watchdog_enable_caused_reboot()) {
+        printf("boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)\n");
+        sleep_ms(50); ws2818_set_color(200,0,0); sleep_ms(200); // something wrong has occured -red
+    }
 
     // External memory device - shares same bus as flash, select pin is 47
     // Will later be used for large multi-page buff, current it is fine if it fails in an expected manor, there are still instances where it will just hang tho
     // placed before nt35510 init so that possible system clock changes don't interfere with its init sequence
+    //
+    // psram_detect()/psram_bringup() has a known, unresolved intermittent
+    // cold-boot hang (genuine CPU stall on a qmi_hw register read, not
+    // caught by this file's own bounded busy-wait loops -- see the KNOWN
+    // ISSUE note in PSRAM.c). Guard it with the hardware watchdog so a
+    // stall reboots and retries instead of sitting frozen forever; disable
+    // it again right after a normal return since this guard isn't meant to
+    // watch anything past this point.
+    watchdog_enable(1500, true);
     printf("Bringing up PSRAM...\n"); // should the following be in a function?... yeah, prob
     int psram_size = psram_bringup(PSRAMSC_PIN);
+    watchdog_disable();
     printf("psram_brignup done, size: %d\n",psram_size); // 8,388,608 8,388,608
     sleep_ms(100);
     if (psram_size != 0) {
@@ -550,23 +593,15 @@ int main(void) {
     // Start 16bit parallel communication with display panel
     // DMA and PIO protocalls initialized for zero cpu overhead bit banging
     // backlight only turned on later, this is in part to avoid showing gram noise
+    // overclock now happens above, before PSRAM bring-up -- see the
+    // set_sys_clock_khz() call near the top of main() for why.
     nt35510_init();
-    printf("nt35510_init done\n");
+    printf("nt35510_init done, system clock now: %dmhz\n", clock_get_hz(clk_sys) / 1000000);
 
     // Touch panel, first device on I2C1 - sets clock to 400khz, on gpio30-31
     // device adress: 0x5A, LVGL handlers pull state regularly to parse gestures, no additional parsers needed
     cst3240_init();
     printf("cst3240_init done\n");
-    
-    // individual addressable rgb indicator led, controlled over pio on gpio 44
-    // not core to system function
-    if (ws2818_init()) {
-        printf("ws2818_init done\nsetting color...\n");
-        ws2818_set_color(255,0,0);
-        printf("color set to red\n");
-    } else {
-        printf("ws2818_init failed\n");
-    }
 
     // Accelerometer, I2C1 - same a touch panel, addr = 0x18
     // returns x,y,z accelerations in type lis2dw12_data_t. 1g ~ 2^12
@@ -601,8 +636,38 @@ int main(void) {
         }
         printf("Closing link to dir\n");
         f_closedir(&dir);
+
+        // Priority #1 of the JPEG decode plan (see project notes): get
+        // stock JPEGDEC decoding a real page and measure it for real,
+        // instead of the rough estimate scaled from an unrelated MJPEG
+        // frame. Reads /test.jpg from the card root into PSRAM (first
+        // real use of PSRAM here -- just scratch space, not the eventual
+        // page-prefetch cache from priority #3) and decodes it once,
+        // printing a timing breakdown. Temporary/standalone, same as the
+        // SDIO A/B test before it -- remove once there's a real
+        // image-viewer call site to hang this off of.
+        if (psram_size != 0) {
+            FIL jf;
+            FRESULT jr = f_open(&fs, &jf, "/testimage2-rpr.jpeg", FA_READ);
+            if (jr == FR_OK) {
+                UINT jsize = f_size(&jf);
+                UINT jread = 0;
+                uint8_t *jbuf = (uint8_t *)PSRAM_BASE;
+                jr = f_read(&jf, jbuf, jsize, &jread);
+                f_close(&jf);
+                if (jr == FR_OK && jread == jsize) {
+                    printf("jpeg test: decoding /testimage2-rpr.jpeg, %u bytes\n", jsize);
+                    jpeg_decode_profile(jbuf, (int)jsize);
+                } else {
+                    printf("jpeg test: read failed (result=%d, got %u/%u bytes)\n", jr, jread, jsize);
+                }
+            } else {
+                printf("jpeg test: no /test.jpg on card (result=%d), skipping\n", jr);
+            }
+        }
     } else {
         printf("SDIO: init failed\n");
+        ws2818_set_color(100,100,0); sleep_ms(200); // sdio problem - amber
     }
 
     // Haptic driver, I2C0 - gpio28-29, address is 0x5A(same as touch but this is a different bus so it's fine)
@@ -651,6 +716,8 @@ int main(void) {
     // set to full brightness at the moment
     backlight_init();
 
+    printf("system clock: %d\n",clock_get_hz(clk_sys));
+
     // lvgl system -- it does things, idk
     lv_init();
     lv_tick_set_cb(tick_cb);
@@ -669,6 +736,7 @@ int main(void) {
     printf("lv_init + display + indev done\n");
     build_demo_screen();
     printf("demo screen built, entering main loop\n");
+    ws2818_set_color(0,100,0); // system inits done - green
 
     // The superloop: no RTOS, no interrupts driving LVGL -- just ask it
     // "anything to do?" on a steady cadence, forever. lv_timer_handler()

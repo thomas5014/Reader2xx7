@@ -14,6 +14,7 @@
 static PIO g_pio = NULL;
 static int g_sm = -1;
 static uint32_t g_off;
+static bool init_passed = false;
 
 void init_sm(void) {
     // Config and nitiate state machine to LED_PIN
@@ -32,6 +33,7 @@ void init_sm(void) {
 }
 
 void ws2818_set_color(uint8_t r, uint8_t g, uint8_t b) {
+    if (!init_passed) return; // immediate return if init failed
     uint32_t word = ((uint32_t)g << 16) | ((uint32_t)r << 8) | b;
     word <<= 8;
     pio_sm_put_blocking(g_pio, g_sm, word);
@@ -69,5 +71,6 @@ bool ws2818_init(void) {
     g_off = pio_add_program(g_pio, &prog);
 
     init_sm();
+    init_passed = true;
     return true;
 }

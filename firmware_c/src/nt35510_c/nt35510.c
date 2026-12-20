@@ -448,6 +448,22 @@ static void nt35510_init_extra(void) {
 }
 
 void nt35510_init(void) {
+    // Overclock moved OUT of here and into main(), immediately before
+    // psram_bringup() (2026-12). Both 258MHz and 240MHz attempts with the
+    // clock switch living in this function (see git history) correlated
+    // with the PSRAM cold-boot hang (PSRAM.c) firing many times in a row
+    // (13, then 7) instead of its documented ~80-90% baseline, and a
+    // controlled test with zero overclock anywhere came back clean on the
+    // first attempt. But PSRAM.c's own header comment explains the likely
+    // mechanism: psram_bringup() reads clock_get_hz(clk_sys) to compute its
+    // own QMI timing, so it has to run *after* the system clock is at its
+    // real final frequency to get that right -- which is exactly why
+    // MicroPython's rp2 port calls set_sys_clock_khz() and then psram_init()
+    // back-to-back, before almost anything else, rather than overclocking
+    // later like this function used to. This project had never actually
+    // tested that proven order; main() now does the clock switch first and
+    // psram_bringup() right after, same as MicroPython.
+
     // DB0-DB15 (GPIO0-15): initialize low first, same as the Python driver,
     // to clear RP2350 pad isolation before any bus write.
     for (int i = 0; i < 16; i++) {
