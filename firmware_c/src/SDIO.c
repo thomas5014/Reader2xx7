@@ -13,14 +13,20 @@
 //
 // modsdio.c's CMD6/high-speed negotiation (sdcard_cmd6()/
 // sdcard_enable_high_speed()) is also ported below, essentially unchanged.
-// sdcard_init() now negotiates it automatically on every bring-up: measured
-// clean (0 crc/timeout/retry errors) and ~2.3x faster than the SDIO_MMC
-// default speed on this board's real wiring (2026-12 A/B test), resolving
-// the raw-wire ringing/CRC concern documented in sdio_rp2350_config.h in
-// CMD6's favor -- the historical CRC errors there were from running
-// default-speed's sampling scheme out of spec, not from clock speed itself.
-// Fails closed if a card doesn't support it: bus just stays at
-// SDIO_DEFAULT_SPEED, same as before this was added.
+// sdcard_init() now negotiates it automatically on every bring-up: a
+// controlled A/B test over 2MB of raw sectors (2026-12) measured 0 crc/
+// timeout/retry errors and ~2.3x faster than SDIO_MMC default speed at the
+// nominal 50MHz high-speed rate -- but a later real file read hit
+// persistent CRC errors at that same nominal rate on a different sector,
+// the raw-wire ringing risk documented in sdio_rp2350_config.h showing up
+// under real filesystem access patterns the controlled test didn't happen
+// to exercise. sdcard_enable_high_speed() now negotiates CMD6 (the correct
+// high-speed sampling scheme -- see that function) but runs the bus well
+// under 50MHz (SDIO_HIGHSPEED_DOWNCLOCK_HZ), trading throughput for margin;
+// sdcard_readblocks() also now falls back further, to plain
+// SDIO_DEFAULT_SPEED, if even that still exhausts its retries on some read.
+// Fails closed at every stage if a card doesn't support it: bus just stays
+// at SDIO_DEFAULT_SPEED, same as before CMD6 was added.
 
 #include "SDIO.h"
 
@@ -111,6 +117,14 @@ static void apply_pull(void) {
 static struct {
     bool     initialized;
     bool     is_sdhc;       /* SDHC/SDXC: sector addressing; older: byte addressing */
+    bool     high_speed;    /* true once sdcard_enable_high_speed() has switched the
+                              * bus up; cleared by sdcard_readblocks()'s fallback once
+                              * the last entry in SDIO_HIGHSPEED_TIERS_HZ has also been
+                              * exhausted (see that function) -- the rest of the session
+                              * then stays at SDIO_DEFAULT_SPEED instead of re-risking
+                              * the same wall. */
+    int      hs_tier;       /* index into SDIO_HIGHSPEED_TIERS_HZ currently active
+                              * while high_speed is true -- see that array's comment. */
     uint32_t rca;           /* relative card address, pre-shifted into bits [31:16] */
     uint32_t sector_count;
 } g_sdcard;
@@ -159,6 +173,8 @@ static int sdcard_init(void) {
 
     g_sdcard.initialized  = false;
     g_sdcard.is_sdhc      = false;
+    g_sdcard.high_speed   = false;
+    g_sdcard.hs_tier      = 0;
     g_sdcard.rca          = 0;
     g_sdcard.sector_count = 0;
 
@@ -169,6 +185,61 @@ static int sdcard_init(void) {
 
     /* Start SDIO bus at ~300 kHz */
     rp2350_sdio_init(rp2350_sdio_get_timing(SDIO_INITIALIZE));
+
+    /* Pad tuning experiments against the recurring high-speed-tier CRC
+     * errors documented throughout this file (2026-12). Both CMD and CLK
+     * have an inline 24ohm series resistor on this board (confirmed
+     * 2026-12), already damping those two lines in hardware; every CRC
+     * failure seen has been on a data read (D0-D3), never a CMD or CLK-
+     * timing failure, so pad tuning should only ever touch D0-D3,
+     * overriding CMD/CLK back to the library's defaults right after (each
+     * GPIO's pad control is its own register; rp2350_sdio_set_pads() sets
+     * CMD and D0-D3 together, see apply_pads() in sdio_rp2350.cpp -- CLK
+     * is separate via clk_drive/clk_slew, left untouched below).
+     *
+     * One variable at a time first, both on the whole CMD+D0-D3 group:
+     * - Slow slew (SLOW instead of default FAST): didn't fix the CRC
+     *   errors (same sectors still failed, recovered on retry as always).
+     *   Reverted.
+     * - Drive strength 4mA, then 2mA (default 8mA), slew FAST: also no
+     *   measurable difference either way on the CRC errors.
+     *
+     * (A CMD55/ACMD41 response-timeout burst was seen during the slow-slew
+     * test and first blamed on the pad change, but checking the full
+     * capture history shows that burst only ever follows a watchdog-
+     * timeout reboot -- see PSRAM.c -- regardless of pad settings,
+     * including runs with CMD left at its default. Not a pad regression; a
+     * separate, pre-existing post-watchdog-recovery quirk.)
+     *
+     * A scope capture of CLK during a real CRC-error read (2026-12) showed
+     * short, irregular-width pulses clustered where a single clean
+     * transition should be, at no frequency matching any configured bus
+     * rate -- the signature of ringing re-crossing the logic threshold
+     * several times per real edge, consistent with the raw-wire ringing
+     * risk this file has documented all along. A follow-up scope capture
+     * at default pads (25MHz, default speed) showed CLK itself rounded and
+     * only mildly ringing, so the resistor is doing real work there -- but
+     * that was at default speed, not the high-speed tier where the CRC
+     * errors actually happen, so CLK isn't cleared yet either.
+     *
+     * Current combination: D0-D3 at 4mA/FAST, CMD left at the library
+     * default (8mA/FAST, its resistor already damping it), CLK at 4mA/SLOW
+     * (GPIO_SLEW_RATE only has SLOW/FAST -- no true "mid" step -- so SLOW
+     * is the extra margin available beyond its own resistor). */
+    rp2350_sdio_pads_t pads;
+    rp2350_sdio_get_pads(&pads);
+    pads.drive = GPIO_DRIVE_STRENGTH_4MA;
+    pads.slew = GPIO_SLEW_RATE_FAST;
+    pads.clk_drive = GPIO_DRIVE_STRENGTH_4MA;
+    pads.clk_slew = GPIO_SLEW_RATE_SLOW;
+    rp2350_sdio_set_pads(&pads);
+
+    /* rp2350_sdio_set_pads() above sets CMD and D0-D3 together (see
+     * apply_pads() in sdio_rp2350.cpp); override CMD back to the library
+     * default right after -- each GPIO's pad control is its own register. */
+    gpio_set_drive_strength(SDIO_CMD, GPIO_DRIVE_STRENGTH_8MA);
+    gpio_set_slew_rate(SDIO_CMD, GPIO_SLEW_RATE_FAST);
+
     sleep_ms(2);
 
     /* CMD0 -> CMD8 handshake, retry up to 5 times */
@@ -328,12 +399,14 @@ static int sdcard_init(void) {
 
     g_sdcard.initialized = true;
 
-    /* Negotiate CMD6 high-speed mode as part of normal bring-up -- measured
-     * clean (0 crc/timeout/retry errors) and ~2.3x faster than default-speed
-     * on this board's wiring (2026-12 A/B test, see SDIO A/B printfs this
-     * replaced). Fails closed: sdcard_enable_high_speed() leaves the bus at
-     * SDIO_DEFAULT_SPEED and init still succeeds if the card doesn't support
-     * it or the switch/verify fails.
+    /* Negotiate CMD6 high-speed mode as part of normal bring-up, at a
+     * downclocked rate (see SDIO_HIGHSPEED_DOWNCLOCK_HZ) after a real file
+     * read showed persistent CRC errors at the full 50MHz nominal rate on
+     * this board's wiring (2026-12). Fails closed: sdcard_enable_high_speed()
+     * leaves the bus at SDIO_DEFAULT_SPEED and init still succeeds if the
+     * card doesn't support it or the switch/verify fails; sdcard_readblocks()
+     * separately falls back the same way if a read later exhausts its
+     * retries even at the downclocked rate.
      *
      * NOTE for a future low-power/powman wake tier (see project power-mode
      * notes): this always pushes the bus to the faster mode. A power-
@@ -347,6 +420,49 @@ static int sdcard_init(void) {
     sdcard_enable_high_speed();
 
     return 0;
+}
+
+/* Downclocked CMD6 experiment (2026-12, see project notes): a real file
+ * read hit persistent CRC errors at nominal 50 MHz high-speed on this
+ * board's raw wiring, even though a controlled A/B test over 2MB of raw
+ * sectors came back clean. Before giving up the high-speed *sampling
+ * scheme* entirely (which is what actually fixed the old 25MHz CRC errors
+ * -- see sdio_rp2350_config.h -- not clock speed by itself), try it at a
+ * lower clock first: CMD6 still switches the card into its real high-speed
+ * mode, but the bus runs well under the 50MHz nominal rate, trading some
+ * throughput for margin against the ringing. rp2350_sdio_get_timing_hz()
+ * can't do this -- it always clears use_high_speed (see sdio_rp2350.cpp) --
+ * so this builds the timing struct by hand from the HIGHSPEED preset. */
+/* Cascade of progressively safer rates to try after CMD6, instead of a
+ * single fixed downclock -- all three still use the correct high-speed
+ * *sampling scheme* (via sdio_highspeed_timing_at() below), never the
+ * default-speed protocol, until the last tier is also exhausted.
+ *
+ * These values aren't tied to any particular sys_clk_hz -- the overclock
+ * target has moved more than once while chasing both SDIO margin and
+ * PSRAM/boot stability (see nt35510_init()), and sdio_highspeed_timing_at()'s
+ * ceiling-rounding handles whatever the actual sys_clk_hz is safely either
+ * way (never overshoots the requested rate, just lands on the nearest
+ * achievable divider at or under it). */
+static const uint32_t SDIO_HIGHSPEED_TIERS_HZ[] = { 43000000u, 32250000u, 21500000u };
+#define SDIO_HIGHSPEED_TIER_COUNT \
+    (sizeof(SDIO_HIGHSPEED_TIERS_HZ) / sizeof(SDIO_HIGHSPEED_TIERS_HZ[0]))
+
+static rp2350_sdio_timing_t sdio_highspeed_timing_at(uint32_t data_hz) {
+    rp2350_sdio_timing_t t = rp2350_sdio_get_timing(SDIO_HIGHSPEED);
+    /* Round the divider down, then bump it up by one if that would run
+     * faster than requested -- a request here is a ceiling, same as the
+     * library's own divide_clockrate(..., strict=true) (sdio_rp2350.cpp).
+     * A plain truncating divide silently rounds the *rate* up (smaller
+     * divider = higher clock) whenever data_hz doesn't evenly divide
+     * sys_clk_hz, defeating the whole point of downclocking for margin. */
+    uint32_t div = t.sys_clk_hz / data_hz;
+    if (div == 0 || t.sys_clk_hz / div > data_hz) div++;
+    if (div < (uint32_t)SDIO_MIN_HS_DATA_CLK_DIVIDER) div = SDIO_MIN_HS_DATA_CLK_DIVIDER;
+    if (div > (uint32_t)SDIO_MAX_HS_DATA_CLK_DIVIDER) div = SDIO_MAX_HS_DATA_CLK_DIVIDER;
+    t.data_clk_divider = (int)div;
+    t.target_hz = t.sys_clk_hz / div;
+    return t;
 }
 
 /* ── low-level block transfer ────────────────────────────────────────── */
@@ -422,6 +538,59 @@ static int sdcard_readblocks(uint32_t sector, uint8_t *buf, uint32_t count) {
         if (attempt < SD_READ_ATTEMPTS - 1)
             g_stats.read_retries++;
     }
+
+    /* All high-speed attempts failed identically (real CRC mismatches, not a
+     * one-off) -- this is exactly the raw-wire ringing risk documented in
+     * sdio_rp2350_config.h, just surfacing on a real file/sector instead of
+     * the controlled A/B test's range. Step down through the remaining,
+     * safer SDIO_HIGHSPEED_TIERS_HZ entries (still the correct high-speed
+     * sampling scheme, just slower) before finally giving up on high speed
+     * altogether and dropping to true SDIO_DEFAULT_SPEED; stay at whichever
+     * tier works for the rest of the session instead of re-risking the same
+     * wall on every subsequent read. */
+    while (g_sdcard.high_speed) {
+        if ((size_t)(g_sdcard.hs_tier + 1) >= SDIO_HIGHSPEED_TIER_COUNT) break;
+
+        g_sdcard.hs_tier++;
+        rp2350_sdio_timing_t t = sdio_highspeed_timing_at(SDIO_HIGHSPEED_TIERS_HZ[g_sdcard.hs_tier]);
+        printf("readblocks: sector %lu failed at high speed after %d attempts, "
+               "dropping to %lu kHz\n",
+               (unsigned long)sector, SD_READ_ATTEMPTS, (unsigned long)(t.target_hz / 1000u));
+        rp2350_sdio_set_timing(t);
+
+        for (int attempt = 0; attempt < SD_READ_ATTEMPTS; attempt++) {
+            rc = sdcard_readblocks_once(sector, buf, count,
+                                         attempt == SD_READ_ATTEMPTS - 1);
+            if (rc == 0) {
+                printf("readblocks: sector %lu OK at %lu kHz on attempt %d\n",
+                       (unsigned long)sector, (unsigned long)(t.target_hz / 1000u), attempt + 1);
+                return 0;
+            }
+            if (attempt < SD_READ_ATTEMPTS - 1)
+                g_stats.read_retries++;
+        }
+    }
+
+    if (g_sdcard.high_speed) {
+        printf("readblocks: sector %lu failed at lowest high-speed tier, "
+               "falling back to default speed\n",
+               (unsigned long)sector);
+        rp2350_sdio_set_timing(rp2350_sdio_get_timing(SDIO_DEFAULT_SPEED));
+        g_sdcard.high_speed = false;
+
+        for (int attempt = 0; attempt < SD_READ_ATTEMPTS; attempt++) {
+            rc = sdcard_readblocks_once(sector, buf, count,
+                                         attempt == SD_READ_ATTEMPTS - 1);
+            if (rc == 0) {
+                printf("readblocks: sector %lu OK at default speed on attempt %d\n",
+                       (unsigned long)sector, attempt + 1);
+                return 0;
+            }
+            if (attempt < SD_READ_ATTEMPTS - 1)
+                g_stats.read_retries++;
+        }
+    }
+
     g_stats.read_fails++;
     return rc;
 }
@@ -498,23 +667,33 @@ static bool sdcard_enable_high_speed(void) {
         return false;
     }
 
-    rp2350_sdio_set_timing(rp2350_sdio_get_timing(SDIO_HIGHSPEED));
-
     /* Functional check, not just a status-byte trust -- block 0 always
      * exists and reading it is non-destructive. Single-attempt low-level
      * read (not the retrying, stats-counted sdcard_readblocks): a failure
-     * here means revert, not retry. */
+     * here means try the next, safer tier, not revert straight to
+     * default-speed protocol. */
     uint32_t verify_buf[SDIO_BLOCK_SIZE / 4] __attribute__((aligned(4)));
-    if (sdcard_readblocks_once(0, (uint8_t *)verify_buf, 1, false) != 0) {
-        if (g_verbose) {
-            printf("enable_high_speed: switch reported ok but test read failed, reverting\n");
+    for (size_t tier = 0; tier < SDIO_HIGHSPEED_TIER_COUNT; tier++) {
+        rp2350_sdio_timing_t t = sdio_highspeed_timing_at(SDIO_HIGHSPEED_TIERS_HZ[tier]);
+        rp2350_sdio_set_timing(t);
+
+        if (sdcard_readblocks_once(0, (uint8_t *)verify_buf, 1, false) == 0) {
+            g_sdcard.high_speed = true;
+            g_sdcard.hs_tier = (int)tier;
+            if (g_verbose) printf("enable_high_speed: switched to high-speed mode (%lu kHz)\n",
+                (unsigned long)(t.target_hz / 1000u));
+            return true;
         }
-        rp2350_sdio_set_timing(rp2350_sdio_get_timing_hz(before.target_hz));
-        return false;
+
+        if (g_verbose) {
+            printf("enable_high_speed: tier %lu kHz test read failed\n",
+                (unsigned long)(t.target_hz / 1000u));
+        }
     }
 
-    if (g_verbose) printf("enable_high_speed: switched to high-speed mode (50 MHz nominal)\n");
-    return true;
+    if (g_verbose) printf("enable_high_speed: all tiers failed, reverting\n");
+    rp2350_sdio_set_timing(rp2350_sdio_get_timing_hz(before.target_hz));
+    return false;
 }
 
 static int sdcard_writeblocks_once(uint32_t sector, const uint8_t *buf, uint32_t count) {

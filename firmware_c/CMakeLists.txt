@@ -96,6 +96,7 @@ add_executable(rpr480_bare
     src/SDIO.c
     src/DRV2605L.c
     src/PSRAM.c
+    src/jpeg_decode.c
     src/fatfs/ff.c
     src/fatfs/ffunicode.c
     src/fatfs/diskio.c
@@ -120,6 +121,7 @@ target_link_libraries(rpr480_bare
     hardware_sync
     hardware_pwm
     hardware_adc
+    hardware_watchdog
     lvgl
 )
 

@@ -205,20 +205,27 @@ Cores/Hardware Blocks:
         gpio47      - psram en xip level control    -
 
 Memory:
-    SRAM:   - return for stack and heap assesment -- he means he needs to recheck how all this works again
+    SRAM(520KB):   - return for stack and heap assesment -- he means he needs to recheck how all this works again
         small framebuffers
-        hot loop code
-        decoder scripts
+        double framebuffer system:
+            2x 480*80 pixels -> 153,600 bytes
+        hot loop code:
+            psram init  
+            jpeg decode
         any mid and long lived objects
-    PSRAM: -- loves to fuckign hangs sometimes
+    PSRAM(8MB): -- loves to fucking hang sometimes --- watchdog has been added and now it seems intimidated into playing nice ig
         Jpeg              - ring buffer
         large text blocks - xhtml, txt, etc
         cached fs         - directories, paths - sorted
         low access bufs   - other data
-    Flash(nor):
-        firmware          - compiled image
+    Flash(16MB nor):           
+        firmware:         - compiled image
+            lvgl          ~570KB
+            wireless   
+            fatfs
+            misc
         logging           - errors with time stamps, battery, usage stats, etc
-    SD:
+    SD(size depends - in GBs usually):    - i guess you could get a 64MB from like adafruit / for this project you really shouldn't need this. 
         longer term logging
         media storage:
             text
@@ -230,8 +237,8 @@ Memory:
                 though depending mabye some more advanced rendering later on
             music - (requires more encode method understanding):
                 mp3
-                wav - ig it's like the raw bytearry of music formats
-            corrupted partitions (joke)
+                wav - ig it's like the raw bytearry of music formats -- why im explaining this, i have no idea
+            corrupted partitions (joke[hopefully 'carefull with them jsons' ])
 
 ########################################################################################
 # Future possible rewiring ideas: - pcb level

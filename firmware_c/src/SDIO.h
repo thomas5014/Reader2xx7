@@ -25,10 +25,12 @@ int sdio_sdcard_write_blocks(uint32_t sector, const uint8_t *buf, uint32_t count
 // succeeds.
 uint32_t sdio_sdcard_sector_count(void);
 
-// Negotiates SD high-speed mode via CMD6 (nominal 50 MHz) and, only if a
-// real test read at the new timing succeeds, switches the bus to it.
-// Returns false, leaving the bus at its previous speed, if the card doesn't
-// support high speed, the switch is rejected, or the test read fails.
+// Negotiates SD high-speed mode via CMD6 (the correct high-speed sampling
+// scheme, but downclocked below its 50 MHz nominal rate -- see
+// SDIO_HIGHSPEED_DOWNCLOCK_HZ in SDIO.c) and, only if a real test read at
+// the new timing succeeds, switches the bus to it. Returns false, leaving
+// the bus at its previous speed, if the card doesn't support high speed,
+// the switch is rejected, or the test read fails.
 bool sdio_sdcard_enable_high_speed(void);
 
 // Transfer-error counters, tracked internally since sdio_sdcard_init().

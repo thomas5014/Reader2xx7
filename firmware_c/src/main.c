@@ -55,6 +55,14 @@
 
 #define PSRAMSC_PIN 47
 
+// Scratch layout in PSRAM for the JPEG viewer: compressed source bytes read
+// straight off the SD card at PSRAM_BASE, decoded RGB565 pixels starting
+// 1MB in. Any realistic e-reader page JPEG is well under 1MB compressed,
+// and a full LV_W x LV_H RGB565 frame is well under that too (480*800*2 =
+// ~750KB) -- generous headroom on both sides of a hard split, no overlap.
+#define JPEG_SRC_OFFSET 0
+#define JPEG_RGB_OFFSET (1024 * 1024)
+
 // cumiliative system power in  mili watt hours
 static float sys_power_total = 0;
 
@@ -311,6 +319,85 @@ static void vpower_timer_cb(lv_timer_t *power) {
 
 static void build_file_list(lv_obj_t *lst);
 
+// --- JPEG image viewer --------------------------------------------------
+
+static lv_obj_t *demo_screen;    // set by build_demo_screen(); tap target to return to
+static lv_obj_t *image_screen;   // lazily built on first viewed image
+static lv_obj_t *image_obj;
+static lv_image_dsc_t image_dsc;
+
+static bool has_jpeg_ext(const char *name) {
+    static const char *exts[] = {".jpg", ".jpeg", ".JPG", ".JPEG"};
+    size_t len = strlen(name);
+    for (unsigned i = 0; i < sizeof(exts) / sizeof(exts[0]); i++) {
+        size_t elen = strlen(exts[i]);
+        if (len >= elen && strcmp(name + len - elen, exts[i]) == 0) return true;
+    }
+    return false;
+}
+
+static void image_screen_tap_cb(lv_event_t *e) {
+    if (lv_event_get_code(e) == LV_EVENT_CLICKED) {
+        lv_screen_load(demo_screen);
+    }
+}
+
+static void build_image_screen(void) {
+    image_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(image_screen, lv_color_hex(0x000000), 0);
+    lv_obj_set_style_pad_all(image_screen, 0, 0);
+    lv_obj_add_flag(image_screen, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(image_screen, image_screen_tap_cb, LV_EVENT_CLICKED, NULL);
+
+    image_obj = lv_image_create(image_screen);
+    lv_obj_add_flag(image_obj, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(image_obj, image_screen_tap_cb, LV_EVENT_CLICKED, NULL);
+}
+
+// Reads a JPEG off the SD card at `path` into PSRAM, decodes it straight
+// into a second PSRAM region as RGB565 (see JPEG_*_OFFSET above), wraps
+// that buffer as an lv_image_dsc_t, and switches to the image screen to
+// show it. Tap anywhere on the result to return to the file browser.
+static void show_jpeg_viewer(const char *path) {
+    if (!image_screen) build_image_screen();
+
+    FIL jf;
+    FRESULT jr = f_open(&fs, &jf, path, FA_READ);
+    if (jr != FR_OK) {
+        printf("show_jpeg_viewer: f_open(%s) failed, result=%d\n", path, jr);
+        return;
+    }
+    UINT jsize = f_size(&jf);
+    UINT jread = 0;
+    uint8_t *jbuf = (uint8_t *)(PSRAM_BASE + JPEG_SRC_OFFSET);
+    jr = f_read(&jf, jbuf, jsize, &jread);
+    f_close(&jf);
+    if (jr != FR_OK || jread != jsize) {
+        printf("show_jpeg_viewer: read failed (result=%d, got %u/%u bytes)\n", jr, jread, jsize);
+        return;
+    }
+
+    uint16_t *rgb = (uint16_t *)(PSRAM_BASE + JPEG_RGB_OFFSET);
+    int w, h;
+    if (!jpeg_decode_to_rgb565(jbuf, (int)jsize, rgb, LV_W, LV_H, &w, &h)) {
+        printf("show_jpeg_viewer: decode failed\n");
+        return;
+    }
+
+    image_dsc.header.magic = LV_IMAGE_HEADER_MAGIC;
+    image_dsc.header.cf = LV_COLOR_FORMAT_RGB565;
+    image_dsc.header.flags = 0;
+    image_dsc.header.w = w;
+    image_dsc.header.h = h;
+    image_dsc.header.stride = w * 2;
+    image_dsc.data_size = (uint32_t)w * (uint32_t)h * 2;
+    image_dsc.data = (const uint8_t *)rgb;
+
+    lv_image_set_src(image_obj, &image_dsc);
+    lv_obj_center(image_obj);
+    lv_screen_load(image_screen);
+}
+
 static void path_asend() {
     printf("path_asend, current path: %s\n",cur_path);
     int i = (int)strlen(cur_path) - 1;
@@ -346,6 +433,15 @@ static void file_row_cb(lv_event_t *e) {
         }
         // Reasigning list info
         build_file_list(file_list);
+    } else if (has_jpeg_ext(row_info[idx].name)) {
+        char path[320];
+        if (strcmp(cur_path, "/") == 0) {
+            snprintf(path, sizeof(path), "/%s", row_info[idx].name);
+        } else {
+            snprintf(path, sizeof(path), "%s/%s", cur_path, row_info[idx].name);
+        }
+        printf("tapped file: %s, opening as jpeg viewer\n", path);
+        show_jpeg_viewer(path);
     } else {
         printf("tapped file: %s\n", row_info[idx].name);
     }
@@ -399,6 +495,7 @@ static void build_file_list(lv_obj_t *lst) {
 
 static void build_demo_screen(void) {
     lv_obj_t *scr = lv_screen_active();
+    demo_screen = scr;   // tap target for the image viewer's "back" handler
     lv_obj_set_style_bg_color(scr, lv_color_hex(0x101418), 0);
 
     // A name. ex: hi my name is, Floccinaucinihilipilification
@@ -636,35 +733,6 @@ int main(void) {
         }
         printf("Closing link to dir\n");
         f_closedir(&dir);
-
-        // Priority #1 of the JPEG decode plan (see project notes): get
-        // stock JPEGDEC decoding a real page and measure it for real,
-        // instead of the rough estimate scaled from an unrelated MJPEG
-        // frame. Reads /test.jpg from the card root into PSRAM (first
-        // real use of PSRAM here -- just scratch space, not the eventual
-        // page-prefetch cache from priority #3) and decodes it once,
-        // printing a timing breakdown. Temporary/standalone, same as the
-        // SDIO A/B test before it -- remove once there's a real
-        // image-viewer call site to hang this off of.
-        if (psram_size != 0) {
-            FIL jf;
-            FRESULT jr = f_open(&fs, &jf, "/testimage2-rpr.jpeg", FA_READ);
-            if (jr == FR_OK) {
-                UINT jsize = f_size(&jf);
-                UINT jread = 0;
-                uint8_t *jbuf = (uint8_t *)PSRAM_BASE;
-                jr = f_read(&jf, jbuf, jsize, &jread);
-                f_close(&jf);
-                if (jr == FR_OK && jread == jsize) {
-                    printf("jpeg test: decoding /testimage2-rpr.jpeg, %u bytes\n", jsize);
-                    jpeg_decode_profile(jbuf, (int)jsize);
-                } else {
-                    printf("jpeg test: read failed (result=%d, got %u/%u bytes)\n", jr, jread, jsize);
-                }
-            } else {
-                printf("jpeg test: no /test.jpg on card (result=%d), skipping\n", jr);
-            }
-        }
     } else {
         printf("SDIO: init failed\n");
         ws2818_set_color(100,100,0); sleep_ms(200); // sdio problem - amber
