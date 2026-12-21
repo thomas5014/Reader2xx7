@@ -46,3 +46,13 @@ void sdio_sdcard_get_stats(sdio_sdcard_stats_t *out);
 
 // Zeroes the counters above, so a fresh comparison run starts from 0.
 void sdio_sdcard_reset_stats(void);
+
+// Benchmarks CMD17 (count=1, looped) vs CMD18 (count=N, one transfer) reads
+// at N = 1, 2, 4, 8, 16, 32, 64 sectors over 256 sectors starting at
+// start_sector, printing elapsed time/throughput and the crc/retry/fail
+// stats for each, then verifies one 64-sector CMD18 read against the same
+// 64 sectors read back one at a time via CMD17, byte-for-byte. Both internal
+// buffers are plain SRAM (32 KB + 512 B) -- not a stand-in for the PSRAM
+// destinations real file reads use, just a clean measurement of the SDIO
+// transfer itself. Read-only: nothing is ever written back to the card.
+void sdio_sdcard_benchmark_multiblock(uint32_t start_sector);

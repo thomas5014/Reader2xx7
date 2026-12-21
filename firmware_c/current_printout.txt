@@ -1,6 +1,6 @@
 ---- Reopened serial port /dev/tty.usbmodem101 ----
 rpr480 bare-metal: boot
-Dec 20 2026 03:26:49
+Dec 21 2026 01:53:20
 start up system clock: 150mhz
 overclocked, system clock now: 258mhz
 ws2818_init done
@@ -8,1637 +8,87 @@ setting color...
 color set to green-blue
 Bringing up PSRAM...
 PSRAM ID: kgd=0x5d eid=0x53
-psram bringpsram_brignup done, size: 8388608
+psram bringuppsram_brignup done, size: 8388608
 psram readback: 0x42
 nt35510_init done, system clock now: 258mhz
----- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
----- Reopened serial port /dev/tty.usbmodem101 ----
-rpr480 bare-metal: boot
-Dec 20 2026 03:26:49
-start up system clock: 150mhz
-overclocked, system clock now: 258mhz
-ws2818_init done
-setting color...
-color set to green-blue
----- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
----- Reopened serial port /dev/tty.usbmodem101 ----
-rpr480 bare-metal: boot
-Dec 20 2026 03:26:49
-start up system clock: 150mhz
-overclocked, system clock now: 258mhz
-ws2818_init done
-setting color...
-color set to green-blue
----- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
----- Reopened serial port /dev/tty.usbmodem101 ----
-rpr480 bare-metal: boot
-Dec 20 2026 03:26:49
-start up system clock: 150mhz
-overclocked, system clock now: 258mhz
-ws2818_init done
-setting color...
-color set to green-blue
-boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
-Bringing up PSRAM...
----- Closed the serial port /dev/tty.usbmodem101 ----
----- Opened the serial port /dev/tty.usbmodem101 ----
+cst3240_init done
+init writes done
+lis2dw12_init done
+x: -42, y: -20, z: 4139 
+sdio_sdcard_init: starting SD card init (0, 0)
+sdcard_init: ocr=0xc0ff8000 is_sdhc=1
+sdcard_init: CID MID=0x1b OID=SM PNM=ED2S5 PRV=3.0
+sdcard_init: CID raw: 1b 53 4d 45 44 32 53 35 30 93 4b 57 67 01 56 29
+sdcard_init: rca=0x59b40000 CMD3_status=0x0520
+sdcard_init: CSD ver=1 TRAN_SPEED=0x32 CCCL=0x5b5 sectors=250347520
+sdcard_init: CSD raw: 40 0e 00 32 5b 59 00 03 ba ff 7f 80 0a 40 00 0b
+sdcard_init: CMD7 reply=0x00000700
+sdcard_init: ACMD42 reply=0x00000920
+sdcard_init: CMD55 reply=0x00000920 (APP_CMD=1)
+sdcard_init: ACMD6 reply=0x00000920 (ILLEGAL_CMD=0)
+sdcard_init: CMD16 reply=0x00000900
+sdcard_init: GPIO after ACMD6/CMD16: CLK=1 CMD=1 D0=1 D1=1 D2=1 D3=1
+sdcard_init: SCR st=0 raw: 02 05 84 83 00 00 00 00
+enable_high_speed: switched to high-speed mode (43000 kHz)
+SDIO: card ready, 250347520 sectors
+Mounting sd card:
+sdio_sdcard_init: starting SD card init (0, 0)
+sdcard_init: ocr=0xc0ff8000 is_sdhc=1
+sdcard_init: CID MID=0x1b OID=SM PNM=ED2S5 PRV=3.0
+sdcard_init: CID raw: 1b 53 4d 45 44 32 53 35 30 93 4b 57 67 01 56 29
+sdcard_init: rca=0x59b40000 CMD3_status=0x0520
+sdcard_init: CSD ver=1 TRAN_SPEED=0x32 CCCL=0x5b5 sectors=250347520
+sdcard_init: CSD raw: 40 0e 00 32 5b 59 00 03 ba ff 7f 80 0a 40 00 0b
+sdcard_init: CMD7 reply=0x00000700
+sdcard_init: ACMD42 reply=0x00000920
+sdcard_init: CMD55 reply=0x00000920 (APP_CMD=1)
+sdcard_init: ACMD6 reply=0x00000920 (ILLEGAL_CMD=0)
+sdcard_init: CMD16 reply=0x00000900
+sdcard_init: GPIO after ACMD6/CMD16: CLK=0 CMD=1 D0=1 D1=1 D2=1 D3=1
+sdcard_init: SCR st=0 raw: 02 05 84 83 00 00 00 00
+enable_high_speed: switched to high-speed mode (43000 kHz)
+Mount result: 0 - 1
+FatFs cluster size: 64 sectors (32768 bytes)
+Opening dir
+Printing dir contents:
+  .Spotlight-V100
+  .fseventsd
+  testimage2-rpr.jpeg
+  ._testimage2-rpr.jpeg
+  IMG_6754 Medium.jpeg
+  ._IMG_6754 Medium.jpeg
+  Leviathen_demo.jpg
+  ._Leviathen_demo.jpg
+  After_Surviving_the_Apocalypse_I_Built_a_City_in_Another_World
+  Radiant_Blade_of_the_Wilderness
+  Shadow_Slave
+Closing link to dir
+disk_read count histogram: 1:7 2:0 3-4:0 5-8:0 9-16:0 17-32:0 33-64:0 >64:0
+drv2605l_init done
+RTC: 2000-01-06 02:02:36 (weekday 5)
+INA226: bus-v: 4.398750, shunt-v: 3.020000
+rail voltages: sys rail: 4.367505, bat rail: 4.154809
+system clock: 258000000
+lv_init + display + indev done
+demo screen built, entering main loop
+tapped file: /._IMG_6754 Medium.jpeg, opening as jpeg viewer
+SD read: 4096 bytes, 711 us, 5.76 MB/s
+disk_read count histogram: 1:13 2:0 3-4:0 5-8:1 9-16:0 17-32:0 33-64:0 >64:0
+jpeg_decode_to_rgb565: openRAM failed, err=4
+show_jpeg_viewer: decode failed
 tapped file: /Leviathen_demo.jpg, opening as jpeg viewer
-[SDIO ERR] SDIO CRC lo: comp=0x392c2f32 recv=0x6158c816
-[SDIO ERR] SDIO CRC hi: comp=0xc92821b0 recv=0xf566512c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93545
-readblocks: sector 93545 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x573de56e recv=0xa51b7e07
-[SDIO ERR] SDIO CRC hi: comp=0xb6df8d8b recv=0x0004c619
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93552
-readblocks: sector 93552 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3c4fcb0d recv=0x3744cb06
-[SDIO ERR] SDIO CRC hi: comp=0xfa0ae7d9 recv=0x4aba5769
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93564
-readblocks: sector 93564 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x98dfe64b recv=0x8d6f53df
-[SDIO ERR] SDIO CRC hi: comp=0xe45d8844 recv=0xb1a6b0f1
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93568
-readblocks: sector 93568 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x8c0792a7 recv=0x2fb48b9e
-[SDIO ERR] SDIO CRC hi: comp=0x34265c6c recv=0x9787457c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93575
-readblocks: sector 93575 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xc6530f74 recv=0xe03921fc
-[SDIO ERR] SDIO CRC hi: comp=0xbb020068 recv=0x53cee646
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93577
-readblocks: sector 93577 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf4ad6222 recv=0x4ff36727
-[SDIO ERR] SDIO CRC hi: comp=0xfe396223 recv=0x4ed2d796
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93580
-readblocks: sector 93580 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x2465d202 recv=0x0698dd0d
-[SDIO ERR] SDIO CRC hi: comp=0xe593af29 recv=0xc5418006
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93584
-readblocks: sector 93584 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xd4147182 recv=0x7defbb25
-[SDIO ERR] SDIO CRC hi: comp=0xaad4595d recv=0x322553b8
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93591
-readblocks: sector 93591 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x325f6e5d recv=0x5ad708b3
-[SDIO ERR] SDIO CRC hi: comp=0x0cc4f199 recv=0x62c499ff
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93593
-readblocks: sector 93593 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x50abd260 recv=0x5012d26f
-[SDIO ERR] SDIO CRC hi: comp=0x1ffa5416 recv=0x1f615d8f
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93597
-readblocks: sector 93597 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x80728c58 recv=0x2a782658
-[SDIO ERR] SDIO CRC hi: comp=0x0b21494d recv=0xab21e347
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93601
-readblocks: sector 93601 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf3253da9 recv=0xb76537e9
-[SDIO ERR] SDIO CRC hi: comp=0xdfc2817f recv=0x7566817f
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93602
-readblocks: sector 93602 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xeec18327 recv=0x2e298781
-[SDIO ERR] SDIO CRC hi: comp=0xe3d0915a recv=0x899a1f52
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93609
-readblocks: sector 93609 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x996b363b recv=0x9fd850ed
-[SDIO ERR] SDIO CRC hi: comp=0xf545e200 recv=0xfdd012c1
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93612
-readblocks: sector 93612 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x1a75790b recv=0x1a75790f
-[SDIO ERR] SDIO CRC hi: comp=0xd7b36938 recv=0xd7b36938
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93613
-readblocks: sector 93613 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xad8e2c9b recv=0x7f1cfdd3
-[SDIO ERR] SDIO CRC hi: comp=0x564708d8 recv=0xf28cd109
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93625
-readblocks: sector 93625 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x8f586004 recv=0x292ce54d
-[SDIO ERR] SDIO CRC hi: comp=0x0aa043bd recv=0x86e94a71
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93628
-readblocks: sector 93628 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x00fbd008 recv=0xb05b6012
-[SDIO ERR] SDIO CRC hi: comp=0x409550b9 recv=0xe12fea09
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93633
-readblocks: sector 93633 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3cd29947 recv=0x93786647
-[SDIO ERR] SDIO CRC hi: comp=0x09344571 recv=0x0c3e158b
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93639
-readblocks: sector 93639 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xefaa9220 recv=0x7a5fc647
-[SDIO ERR] SDIO CRC hi: comp=0xb30f7353 recv=0x95192c0b
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93641
-readblocks: sector 93641 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x6b9b72f8 recv=0x4123cdff
-[SDIO ERR] SDIO CRC hi: comp=0x59e620d3 recv=0x84fc81d5
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93645
-readblocks: sector 93645 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x14e73e47 recv=0x11e23e42
-[SDIO ERR] SDIO CRC hi: comp=0x3b0f012a recv=0x6b0a512a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93648
-readblocks: sector 93648 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa654e3bc recv=0x7c8493c6
-[SDIO ERR] SDIO CRC hi: comp=0xe2f14823 recv=0x488b4ff3
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93649
-readblocks: sector 93649 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x397571b4 recv=0x30e97478
-[SDIO ERR] SDIO CRC hi: comp=0x941b30ee recv=0xc84e69eb
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93657
-readblocks: sector 93657 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xdad620da recv=0x9a92d02f
-[SDIO ERR] SDIO CRC hi: comp=0xd7cd3941 recv=0xdc3979ba
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93660
-readblocks: sector 93660 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf3b8d7ad recv=0xf247d7af
-[SDIO ERR] SDIO CRC hi: comp=0x9e1450c1 recv=0x8e2b4233
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93661
-readblocks: sector 93661 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x7239d932 recv=0xd392c822
-[SDIO ERR] SDIO CRC hi: comp=0x92c5d35f recv=0x88df7254
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93671
-readblocks: sector 93671 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x1bc066a3 recv=0xdd6f6350
-[SDIO ERR] SDIO CRC hi: comp=0x57d8615d recv=0x0881fb54
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93673
-readblocks: sector 93673 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x92f5fbe0 recv=0x29abbe5d
-[SDIO ERR] SDIO CRC hi: comp=0xa6c3a670 recv=0xee94dcbd
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93676
-readblocks: sector 93676 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x130db096 recv=0x18dab09f
-[SDIO ERR] SDIO CRC hi: comp=0x69ff8462 recv=0xd982381e
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93677
-readblocks: sector 93677 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x27b746d2 recv=0x2b724f87
-[SDIO ERR] SDIO CRC hi: comp=0xa52baa33 recv=0x30b2363a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93680
-readblocks: sector 93680 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x4598ede0 recv=0x9e013284
-[SDIO ERR] SDIO CRC hi: comp=0x8c634d30 recv=0x5a4394ef
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93687
-readblocks: sector 93687 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xad813760 recv=0x6596444c
-[SDIO ERR] SDIO CRC hi: comp=0xac1c314c recv=0xbe51e034
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93689
-readblocks: sector 93689 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa0dd6bb3 recv=0xc7bc0cd2
-[SDIO ERR] SDIO CRC hi: comp=0x6e7efe11 recv=0x19189901
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93692
-readblocks: sector 93692 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xe731b539 recv=0x5b8816ff
-[SDIO ERR] SDIO CRC hi: comp=0x457f6d6d recv=0xcc33930b
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93693
-readblocks: sector 93693 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3a77292d recv=0xda17c9ab
-[SDIO ERR] SDIO CRC hi: comp=0x85b73cc8 recv=0xed51da28
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93697
-readblocks: sector 93697 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x419d47e6 recv=0x4b0ca05a
-[SDIO ERR] SDIO CRC hi: comp=0xab767944 recv=0x2ac06304
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93705
-readblocks: sector 93705 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xc0ba28c8 recv=0xa5d4ecd7
-[SDIO ERR] SDIO CRC hi: comp=0x4385cd5a recv=0x7e4744a1
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93707
-readblocks: sector 93707 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3b539f1f recv=0x6a5bc07f
-[SDIO ERR] SDIO CRC hi: comp=0x61b3b896 recv=0x6142f6fb
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93708
-readblocks: sector 93708 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xde8b817e recv=0xde8b817f
-[SDIO ERR] SDIO CRC hi: comp=0x794ea190 recv=0x794ea190
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93709
-readblocks: sector 93709 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x5d067811 recv=0x70d688e1
-[SDIO ERR] SDIO CRC hi: comp=0xbb2d8d45 recv=0x6400adb5
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93713
-readblocks: sector 93713 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x365ac78a recv=0xbff48c42
-[SDIO ERR] SDIO CRC hi: comp=0x6324a204 recv=0x29ccd402
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93719
-readblocks: sector 93719 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xcf49cfd7 recv=0xd4fcc072
-[SDIO ERR] SDIO CRC hi: comp=0xda036087 recv=0x30128587
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93721
-readblocks: sector 93721 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x5fd6f629 recv=0xe63d9992
-[SDIO ERR] SDIO CRC hi: comp=0x6cff0893 recv=0x37174ba6
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93724
-readblocks: sector 93724 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xe1866a31 recv=0xe88ff3a1
-[SDIO ERR] SDIO CRC hi: comp=0x20be2115 recv=0xb02e281c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93735
-readblocks: sector 93735 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x7a04961b recv=0xb8075de3
-[SDIO ERR] SDIO CRC hi: comp=0x4fcff0d1 recv=0x3b978cd4
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93737
-readblocks: sector 93737 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x8fb82ed9 recv=0x1fa777df
-[SDIO ERR] SDIO CRC hi: comp=0xb7de7b2e recv=0x45ce859f
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93740
-readblocks: sector 93740 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x7a7559dc recv=0x7a3559df
-[SDIO ERR] SDIO CRC hi: comp=0x7e059d35 recv=0x7e019d35
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93741
-readblocks: sector 93741 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xc1e0cf54 recv=0xce1fcfab
-[SDIO ERR] SDIO CRC hi: comp=0xfbdf267d recv=0xf4df297d
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93744
-readblocks: sector 93744 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x88f45a85 recv=0xfa7ea0d5
-[SDIO ERR] SDIO CRC hi: comp=0xa0c15e50 recv=0x8519240a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93745
-readblocks: sector 93745 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xe75cb12f recv=0xa318f52f
-[SDIO ERR] SDIO CRC hi: comp=0x9e17915e recv=0xde57d51e
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93751
-readblocks: sector 93751 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xfd8c6e87 recv=0xc464af68
-[SDIO ERR] SDIO CRC hi: comp=0x2895021b recv=0x96c5364d
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93753
-readblocks: sector 93753 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xe0513279 recv=0xbf2bcdef
-[SDIO ERR] SDIO CRC hi: comp=0x9448dec0 recv=0x41ff83ee
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93756
-readblocks: sector 93756 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3a260373 recv=0xf717fe8f
-[SDIO ERR] SDIO CRC hi: comp=0x2532c14e recv=0xfbc10c6d
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93757
-readblocks: sector 93757 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x56a97e36 recv=0x63091ef9
-[SDIO ERR] SDIO CRC hi: comp=0xf0002c30 recv=0xec6f1dee
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93761
-readblocks: sector 93761 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xb8f113e4 recv=0xdbb295cf
-[SDIO ERR] SDIO CRC hi: comp=0xb3e7a4f1 recv=0x410e5079
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93769
-readblocks: sector 93769 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xdd829c77 recv=0x97d631aa
-[SDIO ERR] SDIO CRC hi: comp=0xd2a81797 recv=0xcb6a812f
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93772
-readblocks: sector 93772 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x8ed334e9 recv=0xec48e33f
-[SDIO ERR] SDIO CRC hi: comp=0xa864ea91 recv=0x1ae354e8
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93773
-readblocks: sector 93773 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa3fec072 recv=0xa36bc06e
-[SDIO ERR] SDIO CRC hi: comp=0x0fcde297 recv=0x1e85f7d3
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93776
-readblocks: sector 93776 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xfdadba37 recv=0x130dfe93
-[SDIO ERR] SDIO CRC hi: comp=0xefd41c11 recv=0x45d4b65f
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93777
-readblocks: sector 93777 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x24958cf1 recv=0xac1d04f1
-[SDIO ERR] SDIO CRC hi: comp=0xf90b9e3e recv=0x798b16be
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93783
-readblocks: sector 93783 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf40208d2 recv=0xf6260e96
-[SDIO ERR] SDIO CRC hi: comp=0x94710926 recv=0xf0176b20
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93785
-readblocks: sector 93785 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x1886b876 recv=0xec7d0cc9
-[SDIO ERR] SDIO CRC hi: comp=0x1a7eb57d recv=0x5ac14189
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93788
-readblocks: sector 93788 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x627be801 recv=0x90fb998f
-[SDIO ERR] SDIO CRC hi: comp=0xfbcff3ea recv=0x27816e0b
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93789
-readblocks: sector 93789 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x03185e15 recv=0xb02847a5
-[SDIO ERR] SDIO CRC hi: comp=0x65ba71b5 recv=0x5e3352a6
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93793
-readblocks: sector 93793 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x8c087d2b recv=0x92e57fe6
-[SDIO ERR] SDIO CRC hi: comp=0xa7c6d87c recv=0x9be4e67f
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93799
-readblocks: sector 93799 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x15ec5827 recv=0x2afe2307
-[SDIO ERR] SDIO CRC hi: comp=0x63f1d5d7 recv=0x68e9becb
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93801
-readblocks: sector 93801 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x287e14ee recv=0x21770df6
-[SDIO ERR] SDIO CRC hi: comp=0x0304e597 recv=0x9b14ec16
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93804
-readblocks: sector 93804 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3023640f recv=0x3093640f
-[SDIO ERR] SDIO CRC hi: comp=0x77c6e03e recv=0x77cde03e
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93805
-readblocks: sector 93805 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xfb1fd3d8 recv=0x6f56d748
-[SDIO ERR] SDIO CRC hi: comp=0xbd445ff9 recv=0xf4908bfd
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93808
-readblocks: sector 93808 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x5a403a85 recv=0x95800ab5
-[SDIO ERR] SDIO CRC hi: comp=0x8aee0179 recv=0x7a21f249
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93809
-readblocks: sector 93809 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xca1165b1 recv=0x7f134b98
-[SDIO ERR] SDIO CRC hi: comp=0x25d00d7b recv=0x6c4d8279
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93815
-readblocks: sector 93815 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xbcb76a16 recv=0xb8f36a52
-[SDIO ERR] SDIO CRC hi: comp=0x72912036 recv=0x76912436
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93817
-readblocks: sector 93817 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x966ed3be recv=0x96ec71bf
-[SDIO ERR] SDIO CRC hi: comp=0x2cac94f9 recv=0x8c8c3c5b
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93820
-readblocks: sector 93820 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x62e14a1d recv=0x13f13c6a
-[SDIO ERR] SDIO CRC hi: comp=0x6aa9dc3c recv=0x0db8bd4a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93833
-readblocks: sector 93833 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xd82290c7 recv=0x7385074f
-[SDIO ERR] SDIO CRC hi: comp=0x47cc2495 recv=0x3b053fef
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93837
-readblocks: sector 93837 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9101c804 recv=0xbeb3a926
-[SDIO ERR] SDIO CRC hi: comp=0xc77cd0d1 recv=0x5d507e28
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93847
-readblocks: sector 93847 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x4d7517fb recv=0x7b983d22
-[SDIO ERR] SDIO CRC hi: comp=0x6cba722b recv=0x4ed315ea
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93849
-readblocks: sector 93849 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x66582c39 recv=0x31937262
-[SDIO ERR] SDIO CRC hi: comp=0x9d32a6ee recv=0xeaf7f8c7
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93852
-readblocks: sector 93852 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x575806f2 recv=0x5d160c9f
-[SDIO ERR] SDIO CRC hi: comp=0x9798aab2 recv=0xe7e2fa49
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93853
-readblocks: sector 93853 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x33f45ecb recv=0xba78c78b
-[SDIO ERR] SDIO CRC hi: comp=0x49f15442 recv=0x0cb9009e
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93855
-readblocks: sector 93855 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x248b16a2 recv=0x428d70a2
-[SDIO ERR] SDIO CRC hi: comp=0xb40d4ad6 recv=0xd40d2cd0
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93857
-readblocks: sector 93857 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x818ae696 recv=0x81ddc391
-[SDIO ERR] SDIO CRC hi: comp=0x98ba30f6 recv=0x98e835f3
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93865
-readblocks: sector 93865 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf3e9bcb8 recv=0x40338d8c
-[SDIO ERR] SDIO CRC hi: comp=0xd348c51b recv=0xea255334
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93868
-readblocks: sector 93868 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x95703dd4 recv=0xfb075255
-[SDIO ERR] SDIO CRC hi: comp=0xf651851c recv=0x9ec1e273
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93881
-readblocks: sector 93881 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x77d73a65 recv=0x3d9d62c1
-[SDIO ERR] SDIO CRC hi: comp=0x59bf4d59 recv=0xb41961e7
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93884
-readblocks: sector 93884 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9d230232 recv=0x90f30f32
-[SDIO ERR] SDIO CRC hi: comp=0xc9b7f841 recv=0x196a254c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93888
-readblocks: sector 93888 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x377d9a35 recv=0x6aad1a65
-[SDIO ERR] SDIO CRC hi: comp=0xf76eb599 recv=0x22eee814
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93889
-readblocks: sector 93889 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x61a5f4d0 recv=0x61a5f4df
-[SDIO ERR] SDIO CRC hi: comp=0x2de5c407 recv=0x2de5c407
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93896
-readblocks: sector 93896 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xc7aa560b recv=0xb6222864
-[SDIO ERR] SDIO CRC hi: comp=0x28afdaaf recv=0x5e3fa2d1
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93897
-readblocks: sector 93897 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x7fa1cd54 recv=0xd400d64e
-[SDIO ERR] SDIO CRC hi: comp=0xd4bfc672 recv=0x64a56dd9
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93900
-readblocks: sector 93900 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3e544ae2 recv=0x3ee44aef
-[SDIO ERR] SDIO CRC hi: comp=0x8c7789f4 recv=0x8c7c89f4
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93901
-readblocks: sector 93901 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x10b032b3 recv=0x011b38b9
-[SDIO ERR] SDIO CRC hi: comp=0x9e0caa16 recv=0x8ebdb00c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93904
-readblocks: sector 93904 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x5fa79fe9 recv=0x10e72f59
-[SDIO ERR] SDIO CRC hi: comp=0xb5512a47 recv=0x451ed1f7
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93905
-readblocks: sector 93905 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x283c4b73 recv=0x292c4b62
-[SDIO ERR] SDIO CRC hi: comp=0x4fc261aa recv=0x4ec260ab
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93911
-readblocks: sector 93911 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x085f66c9 recv=0x82f56ee3
-[SDIO ERR] SDIO CRC hi: comp=0x9bc821a6 recv=0x99402ba6
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93913
-readblocks: sector 93913 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x8564765e recv=0x8564765f
-[SDIO ERR] SDIO CRC hi: comp=0xdda1c339 recv=0xdda1c339
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93917
-readblocks: sector 93917 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf3db6c3c recv=0xf5bd6c5a
-[SDIO ERR] SDIO CRC hi: comp=0xc87ad6d9 recv=0xce7ad0d9
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93920
-readblocks: sector 93920 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x616d0d1b recv=0xa46808d2
-[SDIO ERR] SDIO CRC hi: comp=0x298ff5d9 recv=0x25d6f91c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93921
-readblocks: sector 93921 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x6a3ec4de recv=0x96d89bef
-[SDIO ERR] SDIO CRC hi: comp=0x20a3f0f4 recv=0x2b06db01
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93927
-readblocks: sector 93927 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x504c90f5 recv=0x4d6680f0
-[SDIO ERR] SDIO CRC hi: comp=0x455acfbb recv=0xe43e10bc
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93929
-readblocks: sector 93929 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa54c06c7 recv=0xa5910bca
-[SDIO ERR] SDIO CRC hi: comp=0x593a679b recv=0x59ea6a96
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93932
-readblocks: sector 93932 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x772ee55f recv=0xb7ee259f
-[SDIO ERR] SDIO CRC hi: comp=0xcdd92c53 recv=0xcd192093
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93937
-readblocks: sector 93937 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xe7d87270 recv=0x0e54a730
-[SDIO ERR] SDIO CRC hi: comp=0x27df495a recv=0x04c8a383
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93943
-readblocks: sector 93943 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xe2d41eeb recv=0xe2d41eeb
-[SDIO ERR] SDIO CRC hi: comp=0x6f21c533 recv=0x6f21c53e
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93944
-readblocks: sector 93944 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xed6277bd recv=0x57d5b167
-[SDIO ERR] SDIO CRC hi: comp=0xd2429fa7 recv=0xdfe98466
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93945
-readblocks: sector 93945 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x5a34aeac recv=0xaffe5e12
-[SDIO ERR] SDIO CRC hi: comp=0xaf67d8ac recv=0x475dc03b
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93948
-readblocks: sector 93948 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x7b5189db recv=0x7a4188db
-[SDIO ERR] SDIO CRC hi: comp=0xfe0a92c9 recv=0xee1b83c8
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93952
-readblocks: sector 93952 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xd90573c0 recv=0x049bbf3f
-[SDIO ERR] SDIO CRC hi: comp=0xf7c130b9 recv=0x0cbeda0c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93964
-readblocks: sector 93964 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x43cee210 recv=0x43cee21f
-[SDIO ERR] SDIO CRC hi: comp=0x2d3d63d9 recv=0x2d3d63d9
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93965
-readblocks: sector 93965 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x5df136e0 recv=0x5cb135b7
-[SDIO ERR] SDIO CRC hi: comp=0x38d565b2 recv=0x7d9426e4
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93968
-readblocks: sector 93968 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x89f67953 recv=0xbd59f5d6
-[SDIO ERR] SDIO CRC hi: comp=0x3b4b4da7 recv=0xc71f370c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93969
-readblocks: sector 93969 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x96f68c3b recv=0x04a415f0
-[SDIO ERR] SDIO CRC hi: comp=0x37359dcb recv=0xdb327852
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93977
-readblocks: sector 93977 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xc43e9752 recv=0xc43e975f
-[SDIO ERR] SDIO CRC hi: comp=0x500bb71a recv=0x500bb71c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93992
-readblocks: sector 93992 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xdb505b3e recv=0xcb001f6f
-[SDIO ERR] SDIO CRC hi: comp=0x9a40dfd7 recv=0xceab54f5
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93993
-readblocks: sector 93993 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xead35ecf recv=0xe2f8cecf
-[SDIO ERR] SDIO CRC hi: comp=0x8c02c4bd recv=0x05994c05
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=93997
-readblocks: sector 93997 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xd2274223 recv=0x7057322c
-[SDIO ERR] SDIO CRC hi: comp=0xb4118a07 recv=0xc6b1fff7
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94002
-readblocks: sector 94002 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x5a86b0fa recv=0x5579b005
-[SDIO ERR] SDIO CRC hi: comp=0x7cb0050f recv=0x73b00a0f
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94007
-readblocks: sector 94007 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9d449746 recv=0x973e9731
-[SDIO ERR] SDIO CRC hi: comp=0xf2a44f17 recv=0x25a94817
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94009
-readblocks: sector 94009 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x89332bae recv=0x89332baf
-[SDIO ERR] SDIO CRC hi: comp=0x950fba84 recv=0x950fba84
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94013
-readblocks: sector 94013 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xee53183b recv=0xa6c2157a
-[SDIO ERR] SDIO CRC hi: comp=0xf45d867b recv=0x70810f72
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94023
-readblocks: sector 94023 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xe1f26eaa recv=0x5fa83616
-[SDIO ERR] SDIO CRC hi: comp=0x0ba7008a recv=0x8da6fd85
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94025
-readblocks: sector 94025 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa2b61615 recv=0xbaa6868d
-[SDIO ERR] SDIO CRC hi: comp=0xb3170506 recv=0x3b8f0c16
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94033
-readblocks: sector 94033 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x6a44a56b recv=0x5b75e45a
-[SDIO ERR] SDIO CRC hi: comp=0x24521947 recv=0x01611b27
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94034
-readblocks: sector 94034 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x396f6eae recv=0x396f6eae
-[SDIO ERR] SDIO CRC hi: comp=0xd7abdba7 recv=0xd7abdba3
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94040
-readblocks: sector 94040 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xaef23e6c recv=0xecd8b28e
-[SDIO ERR] SDIO CRC hi: comp=0xc984db66 recv=0xc7c0d9e6
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94041
-readblocks: sector 94041 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x6a2a54e1 recv=0x15da615f
-[SDIO ERR] SDIO CRC hi: comp=0x95ab3200 recv=0xfd0b4d7a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94044
-readblocks: sector 94044 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x8f1c5eb3 recv=0xc7dd9b29
-[SDIO ERR] SDIO CRC hi: comp=0xe9b2b5f1 recv=0x0fa0a6b4
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94048
-readblocks: sector 94048 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x49bf2ad1 recv=0x85b3e6d1
-[SDIO ERR] SDIO CRC hi: comp=0x0626966f recv=0xc6265a63
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94049
-readblocks: sector 94049 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x01a51ab3 recv=0x2388a728
-[SDIO ERR] SDIO CRC hi: comp=0x6801f46f recv=0xb14c0d99
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94055
-readblocks: sector 94055 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x7d6c4ee2 recv=0xb532444f
-[SDIO ERR] SDIO CRC hi: comp=0x161e7c0d recv=0xf7e7a7e5
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94057
-readblocks: sector 94057 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x838d1126 recv=0x1b39f195
-[SDIO ERR] SDIO CRC hi: comp=0xd8fd72a2 recv=0x3fb674e6
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94060
-readblocks: sector 94060 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa61542fa recv=0xa9ae22ef
-[SDIO ERR] SDIO CRC hi: comp=0x2f706067 recv=0xc80eafe9
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94061
-readblocks: sector 94061 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3ac09c09 recv=0xe41d7209
-[SDIO ERR] SDIO CRC hi: comp=0xef4ab9a3 recv=0xec47894e
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94071
-readblocks: sector 94071 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x062dcb9e recv=0x27ac59a6
-[SDIO ERR] SDIO CRC hi: comp=0x8bcbdac4 recv=0x18cb4076
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94073
-readblocks: sector 94073 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x4e5fd0c4 recv=0x4f7ad0cf
-[SDIO ERR] SDIO CRC hi: comp=0xdf8e8a0f recv=0xcf5c9653
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94077
-readblocks: sector 94077 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x2ba2e094 recv=0x2bd5e793
-[SDIO ERR] SDIO CRC hi: comp=0xf33ba7bd recv=0xf44ba0ca
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94081
-readblocks: sector 94081 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x6e9b687b recv=0x7801653e
-[SDIO ERR] SDIO CRC hi: comp=0xe747c097 recv=0xd395099b
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94082
-readblocks: sector 94082 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x2cd03f34 recv=0x1a6df18e
-[SDIO ERR] SDIO CRC hi: comp=0x7e837305 recv=0xd8bc71a5
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94087
-readblocks: sector 94087 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x474d5c94 recv=0x48693e8f
-[SDIO ERR] SDIO CRC hi: comp=0xdf2637f3 recv=0x9c0dcc51
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94089
-readblocks: sector 94089 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf82a229b recv=0xf8192198
-[SDIO ERR] SDIO CRC hi: comp=0xdb18ad96 recv=0xdb28ae95
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94092
-readblocks: sector 94092 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa9a30819 recv=0xa95e081f
-[SDIO ERR] SDIO CRC hi: comp=0x5f93de0e recv=0x5f4cd3d3
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94093
-readblocks: sector 94093 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3f2ec694 recv=0x52026304
-[SDIO ERR] SDIO CRC hi: comp=0x704550e6 recv=0x3df5924b
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94095
-readblocks: sector 94095 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xdb68de09 recv=0xac1f69c2
-[SDIO ERR] SDIO CRC hi: comp=0x0d68ff00 recv=0x71dff30c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94096
-readblocks: sector 94096 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x4c241037 recv=0x97c599d2
-[SDIO ERR] SDIO CRC hi: comp=0x9c378e46 recv=0xd11f3727
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94105
-readblocks: sector 94105 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x90663806 recv=0xa3314f20
-[SDIO ERR] SDIO CRC hi: comp=0x30c4ee2f recv=0x26d0f939
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94107
-readblocks: sector 94107 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x252e583d recv=0x252e583f
-[SDIO ERR] SDIO CRC hi: comp=0x2f20885a recv=0x2f20885a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94109
-readblocks: sector 94109 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x870da555 recv=0x625e6ba5
-[SDIO ERR] SDIO CRC hi: comp=0xc31eceae recv=0xb5512204
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94121
-readblocks: sector 94121 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x8f5eecfe recv=0x8e24eebe
-[SDIO ERR] SDIO CRC hi: comp=0xe4c2640b recv=0x4a6648bf
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94128
-readblocks: sector 94128 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xc30b77e2 recv=0xcba12d60
-[SDIO ERR] SDIO CRC hi: comp=0xf9627800 recv=0x7b97aaaa
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94129
-readblocks: sector 94129 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa23a2c01 recv=0xaad22cef
-[SDIO ERR] SDIO CRC hi: comp=0xd704c6f7 recv=0xb902c8f7
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94137
-readblocks: sector 94137 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xb7d4c590 recv=0xe6666d30
-[SDIO ERR] SDIO CRC hi: comp=0x59867c50 recv=0x45ee89b1
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94140
-readblocks: sector 94140 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x96aee1dc recv=0xb78ed1e2
-[SDIO ERR] SDIO CRC hi: comp=0xd1205b32 recv=0xcfe1a8e2
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94145
-readblocks: sector 94145 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa4bea7e7 recv=0xe04bb5ff
-[SDIO ERR] SDIO CRC hi: comp=0xea86f888 recv=0x20c98ce8
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94151
-readblocks: sector 94151 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xaeb650f1 recv=0xe5b0a31c
-[SDIO ERR] SDIO CRC hi: comp=0x62229c26 recv=0x8b71383a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94153
-readblocks: sector 94153 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x35ae968a recv=0x39f79383
-[SDIO ERR] SDIO CRC hi: comp=0x2f20f45b recv=0xefb0319e
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94156
-readblocks: sector 94156 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x472e65bd recv=0x9882ff7f
-[SDIO ERR] SDIO CRC hi: comp=0x670737e8 recv=0x78fb6dd7
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94157
-readblocks: sector 94157 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa61bf9b9 recv=0xa70bf8b9
-[SDIO ERR] SDIO CRC hi: comp=0x7285b9cc recv=0x6294a8cd
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94160
-readblocks: sector 94160 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x5db0a4b5 recv=0x07105445
-[SDIO ERR] SDIO CRC hi: comp=0x5e1537c9 recv=0xf14f6739
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94161
-readblocks: sector 94161 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf88604dd recv=0xfee004bb
-[SDIO ERR] SDIO CRC hi: comp=0xa022b641 recv=0xa622b041
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94167
-readblocks: sector 94167 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x7e8d99f1 recv=0x7dbe99c2
-[SDIO ERR] SDIO CRC hi: comp=0xf4ce57a3 recv=0xf7ce54a3
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94169
-readblocks: sector 94169 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x0ecf8d45 recv=0x052e0cdf
-[SDIO ERR] SDIO CRC hi: comp=0x5c98e631 recv=0x495b279a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94173
-readblocks: sector 94173 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x6b533c2d recv=0x9bc3cc44
-[SDIO ERR] SDIO CRC hi: comp=0x5304f16f recv=0xc5fd089f
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94177
-readblocks: sector 94177 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xbe20dd70 recv=0x27bdaad0
-[SDIO ERR] SDIO CRC hi: comp=0x73cc2e55 recv=0xe9281922
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94185
-readblocks: sector 94185 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xcfbbc58e recv=0x1a26056f
-[SDIO ERR] SDIO CRC hi: comp=0xf2eea88a recv=0x48281d07
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94189
-readblocks: sector 94189 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x60404f0e recv=0x0b06ecfc
-[SDIO ERR] SDIO CRC hi: comp=0x7968b300 recv=0x76f657af
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94193
-readblocks: sector 94193 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x891d0f54 recv=0x27f2a401
-[SDIO ERR] SDIO CRC hi: comp=0xcf507e68 recv=0x7a41c0c3
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94199
-readblocks: sector 94199 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xe30ee3d3 recv=0xd9a1e57b
-[SDIO ERR] SDIO CRC hi: comp=0xc829e052 recv=0xa38fba0a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94201
-readblocks: sector 94201 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x638e8bf5 recv=0x62ae6775
-[SDIO ERR] SDIO CRC hi: comp=0x353212d6 recv=0x6f468e92
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94203
-readblocks: sector 94203 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x327b6a6b recv=0x370d6a6f
-[SDIO ERR] SDIO CRC hi: comp=0x9aeed602 recv=0xca898561
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94205
-readblocks: sector 94205 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xba37b5f0 recv=0xba67b5a5
-[SDIO ERR] SDIO CRC hi: comp=0x3a6e3444 recv=0x6f6b3144
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94210
-readblocks: sector 94210 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9bddb596 recv=0x3b4ff1f9
-[SDIO ERR] SDIO CRC hi: comp=0x145d814b recv=0xe1602e8f
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94215
-readblocks: sector 94215 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x854a9506 recv=0x6aba74e8
-[SDIO ERR] SDIO CRC hi: comp=0x1f9aafb4 recv=0x0165b055
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94217
-readblocks: sector 94217 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x1da623e4 recv=0xed56d314
-[SDIO ERR] SDIO CRC hi: comp=0x33f81ea9 recv=0x33081159
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94225
-readblocks: sector 94225 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x7c404bd4 recv=0x3f6be760
-[SDIO ERR] SDIO CRC hi: comp=0xa6b36fec recv=0x389ee64a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94231
-readblocks: sector 94231 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x6cbd6672 recv=0xb0df7ee3
-[SDIO ERR] SDIO CRC hi: comp=0xf540821d recv=0xa56343b2
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94233
-readblocks: sector 94233 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9604b863 recv=0x50cede03
-[SDIO ERR] SDIO CRC hi: comp=0xf5a15514 recv=0x99cd931e
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94236
-readblocks: sector 94236 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x552d650c recv=0x55fd650f
-[SDIO ERR] SDIO CRC hi: comp=0x50465c9d recv=0x504b5c9d
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94237
-readblocks: sector 94237 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x08cc9567 recv=0x91558ce6
-[SDIO ERR] SDIO CRC hi: comp=0x49429472 recv=0xd15b9c7a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94247
-readblocks: sector 94247 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xab9504a5 recv=0x402eeaf0
-[SDIO ERR] SDIO CRC hi: comp=0x4965278e recv=0xac65cc60
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94249
-readblocks: sector 94249 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x6e505fb0 recv=0x2d17dc3b
-[SDIO ERR] SDIO CRC hi: comp=0x0bc59dc1 recv=0x3441de7d
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94252
-readblocks: sector 94252 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x1419087f recv=0x0efc51ff
-[SDIO ERR] SDIO CRC hi: comp=0xc6ba3e24 recv=0xeab1168a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94253
-readblocks: sector 94253 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x5b68ca10 recv=0x4a97d51e
-[SDIO ERR] SDIO CRC hi: comp=0xee3ee3b1 recv=0xfedefcae
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94256
-readblocks: sector 94256 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x60d8f073 recv=0xe4381259
-[SDIO ERR] SDIO CRC hi: comp=0xe6247625 recv=0x04ecd8c1
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94257
-readblocks: sector 94257 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x559197c6 recv=0xe6a79910
-[SDIO ERR] SDIO CRC hi: comp=0xa3c6526f recv=0xfe28016a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94265
-readblocks: sector 94265 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf039a0c0 recv=0xdd6f65a2
-[SDIO ERR] SDIO CRC hi: comp=0x54e6135e recv=0xdd1ec6ad
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94268
-readblocks: sector 94268 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xaae22fb1 recv=0xaba92fbf
-[SDIO ERR] SDIO CRC hi: comp=0xdc139cd5 recv=0xcc278e67
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94269
-readblocks: sector 94269 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x32bbbbab recv=0xbe7ad0d2
-[SDIO ERR] SDIO CRC hi: comp=0x8998d76b recv=0x3ea56be0
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94272
-readblocks: sector 94272 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x400794bd recv=0x2467b49d
-[SDIO ERR] SDIO CRC hi: comp=0x71af749a recv=0x31cb36ba
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94273
-readblocks: sector 94273 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9a6caf73 recv=0x717142e9
-[SDIO ERR] SDIO CRC hi: comp=0x6b83819d recv=0x12bf6070
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94279
-readblocks: sector 94279 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9437ecda recv=0xc8abbc46
-[SDIO ERR] SDIO CRC hi: comp=0x89c515b6 recv=0x85951ce6
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94281
-readblocks: sector 94281 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xc4fa1a37 recv=0xc4141439
-[SDIO ERR] SDIO CRC hi: comp=0x7cf4e38c recv=0x7c14ed82
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94284
-readblocks: sector 94284 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x8c0bf16d recv=0xa90ff52f
-[SDIO ERR] SDIO CRC hi: comp=0xfd105183 recv=0x8b500686
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94285
-readblocks: sector 94285 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xcfc1f92f recv=0xd307f9e2
-[SDIO ERR] SDIO CRC hi: comp=0x56ac3187 recv=0xfa1c9d3d
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94295
-readblocks: sector 94295 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x2d15efb9 recv=0xf5be31ee
-[SDIO ERR] SDIO CRC hi: comp=0xa1b11c67 recv=0x7480c7b9
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94297
-readblocks: sector 94297 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xd0d57693 recv=0xa5cff903
-[SDIO ERR] SDIO CRC hi: comp=0xd1c5ceda recv=0xa213fc5a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94299
-readblocks: sector 94299 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x01d3c53e recv=0xc51b31c5
-[SDIO ERR] SDIO CRC hi: comp=0xde3b8515 recv=0x99c741a6
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94300
-readblocks: sector 94300 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xc62fadb2 recv=0xc42d6f7c
-[SDIO ERR] SDIO CRC hi: comp=0x6334ce7b recv=0x4df4cc97
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94301
-readblocks: sector 94301 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa4d29d12 recv=0x83c21044
-[SDIO ERR] SDIO CRC hi: comp=0x14f94923 recv=0x01b3b9a5
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94305
-readblocks: sector 94305 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xcd4d7e94 recv=0xc21cda2f
-[SDIO ERR] SDIO CRC hi: comp=0x6b5e5792 recv=0x80b01896
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94313
-readblocks: sector 94313 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xb4ffaa27 recv=0x5cbd49af
-[SDIO ERR] SDIO CRC hi: comp=0xf7d059aa recv=0xa30ab2da
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94317
-readblocks: sector 94317 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xd38b1048 recv=0xda1b1948
-[SDIO ERR] SDIO CRC hi: comp=0x697c00b4 recv=0xf9e599bd
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94320
-readblocks: sector 94320 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x55acd144 recv=0x7960f3aa
-[SDIO ERR] SDIO CRC hi: comp=0x5fc0ec46 recv=0x71c0c064
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94329
-readblocks: sector 94329 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9a079876 recv=0x5f9b3be8
-[SDIO ERR] SDIO CRC hi: comp=0xc0a0662f recv=0xeeaeb06c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94331
-readblocks: sector 94331 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x12693347 recv=0x1209334f
-[SDIO ERR] SDIO CRC hi: comp=0xdbbbcd26 recv=0xdbbdcd26
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94333
-readblocks: sector 94333 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x0898ae51 recv=0xa2920451
-[SDIO ERR] SDIO CRC hi: comp=0xc5209c3e recv=0x65203634
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94337
-readblocks: sector 94337 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xace4592a recv=0xa00ecca3
-[SDIO ERR] SDIO CRC hi: comp=0x68b1ba77 recv=0x1075fdeb
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94345
-readblocks: sector 94345 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xbdc156b0 recv=0xb8e6b2b1
-[SDIO ERR] SDIO CRC hi: comp=0xe406a6d1 recv=0xba7ef40d
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94348
-readblocks: sector 94348 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x66f262c0 recv=0x6f9e62cf
-[SDIO ERR] SDIO CRC hi: comp=0x68b67a2f recv=0xf870efea
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94349
-readblocks: sector 94349 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf73707bf recv=0xf91afdbc
-[SDIO ERR] SDIO CRC hi: comp=0x32024049 recv=0x6a59064b
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94361
-readblocks: sector 94361 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xeed0cc20 recv=0xead4688e
-[SDIO ERR] SDIO CRC hi: comp=0x92c41ee0 recv=0xdc641a0a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94364
-readblocks: sector 94364 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xc6cf0192 recv=0xc632510f
-[SDIO ERR] SDIO CRC hi: comp=0xdaeba508 recv=0x468830bb
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94365
-readblocks: sector 94365 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xb5063e1e recv=0xc2714919
-[SDIO ERR] SDIO CRC hi: comp=0x4dee6bad recv=0x3a9e1cdd
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94366
-readblocks: sector 94366 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9d224ba0 recv=0xd9922745
-[SDIO ERR] SDIO CRC hi: comp=0xc9b7e037 recv=0xe7544c9d
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94368
-readblocks: sector 94368 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x07fa021c recv=0xc11aa2e7
-[SDIO ERR] SDIO CRC hi: comp=0xb58e1afe recv=0x69adec50
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94369
-readblocks: sector 94369 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xd41fea7b recv=0xe69d2c4e
-[SDIO ERR] SDIO CRC hi: comp=0x07f64705 recv=0xf8843bcc
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94377
-readblocks: sector 94377 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xe371cacf recv=0x3faf6969
-[SDIO ERR] SDIO CRC hi: comp=0x3307c590 recv=0x085a1bd8
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94380
-readblocks: sector 94380 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x4df6f593 recv=0x479ff59f
-[SDIO ERR] SDIO CRC hi: comp=0xe79816eb recv=0x470eb578
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94381
-readblocks: sector 94381 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x7963c696 recv=0xb73aeaea
-[SDIO ERR] SDIO CRC hi: comp=0x1155f272 recv=0xf85b199b
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94386
-readblocks: sector 94386 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x0c636030 recv=0x0a021802
-[SDIO ERR] SDIO CRC hi: comp=0xcfa7dda5 recv=0x3f19aaa0
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94391
-readblocks: sector 94391 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x527e2a11 recv=0xad2541fc
-[SDIO ERR] SDIO CRC hi: comp=0xb1ef81bf recv=0x3f3804dd
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94393
-readblocks: sector 94393 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x39ffa69f recv=0xfd0fafe4
-[SDIO ERR] SDIO CRC hi: comp=0x07b2c93d recv=0xfaf05bc5
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94396
-readblocks: sector 94396 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x840ba9e4 recv=0x8d23a0ef
-[SDIO ERR] SDIO CRC hi: comp=0x3ca815f0 recv=0xac2384e1
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94397
-readblocks: sector 94397 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xd0e2d2b2 recv=0xb393f3e0
-[SDIO ERR] SDIO CRC hi: comp=0x8c9ea753 recv=0xbeaad322
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94401
-readblocks: sector 94401 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x1852c776 recv=0x12fec1ba
-[SDIO ERR] SDIO CRC hi: comp=0x484ea82e recv=0x2428c228
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94409
-readblocks: sector 94409 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x70badfc5 recv=0xa2b85042
-[SDIO ERR] SDIO CRC hi: comp=0x4c3fe1c2 recv=0x6b623e6a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94412
-readblocks: sector 94412 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x0fa8a071 recv=0xefa84091
-[SDIO ERR] SDIO CRC hi: comp=0x611602a1 recv=0x6ff6e241
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94417
-readblocks: sector 94417 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x08a7daea recv=0x087adaef
-[SDIO ERR] SDIO CRC hi: comp=0x3b0d5854 recv=0x3bd05880
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94424
-readblocks: sector 94424 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xaad1d341 recv=0x3e6b559d
-[SDIO ERR] SDIO CRC hi: comp=0x64984374 recv=0xa66c7de2
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94425
-readblocks: sector 94425 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3a011315 recv=0x7eeb1351
-[SDIO ERR] SDIO CRC hi: comp=0xc46bfe54 recv=0xc065faf0
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94428
-readblocks: sector 94428 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x1cc6b074 recv=0x17ae500f
-[SDIO ERR] SDIO CRC hi: comp=0x9e90d3ab recv=0x577d3f70
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94429
-readblocks: sector 94429 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xefc4e413 recv=0xe774e35a
-[SDIO ERR] SDIO CRC hi: comp=0xa55a1b28 recv=0x31e143e5
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94439
-readblocks: sector 94439 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3274c6d3 recv=0xeb89b513
-[SDIO ERR] SDIO CRC hi: comp=0xfebea92d recv=0xa25cf6fe
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94441
-readblocks: sector 94441 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9aef6318 recv=0xccb2c8ba
-[SDIO ERR] SDIO CRC hi: comp=0xa89a968b recv=0x2232f3a4
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94444
-readblocks: sector 94444 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa8d3ee17 recv=0xabf6158f
-[SDIO ERR] SDIO CRC hi: comp=0xda298f7a recv=0xaa0e46d5
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94445
-readblocks: sector 94445 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x080bf000 recv=0xcdbf782c
-[SDIO ERR] SDIO CRC hi: comp=0xdc35390b recv=0x4165fdd2
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94457
-readblocks: sector 94457 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x7280ec43 recv=0x9fb3f152
-[SDIO ERR] SDIO CRC hi: comp=0xf3bc8444 recv=0x21af698b
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94460
-readblocks: sector 94460 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x77d076b8 recv=0x855a33ff
-[SDIO ERR] SDIO CRC hi: comp=0x74d31419 recv=0x5dece175
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94461
-readblocks: sector 94461 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x0f6b64fa recv=0xc712c281
-[SDIO ERR] SDIO CRC hi: comp=0x611725f6 recv=0x50eef998
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94463
-readblocks: sector 94463 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf3d6eaa9 recv=0xf3f6ea8b
-[SDIO ERR] SDIO CRC hi: comp=0x8f40f6bc recv=0xad42f4bc
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94471
-readblocks: sector 94471 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x6aaeec61 recv=0xfee9e686
-[SDIO ERR] SDIO CRC hi: comp=0x9aa238f2 recv=0xa4080cf1
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94473
-readblocks: sector 94473 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x2990cec2 recv=0xbe002e25
-[SDIO ERR] SDIO CRC hi: comp=0x32c887af recv=0x452f893f
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94481
-readblocks: sector 94481 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9a354863 recv=0xdd06dc8d
-[SDIO ERR] SDIO CRC hi: comp=0xa103aaf5 recv=0xab93a0f8
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94487
-readblocks: sector 94487 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x431daa44 recv=0x431daa4f
-[SDIO ERR] SDIO CRC hi: comp=0x97739585 recv=0x97739584
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94488
-readblocks: sector 94488 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x40d545b1 recv=0x1793cadf
-[SDIO ERR] SDIO CRC hi: comp=0x3593d3e6 recv=0x25fd7675
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94489
-readblocks: sector 94489 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x10c77fba recv=0x10d77fbf
-[SDIO ERR] SDIO CRC hi: comp=0xd35409e7 recv=0xd35509e7
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94493
-readblocks: sector 94493 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9d4dad26 recv=0x62b25226
-[SDIO ERR] SDIO CRC hi: comp=0xefc7de43 recv=0x1fc721bc
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94496
-readblocks: sector 94496 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x07f8491d recv=0xd7489976
-[SDIO ERR] SDIO CRC hi: comp=0xeea951bc recv=0x58728a6c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94497
-readblocks: sector 94497 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x6f191c5a recv=0x6f191c5f
-[SDIO ERR] SDIO CRC hi: comp=0x119e0b56 recv=0x119e0b56
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94504
-readblocks: sector 94504 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf7c8b43c recv=0x3e0614b4
-[SDIO ERR] SDIO CRC hi: comp=0x541baba4 recv=0xcb95dbb0
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94505
-readblocks: sector 94505 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa3f8534b recv=0xadc9dd1f
-[SDIO ERR] SDIO CRC hi: comp=0x8a25a012 recv=0x17e91d94
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94509
-readblocks: sector 94509 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3a9bebd2 recv=0x4aeb9ba2
-[SDIO ERR] SDIO CRC hi: comp=0xb2b95450 recv=0xb2c95320
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94513
-readblocks: sector 94513 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x4be82fa1 recv=0xc3676065
-[SDIO ERR] SDIO CRC hi: comp=0x294fe422 recv=0xd643ab69
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94519
-readblocks: sector 94519 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa398e671 recv=0x8756110c
-[SDIO ERR] SDIO CRC hi: comp=0xd9980ab8 recv=0x716c7350
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94521
-readblocks: sector 94521 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x5198bc0e recv=0xa761a16e
-[SDIO ERR] SDIO CRC hi: comp=0x4cfd109f recv=0x2f995de6
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94524
-readblocks: sector 94524 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xc8cd81a4 recv=0xc8ad81af
-[SDIO ERR] SDIO CRC hi: comp=0x898d88df recv=0x898b88df
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94525
-readblocks: sector 94525 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x0a7d53d1 recv=0x397e60d1
-[SDIO ERR] SDIO CRC hi: comp=0x86cc01c0 recv=0xb6cc32c3
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94529
-readblocks: sector 94529 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xedef07a8 recv=0x8b822ae7
-[SDIO ERR] SDIO CRC hi: comp=0xce4f4ae9 recv=0x11649836
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94535
-readblocks: sector 94535 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3e82067e recv=0x3e82067e
-[SDIO ERR] SDIO CRC hi: comp=0x47429d22 recv=0x47429d23
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94536
-readblocks: sector 94536 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x5cb978c5 recv=0x599d9fe8
-[SDIO ERR] SDIO CRC hi: comp=0xfa580b53 recv=0xf0be1edd
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94537
-readblocks: sector 94537 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x725ff09d recv=0x721ff09f
-[SDIO ERR] SDIO CRC hi: comp=0x4ce4325c recv=0x4ce0325c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94541
-readblocks: sector 94541 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x4fb82910 recv=0xbfb8d9e0
-[SDIO ERR] SDIO CRC hi: comp=0x3ce2e8f6 recv=0x33121806
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94545
-readblocks: sector 94545 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x0978319f recv=0x4e0f157a
-[SDIO ERR] SDIO CRC hi: comp=0x5f6f99fa recv=0x7f34b33b
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94553
-readblocks: sector 94553 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3f132c33 recv=0x898ba8de
-[SDIO ERR] SDIO CRC hi: comp=0x8c0e4943 recv=0x9ec58ad4
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94556
-readblocks: sector 94556 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xc46181e6 recv=0xc48f8fef
-[SDIO ERR] SDIO CRC hi: comp=0x39dac4f0 recv=0x393acafe
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94557
-[SDIO ERR] SDIO CRC lo: comp=0xc4078fe0 recv=0xc48f8fe8
-[SDIO ERR] SDIO CRC hi: comp=0x39b2ca76 recv=0x393acafe
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94557
-readblocks: sector 94557 OK on attempt 3
-[SDIO ERR] SDIO CRC lo: comp=0x7aac4615 recv=0x1cff7515
-[SDIO ERR] SDIO CRC hi: comp=0x113e879a recv=0x716be499
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94561
-readblocks: sector 94561 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x03a23e2a recv=0xae0f5220
-[SDIO ERR] SDIO CRC hi: comp=0x0eb7f607 recv=0x7e1c9c67
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94567
-readblocks: sector 94567 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x895d81d7 recv=0xb7c7cb87
-[SDIO ERR] SDIO CRC hi: comp=0xc150e44b recv=0x14b31ab6
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94569
-readblocks: sector 94569 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x4ad359d1 recv=0xf62c750f
-[SDIO ERR] SDIO CRC hi: comp=0xadb9c707 recv=0x9c2b8b97
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94573
-readblocks: sector 94573 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x69b34cb7 recv=0x5f6fd0e7
-[SDIO ERR] SDIO CRC hi: comp=0xfd2bb9e3 recv=0x9fd1f2bf
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94577
-readblocks: sector 94577 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xb522210e recv=0x2f80b2b7
-[SDIO ERR] SDIO CRC hi: comp=0x10940d49 recv=0x2b3c17da
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94583
-readblocks: sector 94583 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x1d5f55a0 recv=0x8cd4fa46
-[SDIO ERR] SDIO CRC hi: comp=0xf5112d20 recv=0x3d5b40ad
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94585
-readblocks: sector 94585 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xc60d37b5 recv=0x22e7d35f
-[SDIO ERR] SDIO CRC hi: comp=0x8586967e recv=0xc16872de
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94588
-readblocks: sector 94588 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9aa00bf2 recv=0x5fdf048f
-[SDIO ERR] SDIO CRC hi: comp=0x1a5d6187 recv=0xe9ae4e24
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94589
-readblocks: sector 94589 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x02c8d83e recv=0xda7e8e60
-[SDIO ERR] SDIO CRC hi: comp=0xe6c0d77e recv=0x68f8d4c8
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94593
-readblocks: sector 94593 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf035e0aa recv=0xad632cda
-[SDIO ERR] SDIO CRC hi: comp=0x49de8956 recv=0x7cca0e82
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94599
-readblocks: sector 94599 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9f05cb5d recv=0x9359cb08
-[SDIO ERR] SDIO CRC hi: comp=0xc8ce0255 recv=0x5dc70755
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94601
-readblocks: sector 94601 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x6ddad925 recv=0x6d34d72f
-[SDIO ERR] SDIO CRC hi: comp=0x1b97ab9f recv=0x1b77a591
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94604
-readblocks: sector 94604 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x900bf584 recv=0x328ef8db
-[SDIO ERR] SDIO CRC hi: comp=0x3ff4cc2a recv=0xea23b42d
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94617
-readblocks: sector 94617 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xb3cb0c45 recv=0x90ea3f75
-[SDIO ERR] SDIO CRC hi: comp=0xfeea0944 recv=0xccd82a45
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94620
-readblocks: sector 94620 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x19a3a379 recv=0x834f357f
-[SDIO ERR] SDIO CRC hi: comp=0x4c374e07 recv=0xec5ce108
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94621
-readblocks: sector 94621 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x130086fe recv=0xe9153eda
-[SDIO ERR] SDIO CRC hi: comp=0xbf5d88c1 recv=0x7b9638c7
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94622
-readblocks: sector 94622 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x966c736c recv=0x0aa2e81b
-[SDIO ERR] SDIO CRC hi: comp=0x7a24a658 recv=0xcd061ac3
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94633
-readblocks: sector 94633 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x57ef6a6b recv=0xb501ab8f
-[SDIO ERR] SDIO CRC hi: comp=0x86bc6ce5 recv=0x4affa701
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94637
-readblocks: sector 94637 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x7b8d92a6 recv=0x19066e82
-[SDIO ERR] SDIO CRC hi: comp=0x903c018b recv=0x92dbf730
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94640
-readblocks: sector 94640 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xab3cb0bb recv=0x86c19d4b
-[SDIO ERR] SDIO CRC hi: comp=0x17889c44 recv=0xc7784eb9
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94641
-readblocks: sector 94641 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x5047a269 recv=0xd761744c
-[SDIO ERR] SDIO CRC hi: comp=0xb263c133 recv=0x01efab13
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94649
-readblocks: sector 94649 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x649bb9bd recv=0xec1bb135
-[SDIO ERR] SDIO CRC hi: comp=0x8321033a recv=0x0ba90b3a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94651
-readblocks: sector 94651 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xaf405ace recv=0xaf405acf
-[SDIO ERR] SDIO CRC hi: comp=0x1183a866 recv=0x1183a866
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94653
-readblocks: sector 94653 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x8bba4840 recv=0xd1efe2ae
-[SDIO ERR] SDIO CRC hi: comp=0x9e0c483e recv=0x91e9b895
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94663
-readblocks: sector 94663 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9fd5ddb7 recv=0xc0c17e43
-[SDIO ERR] SDIO CRC hi: comp=0xe5f4f6f8 recv=0x490e2871
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94665
-readblocks: sector 94665 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf7ee2082 recv=0xf7bb2587
-[SDIO ERR] SDIO CRC hi: comp=0xc09883e4 recv=0xc0c886e1
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94668
-readblocks: sector 94668 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x960b09f4 recv=0xa0a2c0a4
-[SDIO ERR] SDIO CRC hi: comp=0x4c3e9bd1 recv=0x2c91f788
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94673
-readblocks: sector 94673 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xcf4f9a19 recv=0x0b868a1d
-[SDIO ERR] SDIO CRC hi: comp=0xd8969006 recv=0x95cb105a
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94679
-readblocks: sector 94679 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x89ac508c recv=0x89ac508f
-[SDIO ERR] SDIO CRC hi: comp=0xb69a7f3d recv=0xb69a7f3d
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94680
-readblocks: sector 94680 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x830c95c1 recv=0xd192d665
-[SDIO ERR] SDIO CRC hi: comp=0xe8decec5 recv=0xd202b72d
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94681
-readblocks: sector 94681 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x14107019 recv=0x14dc7c15
-[SDIO ERR] SDIO CRC hi: comp=0x6df6ae23 recv=0x6d36a22f
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94684
-readblocks: sector 94684 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x690cd1d7 recv=0xe75dfc1f
-[SDIO ERR] SDIO CRC hi: comp=0x34ef84c2 recv=0xb594519e
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94685
-readblocks: sector 94685 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x56e10541 recv=0x816da9de
-[SDIO ERR] SDIO CRC hi: comp=0x60da77b4 recv=0x25cea8d8
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94689
-readblocks: sector 94689 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x0d7d5343 recv=0x06cd53f8
-[SDIO ERR] SDIO CRC hi: comp=0xf910eb4f recv=0xf210e044
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94695
-readblocks: sector 94695 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9b603689 recv=0xf2f25b7d
-[SDIO ERR] SDIO CRC hi: comp=0x69eb27b4 recv=0x0de04ed9
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94697
-readblocks: sector 94697 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x31853ef6 recv=0x32b63ec5
-[SDIO ERR] SDIO CRC hi: comp=0xc022c7c9 recv=0xc322c4c9
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94704
-readblocks: sector 94704 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xa068b939 recv=0xd76fce39
-[SDIO ERR] SDIO CRC hi: comp=0xb2391450 recv=0xc2396357
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94705
-readblocks: sector 94705 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x85caed55 recv=0xf2bd9a55
-[SDIO ERR] SDIO CRC hi: comp=0x7759e9e1 recv=0x07599e96
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94708
-readblocks: sector 94708 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xd16307bc recv=0x41fa67da
-[SDIO ERR] SDIO CRC hi: comp=0xb456e454 recv=0xbb3f743b
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94711
-readblocks: sector 94711 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xe7b0e921 recv=0xca6dcbde
-[SDIO ERR] SDIO CRC hi: comp=0xa48014eb recv=0x8b8039c9
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94713
-readblocks: sector 94713 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x0693e39e recv=0x457e0797
-[SDIO ERR] SDIO CRC hi: comp=0xbef1440a recv=0x8a58d0d4
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94716
-readblocks: sector 94716 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xb3428bd9 recv=0x5a87500f
-[SDIO ERR] SDIO CRC hi: comp=0x6aa788ce recv=0xf059638f
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94717
-readblocks: sector 94717 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xe1eb305f recv=0xc0efdfee
-[SDIO ERR] SDIO CRC hi: comp=0x42412b55 recv=0x0adf513e
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94729
-readblocks: sector 94729 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x1dedf13d recv=0x6bd56adc
-[SDIO ERR] SDIO CRC hi: comp=0x94b24473 recv=0x4e83eb5e
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94732
-readblocks: sector 94732 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x30765f57 recv=0x3a015f5f
-[SDIO ERR] SDIO CRC hi: comp=0x4e8e9950 recv=0xeed9362f
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94733
-readblocks: sector 94733 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xab39810b recv=0xcc0ee158
-[SDIO ERR] SDIO CRC hi: comp=0x393cabd8 recv=0x7c58c8b8
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94745
-readblocks: sector 94745 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x3911cc2b recv=0x39ddc027
-[SDIO ERR] SDIO CRC hi: comp=0x16b46e90 recv=0x1674629c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94748
-readblocks: sector 94748 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0xf097acf6 recv=0xf11dacff
-[SDIO ERR] SDIO CRC hi: comp=0xf01b8e54 recv=0xe0b395ff
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94749
-readblocks: sector 94749 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x84a80bb0 recv=0xb0987bc0
-[SDIO ERR] SDIO CRC hi: comp=0xb5626a3c recv=0xf5562d4c
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94753
-readblocks: sector 94753 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x9e1545d1 recv=0x08dfbf65
-[SDIO ERR] SDIO CRC hi: comp=0x89ff1067 recv=0xec1fda60
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94759
-readblocks: sector 94759 OK on attempt 2
-[SDIO ERR] SDIO CRC lo: comp=0x8f33a362 recv=0xc0cce7d9
-[SDIO ERR] SDIO CRC hi: comp=0xaa102c16 recv=0xe1106352
-[SDIO ERR] SDIO checksum error in read (1, 1)
-readblocks: st=6 sector=94761
-readblocks: sector 94761 OK on attempt 2
+SD read: 644658 bytes, 80504 us, 8.01 MB/s
+disk_read count histogram: 1:17 2:0 3-4:0 5-8:1 9-16:0 17-32:0 33-64:20 >64:0
 jpeg_decode_to_rgb565: 480x4667 taller than 480x800 buffer, clipping to 800 rows
-jpeg_decode_to_rgb565: 480x4667 (decoded 480x800), ok, total=207782 us
+jpeg_decode_to_rgb565: 480x4667 (decoded 480x800), ok, total=174114 us
+tapped file: /testimage2-rpr.jpeg, opening as jpeg viewer
+SD read: 46626 bytes, 6404 us, 7.28 MB/s
+disk_read count histogram: 1:20 2:0 3-4:0 5-8:1 9-16:0 17-32:1 33-64:21 >64:0
+jpeg_decode_to_rgb565: 480x708 (decoded 480x708), ok, total=143397 us
+tapped file: /IMG_6754 Medium.jpeg, opening as jpeg viewer
+SD read: 112920 bytes, 14308 us, 7.89 MB/s
+disk_read count histogram: 1:23 2:0 3-4:0 5-8:1 9-16:0 17-32:2 33-64:24 >64:0
+jpeg_decode_to_rgb565: 480x640 (decoded 480x640), ok, total=160733 us
 
 
 
@@ -2781,3 +1231,120 @@ rail voltages: sys rail: 4.389258, bat rail: 4.157227
 system clock: 258000000
 lv_init + display + indev done
 demo screen built, entering main loop
+
+
+///////// heavy sdio/dma/sranm/psram bandwidth testing for jpeg and data //////
+
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 21 2026 01:33:15
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+Bringing up PSRAM...
+PSRAM ID: kgd=0x5d eid=0x53
+psram bringup debug, psram detectpsram_brignup done, size: 8388608
+psram readback: 0x42
+nt35510_init done, system clock now: 258mhz
+cst3240_init done
+init writes done
+lis2dw12_init done
+x: -53, y: 18, z: 4162 
+sdio_sdcard_init: starting SD card init (0, 0)
+sdcard_init: ocr=0xc0ff8000 is_sdhc=1
+sdcard_init: CID MID=0x1b OID=SM PNM=ED2S5 PRV=3.0
+sdcard_init: CID raw: 1b 53 4d 45 44 32 53 35 30 93 4b 57 67 01 56 29
+sdcard_init: rca=0x59b40000 CMD3_status=0x0520
+sdcard_init: CSD ver=1 TRAN_SPEED=0x32 CCCL=0x5b5 sectors=250347520
+sdcard_init: CSD raw: 40 0e 00 32 5b 59 00 03 ba ff 7f 80 0a 40 00 0b
+sdcard_init: CMD7 reply=0x00000700
+sdcard_init: ACMD42 reply=0x00000920
+sdcard_init: CMD55 reply=0x00000920 (APP_CMD=1)
+sdcard_init: ACMD6 reply=0x00000920 (ILLEGAL_CMD=0)
+sdcard_init: CMD16 reply=0x00000900
+sdcard_init: GPIO after ACMD6/CMD16: CLK=1 CMD=1 D0=1 D1=1 D2=1 D3=1
+sdcard_init: SCR st=0 raw: 02 05 84 83 00 00 00 00
+enable_high_speed: switched to high-speed mode (43000 kHz)
+SDIO: card ready, 250347520 sectors
+Mounting sd card:
+sdio_sdcard_init: starting SD card init (0, 0)
+sdcard_init: ocr=0xc0ff8000 is_sdhc=1
+sdcard_init: CID MID=0x1b OID=SM PNM=ED2S5 PRV=3.0
+sdcard_init: CID raw: 1b 53 4d 45 44 32 53 35 30 93 4b 57 67 01 56 29
+sdcard_init: rca=0x59b40000 CMD3_status=0x0520
+sdcard_init: CSD ver=1 TRAN_SPEED=0x32 CCCL=0x5b5 sectors=250347520
+sdcard_init: CSD raw: 40 0e 00 32 5b 59 00 03 ba ff 7f 80 0a 40 00 0b
+sdcard_init: CMD7 reply=0x00000700
+sdcard_init: ACMD42 reply=0x00000920
+sdcard_init: CMD55 reply=0x00000920 (APP_CMD=1)
+sdcard_init: ACMD6 reply=0x00000920 (ILLEGAL_CMD=0)
+sdcard_init: CMD16 reply=0x00000900
+sdcard_init: GPIO after ACMD6/CMD16: CLK=0 CMD=1 D0=1 D1=1 D2=1 D3=1
+sdcard_init: SCR st=0 raw: 02 05 84 83 00 00 00 00
+enable_high_speed: switched to high-speed mode (43000 kHz)
+Mount result: 0 - 1
+FatFs cluster size: 64 sectors (32768 bytes)
+Opening dir
+Printing dir contents:
+  .Spotlight-V100
+  .fseventsd
+  testimage2-rpr.jpeg
+  ._testimage2-rpr.jpeg
+  IMG_6754 Medium.jpeg
+  ._IMG_6754 Medium.jpeg
+  Leviathen_demo.jpg
+  ._Leviathen_demo.jpg
+  After_Surviving_the_Apocalypse_I_Built_a_City_in_Another_World
+  Radiant_Blade_of_the_Wilderness
+  Shadow_Slave
+Closing link to dir
+SRAM: main bank 512 KB, static .data/.bss 296 KB, free above .bss 215 KB (heap/malloc draws from this; stacks live in separate 2x4 KB scratch)
+sdio bench: N= 1 ok   72417 us, 1767.5 KB/s, crc=0 retries=0 fails=0
+sdio bench: N= 2 ok   46405 us, 2758.3 KB/s, crc=0 retries=0 fails=0
+sdio bench: N= 4 ok   25514 us, 5016.9 KB/s, crc=0 retries=0 fails=0
+sdio bench: N= 8 ok   16187 us, 7907.6 KB/s, crc=0 retries=0 fails=0
+sdio bench: N=16 ok   11494 us, 11136.2 KB/s, crc=0 retries=0 fails=0
+sdio bench: N=32 ok   9089 us, 14083.0 KB/s, crc=0 retries=0 fails=0
+sdio bench: N=64 ok   7518 us, 17025.8 KB/s, crc=0 retries=0 fails=0
+sdio bench: multiblock data verified identical to single-sector reads (64 sectors)
+copy bench: cached    4 KB  memcpy    85 us  48.19 MB/s | DMA     8 us 512.00 MB/s verify ok
+copy bench: cached    8 KB  memcpy   167 us  49.05 MB/s | DMA    20 us 409.60 MB/s verify ok
+copy bench: cached   16 KB  memcpy   470 us  34.86 MB/s | DMA   120 us 136.53 MB/s verify ok
+copy bench: cached   32 KB  memcpy  1406 us  23.31 MB/s | DMA  1760 us  18.62 MB/s verify ok
+copy bench: uncached  4 KB  memcpy   114 us  35.93 MB/s | DMA    74 us  55.35 MB/s verify ok
+copy bench: uncached  8 KB  memcpy   163 us  50.26 MB/s | DMA   168 us  48.76 MB/s verify ok
+copy bench: uncached 16 KB  memcpy   310 us  52.85 MB/s | DMA   282 us  58.10 MB/s verify ok
+copy bench: uncached 32 KB  memcpy   604 us  54.25 MB/s | DMA   563 us  58.20 MB/s verify ok
+fatfs bench: stage  4 KB  644658 bytes 129919 us  4.96 MB/s  crc=0 retries=0 fails=0 ok
+fatfs bench: stage  8 KB  644658 bytes 105512 us  6.11 MB/s  crc=0 retries=0 fails=0 ok
+fatfs bench: stage 16 KB  644658 bytes  88527 us  7.28 MB/s  crc=0 retries=0 fails=0 ok
+fatfs bench: stage 32 KB  644658 bytes  80733 us  7.99 MB/s  crc=0 retries=0 fails=0 ok
+disk_read count histogram: 1:19 2:0 3-4:0 5-8:0 9-16:0 17-32:0 33-64:100 >64:0
+drv2605l_init done
+RTC: 2000-01-06 01:32:54 (weekday 5)
+INA226: bus-v: 4.398750, shunt-v: 2.190000
+rail voltages: sys rail: 4.280493, bat rail: 4.188647
+system clock: 258000000
+lv_init + display + indev done
+demo screen built, entering main loop
+tapped file: /testimage2-rpr.jpeg, opening as jpeg viewer
+SD read: 46626 bytes, 7856 us, 5.94 MB/s
+disk_read count histogram: 1:26 2:0 3-4:0 5-8:0 9-16:0 17-32:1 33-64:101 >64:0
+jpeg_decode_to_rgb565: 480x708 (decoded 480x708), ok, total=177315 us
+tapped file: /._IMG_6754 Medium.jpeg, opening as jpeg viewer
+SD read: 4096 bytes, 707 us, 5.79 MB/s
+disk_read count histogram: 1:28 2:0 3-4:0 5-8:1 9-16:0 17-32:1 33-64:101 >64:0
+jpeg_decode_to_rgb565: openRAM failed, err=4
+show_jpeg_viewer: decode failed
+tapped file: /Leviathen_demo.jpg, opening as jpeg viewer
+SD read: 644658 bytes, 105306 us, 6.12 MB/s
+disk_read count histogram: 1:32 2:0 3-4:0 5-8:1 9-16:0 17-32:1 33-64:121 >64:0
+jpeg_decode_to_rgb565: 480x4667 taller than 480x800 buffer, clipping to 800 rows
+jpeg_decode_to_rgb565: 480x4667 (decoded 480x800), ok, total=232581 us
+tapped file: /Leviathen_demo.jpg, opening as jpeg viewer
+SD read: 644658 bytes, 105306 us, 6.12 MB/s
+disk_read count histogram: 1:36 2:0 3-4:0 5-8:1 9-16:0 17-32:1 33-64:141 >64:0
+jpeg_decode_to_rgb565: 480x4667 taller than 480x800 buffer, clipping to 800 rows
+jpeg_decode_to_rgb565: 480x4667 (decoded 480x800), ok, total=232719 us

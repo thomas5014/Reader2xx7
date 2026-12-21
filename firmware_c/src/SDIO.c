@@ -796,3 +796,77 @@ void sdio_sdcard_get_stats(sdio_sdcard_stats_t *out) {
 void sdio_sdcard_reset_stats(void) {
     memset(&g_stats, 0, sizeof(g_stats));
 }
+
+/* ── CMD17 vs CMD18 multiblock benchmark ──────────────────────────────────
+ * Both buffers are plain on-chip SRAM, never PSRAM -- the point of this
+ * test is throughput/correctness of the SDIO transfer itself, so the
+ * PSRAM-write-stall issue diskio.c's staging buffer now works around
+ * doesn't belong in the measurement. */
+#define SDIO_BENCH_TOTAL_SECTORS 256
+#define SDIO_BENCH_MAX_CHUNK     64
+static uint8_t s_bench_buf[SDIO_BENCH_MAX_CHUNK * SDIO_BLOCK_SIZE] __attribute__((aligned(4)));
+static uint8_t s_bench_ref[SDIO_BLOCK_SIZE] __attribute__((aligned(4)));
+
+void sdio_sdcard_benchmark_multiblock(uint32_t start_sector) {
+    if (!g_sdcard.initialized) {
+        printf("sdio_sdcard_benchmark_multiblock: card not initialized\n");
+        return;
+    }
+
+    static const uint32_t ns[] = { 1, 2, 4, 8, 16, 32, 64 };
+    for (size_t i = 0; i < sizeof(ns) / sizeof(ns[0]); i++) {
+        uint32_t n = ns[i];
+        sdio_sdcard_stats_t before, after;
+        sdio_sdcard_get_stats(&before);
+
+        uint64_t t0 = time_us_64();
+        uint32_t sector = start_sector;
+        uint32_t remaining = SDIO_BENCH_TOTAL_SECTORS;
+        bool ok = true;
+        while (remaining > 0) {
+            uint32_t chunk = remaining < n ? remaining : n;
+            if (sdio_sdcard_read_blocks(sector, s_bench_buf, chunk) != 0) {
+                ok = false;
+                break;
+            }
+            sector += chunk;
+            remaining -= chunk;
+        }
+        uint64_t elapsed_us = time_us_64() - t0;
+
+        sdio_sdcard_get_stats(&after);
+        uint32_t bytes = SDIO_BENCH_TOTAL_SECTORS * SDIO_BLOCK_SIZE;
+        double kbps = elapsed_us ? ((double)bytes / 1024.0) / ((double)elapsed_us / 1e6) : 0.0;
+        printf("sdio bench: N=%2lu %s %llu us, %.1f KB/s, crc=%lu retries=%lu fails=%lu\n",
+               (unsigned long)n, ok ? "ok  " : "FAIL",
+               (unsigned long long)elapsed_us, kbps,
+               (unsigned long)(after.crc_errors - before.crc_errors),
+               (unsigned long)(after.read_retries - before.read_retries),
+               (unsigned long)(after.read_fails - before.read_fails));
+    }
+
+    /* Correctness check: one CMD18 read of SDIO_BENCH_MAX_CHUNK sectors, vs
+     * the same sectors read back one at a time via CMD17, byte-for-byte. */
+    if (sdio_sdcard_read_blocks(start_sector, s_bench_buf, SDIO_BENCH_MAX_CHUNK) != 0) {
+        printf("sdio bench: multiblock verify read failed\n");
+        return;
+    }
+    bool mismatch = false;
+    for (uint32_t i = 0; i < SDIO_BENCH_MAX_CHUNK; i++) {
+        if (sdio_sdcard_read_blocks(start_sector + i, s_bench_ref, 1) != 0) {
+            printf("sdio bench: single-block verify read failed at sector %lu\n",
+                   (unsigned long)(start_sector + i));
+            mismatch = true;
+            break;
+        }
+        if (memcmp(s_bench_buf + i * SDIO_BLOCK_SIZE, s_bench_ref, SDIO_BLOCK_SIZE) != 0) {
+            printf("sdio bench: data mismatch at sector %lu (multiblock vs single)\n",
+                   (unsigned long)(start_sector + i));
+            mismatch = true;
+        }
+    }
+    if (!mismatch) {
+        printf("sdio bench: multiblock data verified identical to single-sector reads (%d sectors)\n",
+               SDIO_BENCH_MAX_CHUNK);
+    }
+}

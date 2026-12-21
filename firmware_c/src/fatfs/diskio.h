@@ -37,6 +37,18 @@ DRESULT disk_read (void *drv, uint8_t* buff, uint32_t sector, UINT count);
 DRESULT disk_write (void *drv, const uint8_t* buff, uint32_t sector, UINT count);
 DRESULT disk_ioctl (void *drv, uint8_t cmd, void* buff); // Damn it, just pick a side you darn declarations! - yes I could just fix it. but then what would i complain about -- its gone now... whatever. see genocide is helpful, oh and its back, yah?
 
+// Prints how many sectors FatFs has actually requested per disk_read()
+// call, bucketed -- see disk_read_count_hist in diskio.c.
+void disk_read_print_count_hist(void);
+
+// disk_read() stages every read through an on-chip SRAM buffer of up to
+// DISKIO_STAGE_MAX_SECTORS (32 KB); the chunk size actually used per SDIO
+// transfer is runtime-settable (clamped to 1..MAX) for benchmarking.
+#define DISKIO_STAGE_MAX_SECTORS     64
+#define DISKIO_STAGE_DEFAULT_SECTORS 64
+void diskio_set_stage_sectors(UINT n);
+UINT diskio_get_stage_sectors(void);
+
 
 /* Disk Status Bits (DSTATUS) */
 

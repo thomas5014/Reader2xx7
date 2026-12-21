@@ -38,6 +38,8 @@
 #include "hardware/pwm.h"
 #include "hardware/clocks.h"
 #include "hardware/watchdog.h"
+#include "hardware/dma.h"
+#include "hardware/regs/addressmap.h"
 
 #include "lvgl/lvgl.h"
 #include "nt35510_c/nt35510.h"
@@ -52,6 +54,7 @@
 #include "PSRAM.h"
 #include "jpeg_decode.h"
 #include "ff.h"
+#include "diskio.h"
 
 #define PSRAMSC_PIN 47
 
@@ -72,6 +75,125 @@ static struct { char name[FF_LFN_BUF + 1]; bool is_dir; } row_info[64]; // max d
 static lv_obj_t *file_list;   // so the click callback can get back to the list widget
 
 static FATFS fs;
+
+// Set to 1 to run the boot-time SDIO/copy/FatFs benchmarks below. Off by
+// default: compiling them out also tests whether their presence shifted
+// JPEGDEC's flash layout enough to change its XIP-cache behaviour.
+#define RUN_BOOT_BENCHMARKS 0
+
+#if RUN_BOOT_BENCHMARKS
+// ── Temporary diagnostics: SRAM budget, SRAM->PSRAM copy cost, FatFs read
+// throughput per diskio staging size. Called once at boot after mount.
+// PSRAM scratch for the copy test sits well clear of the JPEG regions; the
+// cached and uncached runs use separate offsets so dirty XIP-cache lines from
+// one can't later be written back over the other's data.
+#define BENCH_PSRAM_CACHED_OFFSET   (4 * 1024 * 1024)
+#define BENCH_PSRAM_UNCACHED_OFFSET (5 * 1024 * 1024)
+#define PSRAM_UNCACHED_BASE (XIP_NOCACHE_NOALLOC_BASE + (PSRAM_BASE - XIP_BASE))
+
+extern char end, __HeapLimit;
+
+static void report_sram(void) {
+    uint32_t used = (uint32_t)&end - SRAM_BASE;
+    uint32_t avail = (uint32_t)&__HeapLimit - (uint32_t)&end;
+    printf("SRAM: main bank %lu KB, static .data/.bss %lu KB, free above .bss %lu KB "
+           "(heap/malloc draws from this; stacks live in separate 2x4 KB scratch)\n",
+           (unsigned long)(((uint32_t)&__HeapLimit - SRAM_BASE) / 1024),
+           (unsigned long)(used / 1024), (unsigned long)(avail / 1024));
+}
+
+static uint32_t s_copy_src[32 * 1024 / 4];
+
+static uint64_t dma_copy_us(int ch, void *dst, const void *src, size_t bytes) {
+    dma_channel_config c = dma_channel_get_default_config(ch);
+    channel_config_set_transfer_data_size(&c, DMA_SIZE_32);
+    channel_config_set_read_increment(&c, true);
+    channel_config_set_write_increment(&c, true);
+    uint64_t t0 = time_us_64();
+    dma_channel_configure(ch, &c, dst, src, bytes / 4, true);
+    dma_channel_wait_for_finish_blocking(ch);
+    return time_us_64() - t0;
+}
+
+static void benchmark_sram_to_psram_copy(void) {
+    for (size_t i = 0; i < count_of(s_copy_src); i++) s_copy_src[i] = i * 2654435761u;
+
+    int ch = dma_claim_unused_channel(false);
+    if (ch < 0) printf("copy bench: no free DMA channel, DMA column skipped\n");
+
+    static const struct { const char *name; uintptr_t base; } dsts[] = {
+        { "cached  ", PSRAM_BASE + BENCH_PSRAM_CACHED_OFFSET },
+        { "uncached", PSRAM_UNCACHED_BASE + BENCH_PSRAM_UNCACHED_OFFSET },
+    };
+    static const uint32_t kbs[] = { 4, 8, 16, 32 };
+    for (size_t d = 0; d < count_of(dsts); d++) {
+        uint8_t *dst = (uint8_t *)dsts[d].base;
+        for (size_t k = 0; k < count_of(kbs); k++) {
+            size_t bytes = kbs[k] * 1024;
+
+            uint64_t t0 = time_us_64();
+            memcpy(dst, s_copy_src, bytes);
+            uint64_t memcpy_us = time_us_64() - t0;
+
+            uint64_t dma_us = 0;
+            bool dma_ok = false;
+            if (ch >= 0) {
+                memset(dst, 0, bytes);
+                dma_us = dma_copy_us(ch, dst, s_copy_src, bytes);
+                dma_ok = memcmp(dst, s_copy_src, bytes) == 0;
+            }
+
+            printf("copy bench: %s %2lu KB  memcpy %5llu us %6.2f MB/s | DMA %5llu us %6.2f MB/s %s\n",
+                   dsts[d].name, (unsigned long)kbs[k],
+                   (unsigned long long)memcpy_us, memcpy_us ? (double)bytes / memcpy_us : 0.0,
+                   (unsigned long long)dma_us, dma_us ? (double)bytes / dma_us : 0.0,
+                   ch < 0 ? "n/a" : (dma_ok ? "verify ok" : "VERIFY FAIL"));
+        }
+    }
+
+    if (ch >= 0) dma_channel_unclaim(ch);
+}
+
+static void benchmark_fatfs_read_per_stage(const char *path) {
+    FIL f;
+    if (f_open(&fs, &f, path, FA_READ) != FR_OK) {
+        printf("fatfs bench: can't open %s, skipped\n", path);
+        return;
+    }
+    UINT size = (UINT)f_size(&f);
+    if (size > JPEG_RGB_OFFSET - JPEG_SRC_OFFSET) size = JPEG_RGB_OFFSET - JPEG_SRC_OFFSET;
+    uint8_t *dst = (uint8_t *)(PSRAM_BASE + JPEG_SRC_OFFSET);
+
+    // Untimed warm-up pass so the first timed stage size doesn't pay any
+    // cold-start cost (card-side caching, FAT chain first walk) the rest don't.
+    UINT br;
+    f_read(&f, dst, size, &br);
+
+    UINT saved = diskio_get_stage_sectors();
+    static const UINT stages[] = { 8, 16, 32, 64 };
+    for (size_t i = 0; i < count_of(stages); i++) {
+        diskio_set_stage_sectors(stages[i]);
+        f_lseek(&f, 0);
+
+        sdio_sdcard_stats_t before, after;
+        sdio_sdcard_get_stats(&before);
+        uint64_t t0 = time_us_64();
+        FRESULT r = f_read(&f, dst, size, &br);
+        uint64_t us = time_us_64() - t0;
+        sdio_sdcard_get_stats(&after);
+
+        printf("fatfs bench: stage %2u KB  %lu bytes %6llu us %5.2f MB/s  crc=%lu retries=%lu fails=%lu %s\n",
+               stages[i] / 2, (unsigned long)br, (unsigned long long)us,
+               us ? (double)br / us : 0.0,
+               (unsigned long)(after.crc_errors - before.crc_errors),
+               (unsigned long)(after.read_retries - before.read_retries),
+               (unsigned long)(after.read_fails - before.read_fails),
+               (r == FR_OK && br == size) ? "ok" : "FAIL");
+    }
+    diskio_set_stage_sectors(saved);
+    f_close(&f);
+}
+#endif
 
 
 #define BACKLIGHT_PIN 20
@@ -369,8 +491,18 @@ static void show_jpeg_viewer(const char *path) {
     }
     UINT jsize = f_size(&jf);
     UINT jread = 0;
+    uint64_t start = time_us_64();
     uint8_t *jbuf = (uint8_t *)(PSRAM_BASE + JPEG_SRC_OFFSET);
     jr = f_read(&jf, jbuf, jsize, &jread);
+
+    uint64_t elapsed = time_us_64() - start;
+
+    printf("SD read: %lu bytes, %llu us, %.2f MB/s\n",
+        (unsigned long)jread,
+        (unsigned long long)elapsed,
+        (double)jread / elapsed);
+    disk_read_print_count_hist();
+
     f_close(&jf);
     if (jr != FR_OK || jread != jsize) {
         printf("show_jpeg_viewer: read failed (result=%d, got %u/%u bytes)\n", jr, jread, jsize);
@@ -721,6 +853,8 @@ int main(void) {
         printf("Mounting sd card:\n");
         FRESULT result = f_mount(&fs);
         printf("Mount result: %d - %d\n",result,result==FR_OK);
+        printf("FatFs cluster size: %u sectors (%lu bytes)\n",
+               (unsigned)fs.csize, (unsigned long)fs.csize * 512UL);
         FILINFO fno; FF_DIR dir;
         printf("Opening dir\n");
         f_opendir(&fs, &dir, "/");
@@ -733,6 +867,20 @@ int main(void) {
         }
         printf("Closing link to dir\n");
         f_closedir(&dir);
+
+        // Temporary diagnostic, same pattern as the retired JPEG profiling
+        // block: CMD17-vs-CMD18 multiblock benchmark + a histogram of how
+        // many sectors FatFs's own disk_read() calls actually ask for, now
+        // that every read goes through diskio.c's SRAM staging buffer (see
+        // that file for why). Pick a sector range well past the start of
+        // the card so this scratch read doesn't matter if it's ever wrong.
+#if RUN_BOOT_BENCHMARKS
+        report_sram();
+        sdio_sdcard_benchmark_multiblock(100000);
+        benchmark_sram_to_psram_copy();
+        benchmark_fatfs_read_per_stage("/Leviathen_demo.jpg");
+#endif
+        disk_read_print_count_hist();
     } else {
         printf("SDIO: init failed\n");
         ws2818_set_color(100,100,0); sleep_ms(200); // sdio problem - amber
