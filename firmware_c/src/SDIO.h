@@ -38,7 +38,15 @@ typedef struct {
     uint32_t reads, read_blocks, read_retries, read_fails;
     uint32_t writes, write_blocks, write_retries, write_fails;
     uint32_t crc_errors, data_timeouts, cmd_timeouts, other_errors;
+    uint32_t rx_stall_xfers;   // read attempts during which the RX SM stalled on a full FIFO
+    uint32_t rx_stall_failed;  // ... of which the transfer then failed (CRC/timeout)
 } sdio_sdcard_stats_t;
+
+// Stress tests: when on, a read that fails all attempts returns an error
+// instead of stepping the bus down to a slower high-speed tier.
+void sdio_sdcard_set_no_downshift(bool on);
+// Data-path error logging (CRC lines, block dumps); returns the old setting.
+bool sdio_sdcard_set_verbose(bool on);
 
 // Snapshot of the counters above -- for comparing runs, e.g. before/after
 // sdio_sdcard_enable_high_speed().
@@ -56,3 +64,8 @@ void sdio_sdcard_reset_stats(void);
 // destinations real file reads use, just a clean measurement of the SDIO
 // transfer itself. Read-only: nothing is ever written back to the card.
 void sdio_sdcard_benchmark_multiblock(uint32_t start_sector);
+// Weak hook called with on=true before and on=false after every SD block
+// transfer; override it to pause DMA traffic that would starve the SDIO
+// channels (see SDIO.c).
+void sdio_bus_quiesce(bool on);
+

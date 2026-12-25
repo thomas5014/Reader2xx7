@@ -35,7 +35,9 @@
 #define __builtin_bswap32 _byteswap_ulong
 #endif
 // Cortex-M4/M7 allow unaligned access to SRAM
-#if defined(HAL_ESP32_HAL_H_) || defined(TEENSYDUINO) || defined(ARM_MATH_CM4) || defined(ARM_MATH_CM7) || defined (__x86_64__) || defined(TEENSYDUINO)
+// LOCAL PATCH (RPR480): JPEG_FORCE_32BIT makes a host build use the same
+// 32-bit bit reservoir and byte-wise MOTOLONG as the RP2350 build (host tests).
+#if (defined(HAL_ESP32_HAL_H_) || defined(TEENSYDUINO) || defined(ARM_MATH_CM4) || defined(ARM_MATH_CM7) || defined (__x86_64__) || defined(TEENSYDUINO)) && !defined(JPEG_FORCE_32BIT)
 #define ALLOWS_UNALIGNED
 #endif
 
@@ -81,7 +83,7 @@
 #define MCU4 (DCTSIZE * 4)
 #define MCU5 (DCTSIZE * 5)
 
-#if defined(__arm64__) || defined(__aarch64__) || defined (__x86_64__)
+#if (defined(__arm64__) || defined(__aarch64__) || defined (__x86_64__)) && !defined(JPEG_FORCE_32BIT)
 #define REGISTER_WIDTH 64
 typedef uint64_t my_ulong;
 typedef int64_t my_long;
@@ -238,6 +240,43 @@ typedef struct jpeg_image_tag
     uint16_t usHuffAC[HUFF11SIZE * 2];
 } JPEGIMAGE;
 
+// LOCAL PATCH (RPR480): resumable decoding at MCU-row boundaries (jpeg.inl,
+// JPEG_RESUMABLE). Rows are counted in MCU rows (8 or 16 px, before scaling).
+enum {
+    JPEG_RES_IDLE = 0,    // not started
+    JPEG_RES_PAUSED = 1,  // stopped at a row boundary, can continue
+    JPEG_RES_DONE = 2,    // all rows decoded
+    JPEG_RES_STOPPED = 3, // the draw callback asked to stop (not resumable)
+    JPEG_RES_ERROR = -1   // decode error (iError set)
+};
+typedef struct jpeg_resume_tag
+{
+    int iState;          // JPEG_RES_*
+    int y;               // next MCU row to decode
+    int yStop;           // pause before this MCU row
+    int iDCPred[3];      // DC predictors (Y, Cr, Cb)
+    int iDMAOffset;      // JPEG_USES_DMA ping-pong position
+    uint8_t bStarted;    // bit reservoir primed, rows in progress
+    uint8_t bQuantFixed; // JPEGFixQuantD() already applied to this session
+} JPEGRESUME;
+// Complete input-side decoder state at a paused row boundary: restoring it
+// (into the same session or a freshly opened one of the same file) continues
+// exactly as the uninterrupted decode would, whatever the input contains.
+typedef struct jpeg_checkpoint_tag
+{
+    int32_t iWidth, iHeight; // sanity check against the session
+    int32_t y;               // next MCU row
+    int32_t iFilePos;        // raw file position of the next read
+    int32_t iVLCOff, iVLCSize, iBufOff;
+    uint32_t ulBitOff;
+    my_ulong ulBits;
+    int32_t iResCount;
+    int32_t iDCPred[3];
+    int32_t iDMAOffset;
+    uint8_t ucFF, ucPad[3];
+    uint8_t ucFileBuf[JPEG_FILE_BUF_SIZE]; // the filtered input buffer
+} JPEGCHECKPOINT;
+
 #ifdef __cplusplus
 #if defined(__has_include) && __has_include(<FS.h>)
 #include "FS.h"
@@ -295,6 +334,16 @@ int JPEG_openFile(JPEGIMAGE *pJPEG, const char *szFilename, JPEG_DRAW_CALLBACK *
 int JPEG_getWidth(JPEGIMAGE *pJPEG);
 int JPEG_getHeight(JPEGIMAGE *pJPEG);
 int JPEG_decode(JPEGIMAGE *pJPEG, int x, int y, int iOptions);
+// LOCAL PATCH (RPR480): resumable decoding, built with JPEG_RESUMABLE (jpeg.inl)
+int JPEG_openStream(JPEGIMAGE *pJPEG, void *pHandle, int32_t iSize, JPEG_READ_CALLBACK *pfnRead,
+                    JPEG_SEEK_CALLBACK *pfnSeek, JPEG_DRAW_CALLBACK *pfnDraw);
+int JPEG_getMCUHeight(JPEGIMAGE *pJPEG, int iOptions);
+int JPEG_decodeRows(JPEGIMAGE *pJPEG, JPEGRESUME *pRes, int x, int y, int iOptions, int iStopRow);
+int JPEG_saveCheckpoint(JPEGIMAGE *pJPEG, const JPEGRESUME *pRes, JPEGCHECKPOINT *pCP);
+int JPEG_restoreCheckpoint(JPEGIMAGE *pJPEG, JPEGRESUME *pRes, const JPEGCHECKPOINT *pCP);
+int JPEG_sessionSize(void);                                    // LOCAL PATCH (RPR480): bytes for a saved session
+void JPEG_saveSession(const JPEGIMAGE *pJPEG, void *pBuf);     // image + derived fused AC tables
+void JPEG_restoreSession(JPEGIMAGE *pJPEG, const void *pBuf);  // into the same JPEGIMAGE address
 int JPEG_decodeDither(JPEGIMAGE *pJPEG, uint8_t *pDither, int iOptions);
 void JPEG_close(JPEGIMAGE *pJPEG);
 int JPEG_getLastError(JPEGIMAGE *pJPEG);
@@ -322,9 +371,13 @@ void JPEG_setMaxOutputSize(JPEGIMAGE *pJPEG, int iMaxMCUs);
 #else
 // Due to unaligned memory causing an exception, we have to do these macros the slow way
 #define INTELSHORT(p) ((*p) + (*(p+1)<<8))
-#define INTELLONG(p) ((*p) + (*(p+1)<<8) + (*(p+2)<<16) + (*(p+3)<<24))
+#define INTELLONG(p) ((uint32_t)(*p) + ((uint32_t)*(p+1)<<8) + ((uint32_t)*(p+2)<<16) + ((uint32_t)*(p+3)<<24))
 #define MOTOSHORT(p) (((*(p))<<8) + (*(p+1)))
-#define MOTOLONG(p) (((*p)<<24) + ((*(p+1))<<16) + ((*(p+2))<<8) + (*(p+3)))
+// LOCAL PATCH (RPR480): uint32_t before shifting -- (int)byte << 24 overflows
+// int (UB in ISO C, flagged by UBSan) for bytes >= 0x80. The RP2350 build uses
+// these too (no ALLOWS_UNALIGNED); GCC defines the overflow as wrapping, so
+// the bits are the same -- the ARM object differs only in operand order.
+#define MOTOLONG(p) (((uint32_t)(*p)<<24) + ((uint32_t)(*(p+1))<<16) + ((uint32_t)(*(p+2))<<8) + (uint32_t)(*(p+3)))
 #endif // ALLOWS_UNALIGNED
 #endif // MOTOLONG defined
 

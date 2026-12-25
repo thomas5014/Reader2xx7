@@ -55,3 +55,13 @@ float ina226_shunt_voltage(void) {
     }
     return raw * 0.0025;
 }
+
+bool ina226_set_config(uint16_t cfg) {
+    uint8_t b[3] = { REG_CONFIG, (uint8_t)(cfg >> 8), (uint8_t)cfg };
+    return i2c_write_blocking(I2C_PORT, ADDR, b, 3, false) == 3;
+}
+
+// System power from the 40 mOhm shunt: shunt mV / 0.04 Ohm = mA; * bus V = mW.
+float ina226_power_mw(void) {
+    return ina226_shunt_voltage() / 0.04f * ina226_bus_voltage();
+}

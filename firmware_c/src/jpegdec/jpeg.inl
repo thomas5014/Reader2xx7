@@ -21,6 +21,120 @@
 //===========================================================================
 //
 #include "JPEGDEC.h"
+#if defined(__ARM_FEATURE_SIMD32) // LOCAL PATCH (RPR480): ACLE DSP intrinsics
+#include <arm_acle.h>
+#endif
+// LOCAL PATCH (RPR480): detail probes for jpeg_profile.c (cycle laps inside
+// the entropy decoder / IDCT / input refill, event counters, IDCT input
+// capture). Empty unless the including file defines them (jpeg_prof_decoder.c,
+// jpeg_count_decoder.c); the production build compiles to the same code.
+#ifndef JPEG_DET_LAP_START
+#define JPEG_DET_LAP_START()
+#define JPEG_DET_LAP(slot)              ((void)0)
+#endif
+#ifndef JPEG_DET_COUNT
+#define JPEG_DET_COUNT(k)               ((void)0)
+#define JPEG_DET_ADD(k, v)              ((void)0)
+#define JPEG_DET_ACSYM(us)              ((void)0)
+#define JPEG_DET_COEF(zpos)             ((void)0)
+#define JPEG_DET_BLOCK_BEGIN(pb, off)   ((void)0)
+#define JPEG_DET_BLOCK_END(pb, off, fl) ((void)0)
+#define JPEG_DET_IDCT_IN(p, src, q)     ((void)0)
+#endif
+
+// LOCAL PATCH (RPR480): entropy-decoder / input options, all compile-time.
+// The including file may set them before including this file; the defaults
+// are the original upstream behaviour.
+//   JPEG_MCU_FUSED     1: 10-bit fused AC lookup (code + run + magnitude in one
+//                         table read, ~91-97% of AC symbols), original decode as
+//                         fallback for everything else. Needs JPEG_WANT_FUSED.
+//   JPEG_MCU_STRDZERO  1: zero the 64 coefficients with 16 inline STRDs
+//                         instead of a memset() call (Armv8-M only).
+//   JPEG_MCU_ZZSRAM    1: read the zigzag table from an SRAM copy.
+//   JPEG_INPUT_KIND    2: JPEGFilter copies 4 bytes per step when none is 0xFF
+//                         (UADD8/SEL test); 0: original byte loop.
+//   JPEG_WANT_FUSED    1: build the fused tables after the Huffman tables
+//                         (in JPEGParseInfo, i.e. at open time).
+#ifndef JPEG_MCU_FUSED
+#define JPEG_MCU_FUSED 0
+#endif
+#ifndef JPEG_MCU_STRDZERO
+#define JPEG_MCU_STRDZERO 0
+#endif
+#ifndef JPEG_MCU_ZZSRAM
+#define JPEG_MCU_ZZSRAM 0
+#endif
+#ifndef JPEG_INPUT_KIND
+#define JPEG_INPUT_KIND 0
+#endif
+#ifndef JPEG_WANT_FUSED
+#define JPEG_WANT_FUSED JPEG_MCU_FUSED
+#endif
+#ifndef JPEG_DECODEMCU
+#define JPEG_DECODEMCU JPEGDecodeMCU
+#endif
+#ifndef JPEG_GETMOREDATA
+#define JPEG_GETMOREDATA JPEGGetMoreData
+#endif
+// LOCAL PATCH (RPR480): decode-loop options (DecodeJPEG; not per block).
+//   JPEG_RESUMABLE    1: JPEG_decodeRows() pauses/continues at MCU-row
+//                        boundaries, JPEG_saveCheckpoint()/_restoreCheckpoint(),
+//                        JPEG_openStream() for caller-supplied read/seek.
+//   JPEG_EOF_GUARD    1: once the whole file has been read, stop with
+//                        JPEG_DECODE_ERROR as soon as an MCU has consumed bits
+//                        past the end of the data (the original decodes on
+//                        through whatever follows the buffer, past the end of
+//                        JPEGIMAGE on truncated files). Valid files never get
+//                        there; JPEG_EOF_GUARD_ACTIVE allows a run-time switch
+//                        (host tests).
+#ifndef JPEG_RESUMABLE
+#define JPEG_RESUMABLE 0
+#endif
+#ifndef JPEG_EOF_GUARD
+#define JPEG_EOF_GUARD 0
+#endif
+#ifndef JPEG_EOF_GUARD_ACTIVE
+#define JPEG_EOF_GUARD_ACTIVE 1
+#endif
+#if JPEG_RESUMABLE
+static JPEGRESUME *s_pJPEGResume; // set by JPEG_decodeRows() around DecodeJPEG()
+#endif
+#if JPEG_WANT_FUSED
+static void JPEGMakeFusedAC(JPEGIMAGE *pJPEG);
+static uint16_t usFusedAC[2][1024]; // tentative: defined with the builder below
+static int8_t cFusedSlot[4];
+#endif
+
+// 128-byte zero fill (16 x STRD of a zero register pair).
+#if defined(__ARM_ARCH_8M_MAIN__) || defined(__ARM_ARCH_7EM__)
+#define JPEG_ZERO128(p) __asm__ volatile( \
+        "movs r2, #0\n\tmovs r3, #0\n\t" \
+        "strd r2, r3, [%0, #0]\n\tstrd r2, r3, [%0, #8]\n\tstrd r2, r3, [%0, #16]\n\tstrd r2, r3, [%0, #24]\n\t" \
+        "strd r2, r3, [%0, #32]\n\tstrd r2, r3, [%0, #40]\n\tstrd r2, r3, [%0, #48]\n\tstrd r2, r3, [%0, #56]\n\t" \
+        "strd r2, r3, [%0, #64]\n\tstrd r2, r3, [%0, #72]\n\tstrd r2, r3, [%0, #80]\n\tstrd r2, r3, [%0, #88]\n\t" \
+        "strd r2, r3, [%0, #96]\n\tstrd r2, r3, [%0, #104]\n\tstrd r2, r3, [%0, #112]\n\tstrd r2, r3, [%0, #120]" \
+        :: "r"(p) : "r2", "r3", "memory")
+#else
+#define JPEG_ZERO128(p) memset((p), 0, 128)
+#endif
+
+// Mask of the 0xFF bytes of a little-endian word. Armv7E-M/8-M DSP: UADD8
+// sets GE[i] exactly where byte i is 0xFF (only 0xFF carries out on +1), SEL
+// turns the GE bits into bytes.
+static inline uint32_t JPEGFFBytes(uint32_t w)
+{
+#if defined(__ARM_FEATURE_SIMD32)
+    uint32_t r;
+    __asm__("uadd8 %0, %1, %2\n\tsel %0, %3, %4"
+            : "=&r"(r) : "r"(w), "r"(0x01010101u), "r"(0xffffffffu), "r"(0u));
+    return r;
+#else
+    uint32_t r = 0;
+    for (int i = 0; i < 4; i++)
+        if (((w >> (8 * i)) & 0xff) == 0xff) r |= 0xffu << (8 * i);
+    return r;
+#endif
+}
 
 #ifdef TEENSYDUINO
 #include "my_cm4_simd.h"
@@ -95,6 +209,22 @@ static const unsigned char cZigZag[64] = {0,1,5,6,14,15,27,28,
 
 // un-zigzag ordering
 static const unsigned char cZigZag2[64] = {0,1,8,16,9,2,3,10,
+    17,24,32,25,18,11,4,5,
+    12,19,26,33,40,48,41,34,
+    27,20,13,6,7,14,21,28,
+    35,42,49,56,57,50,43,36,
+    29,22,15,23,30,37,44,51,
+    58,59,52,45,38,31,39,46,
+    53,60,61,54,47,55,62,63};
+// LOCAL PATCH (RPR480): SRAM copy for JPEG_MCU_ZZSRAM (the original stays in
+// flash for the other users).
+static const unsigned char cZigZag2_S[64]
+#if defined(__arm__)
+    __attribute__((section(".data.jpeg_zz"), unused))
+#else
+    __attribute__((unused))
+#endif
+     = {0,1,8,16,9,2,3,10,
     17,24,32,25,18,11,4,5,
     12,19,26,33,40,48,41,34,
     27,20,13,6,7,14,21,28,
@@ -668,6 +798,145 @@ int JPEG_decode(JPEGIMAGE *pJPEG, int x, int y, int iOptions)
     pJPEG->iOptions = iOptions;
     return DecodeJPEG(pJPEG);
 } /* JPEG_decode() */
+#if JPEG_RESUMABLE
+//
+// LOCAL PATCH (RPR480): resumable decoding API
+//
+// Opens a file through caller-supplied read/seek callbacks (pHandle ends up
+// in JPEGFile.fHandle). The read callback must return the full length asked
+// for unless the end of the file is reached, as readRAM() does.
+int JPEG_openStream(JPEGIMAGE *pJPEG, void *pHandle, int32_t iSize, JPEG_READ_CALLBACK *pfnRead,
+                    JPEG_SEEK_CALLBACK *pfnSeek, JPEG_DRAW_CALLBACK *pfnDraw)
+{
+    memset(pJPEG, 0, sizeof(JPEGIMAGE));
+    pJPEG->ucMemType = JPEG_MEM_RAM;
+    pJPEG->pfnRead = pfnRead;
+    pJPEG->pfnSeek = pfnSeek;
+    pJPEG->pfnDraw = pfnDraw;
+    pJPEG->JPEGFile.fHandle = pHandle;
+    pJPEG->JPEGFile.iSize = iSize;
+    pJPEG->iMaxMCUs = 1000; // set to an unnaturally high value to start
+    return JPEGInit(pJPEG);
+} /* JPEG_openStream() */
+
+// MCU height in output pixels for the given options (8 or 16 before scaling).
+int JPEG_getMCUHeight(JPEGIMAGE *pJPEG, int iOptions)
+{
+    int h = (pJPEG->ucSubSample == 0x12 || pJPEG->ucSubSample == 0x22) ? 16 : 8;
+    if (pJPEG->ucMode == 0xc2) iOptions |= JPEG_SCALE_EIGHTH; // as DecodeJPEG() does
+    if (iOptions & JPEG_SCALE_HALF) return h >> 1;            // same precedence as DecodeJPEG()
+    if (iOptions & JPEG_SCALE_QUARTER) return h >> 2;
+    if (iOptions & JPEG_SCALE_EIGHTH) return h >> 3;
+    return h;
+} /* JPEG_getMCUHeight() */
+
+// Decodes MCU rows from where pRes left off (row 0 for a zeroed JPEGRESUME)
+// and pauses before MCU row iStopRow. Same x/y/iOptions as JPEG_decode(), on
+// every call. Returns pRes->iState: JPEG_RES_PAUSED, _DONE, _STOPPED or _ERROR.
+int JPEG_decodeRows(JPEGIMAGE *pJPEG, JPEGRESUME *pRes, int x, int y, int iOptions, int iStopRow)
+{
+    if (pRes->iState == JPEG_RES_DONE || pRes->iState == JPEG_RES_STOPPED || pRes->iState == JPEG_RES_ERROR)
+        return pRes->iState;
+    pJPEG->iXOffset = x;
+    pJPEG->iYOffset = y;
+    pJPEG->iOptions = iOptions;
+    pRes->yStop = iStopRow;
+    s_pJPEGResume = pRes;
+    DecodeJPEG(pJPEG);
+    s_pJPEGResume = NULL;
+    return pRes->iState;
+} /* JPEG_decodeRows() */
+
+// Captures the decoder state of a paused session. Returns 0 if not paused.
+int JPEG_saveCheckpoint(JPEGIMAGE *pJPEG, const JPEGRESUME *pRes, JPEGCHECKPOINT *pCP)
+{
+    if (pRes->iState != JPEG_RES_PAUSED)
+        return 0;
+    pCP->iWidth = pJPEG->iWidth;
+    pCP->iHeight = pJPEG->iHeight;
+    pCP->y = pRes->y;
+    pCP->iFilePos = pJPEG->JPEGFile.iPos;
+    pCP->iVLCOff = pJPEG->iVLCOff;
+    pCP->iVLCSize = pJPEG->iVLCSize;
+    pCP->iBufOff = (int32_t)(pJPEG->bb.pBuf - pJPEG->ucFileBuf);
+    pCP->ulBitOff = pJPEG->bb.ulBitOff;
+    pCP->ulBits = pJPEG->bb.ulBits;
+    pCP->iResCount = pJPEG->iResCount;
+    pCP->iDCPred[0] = pRes->iDCPred[0];
+    pCP->iDCPred[1] = pRes->iDCPred[1];
+    pCP->iDCPred[2] = pRes->iDCPred[2];
+    pCP->iDMAOffset = pRes->iDMAOffset;
+    pCP->ucFF = pJPEG->ucFF;
+    pCP->ucPad[0] = pCP->ucPad[1] = pCP->ucPad[2] = 0;
+    memcpy(pCP->ucFileBuf, pJPEG->ucFileBuf, JPEG_FILE_BUF_SIZE);
+    return 1;
+} /* JPEG_saveCheckpoint() */
+
+// Puts a session (the one the checkpoint came from, or a fresh open of the
+// same file with the same options) at the checkpoint; the next
+// JPEG_decodeRows() continues from pCP->y. Returns 0 on a size mismatch.
+int JPEG_restoreCheckpoint(JPEGIMAGE *pJPEG, JPEGRESUME *pRes, const JPEGCHECKPOINT *pCP)
+{
+    if (pCP->iWidth != pJPEG->iWidth || pCP->iHeight != pJPEG->iHeight)
+        return 0;
+    memcpy(pJPEG->ucFileBuf, pCP->ucFileBuf, JPEG_FILE_BUF_SIZE);
+    pJPEG->iVLCOff = pCP->iVLCOff;
+    pJPEG->iVLCSize = pCP->iVLCSize;
+    pJPEG->bb.pBuf = &pJPEG->ucFileBuf[pCP->iBufOff];
+    pJPEG->bb.ulBitOff = pCP->ulBitOff;
+    pJPEG->bb.ulBits = pCP->ulBits;
+    pJPEG->iResCount = pCP->iResCount;
+    pJPEG->ucFF = pCP->ucFF;
+    pJPEG->iError = JPEG_SUCCESS;
+    (*pJPEG->pfnSeek)(&pJPEG->JPEGFile, pCP->iFilePos); // reposition the reader
+    pJPEG->JPEGFile.iPos = pCP->iFilePos; // exact, even at EOF (seekMem clamps)
+    pRes->y = pCP->y;
+    pRes->iDCPred[0] = pCP->iDCPred[0];
+    pRes->iDCPred[1] = pCP->iDCPred[1];
+    pRes->iDCPred[2] = pCP->iDCPred[2];
+    pRes->iDMAOffset = pCP->iDMAOffset;
+    pRes->bStarted = 1; // bQuantFixed is per session and left as it is
+    pRes->iState = JPEG_RES_PAUSED;
+    return 1;
+} /* JPEG_restoreCheckpoint() */
+
+// LOCAL PATCH (RPR480): whole-session suspend/resume, so several streamed
+// files can take turns on one JPEGIMAGE (seamless multi-file scrolling).
+// A session is the JPEGIMAGE plus the fused AC tables derived from its
+// Huffman tables, which are file-scope statics rebuilt by every header
+// parse. Restore into the same JPEGIMAGE address the state was saved from
+// (bb.pBuf points into it); the caller's JPEGRESUME is per session anyway.
+int JPEG_sessionSize(void)
+{
+    int n = (int)sizeof(JPEGIMAGE);
+#if JPEG_WANT_FUSED
+    n += (int)(sizeof(usFusedAC) + sizeof(cFusedSlot));
+#endif
+    return n;
+} /* JPEG_sessionSize() */
+
+void JPEG_saveSession(const JPEGIMAGE *pJPEG, void *pBuf)
+{
+    uint8_t *p = (uint8_t *)pBuf;
+    memcpy(p, pJPEG, sizeof(JPEGIMAGE));
+#if JPEG_WANT_FUSED
+    p += sizeof(JPEGIMAGE);
+    memcpy(p, usFusedAC, sizeof(usFusedAC));
+    memcpy(p + sizeof(usFusedAC), cFusedSlot, sizeof(cFusedSlot));
+#endif
+} /* JPEG_saveSession() */
+
+void JPEG_restoreSession(JPEGIMAGE *pJPEG, const void *pBuf)
+{
+    const uint8_t *p = (const uint8_t *)pBuf;
+    memcpy(pJPEG, p, sizeof(JPEGIMAGE));
+#if JPEG_WANT_FUSED
+    p += sizeof(JPEGIMAGE);
+    memcpy(usFusedAC, p, sizeof(usFusedAC));
+    memcpy(cFusedSlot, p + sizeof(usFusedAC), sizeof(cFusedSlot));
+#endif
+} /* JPEG_restoreSession() */
+#endif // JPEG_RESUMABLE
 
 int JPEG_decodeDither(JPEGIMAGE *pJPEG, uint8_t *pDither, int iOptions)
 {
@@ -932,7 +1201,9 @@ static int JPEGMakeHuffTables_Slow(JPEGIMAGE *pJPEG, int bThumbnail)
                 while (iLen)
                 {
                     //               if (iBitNum > 6) // do long table
-                    if ((cc >> (iBitNum-5)) == 0x1f) // first 5 bits are 1 - use long table
+                    // LOCAL PATCH (RPR480): iBitNum >= 5 guard -- the shift count was negative
+                    // (UB, UBSan) for 1..4-bit codes; cc < 16 there, so the test was false anyway.
+                    if (iBitNum >= 5 && (cc >> (iBitNum-5)) == 0x1f) // first 5 bits are 1 - use long table
                     {
                         count = iMaxLength - iBitNum;
                         codestart = cc << count;
@@ -1123,7 +1394,9 @@ static int JPEGMakeHuffTables(JPEGIMAGE *pJPEG, int bThumbnail)
                 while (iLen)
                 {
                     //               if (iBitNum > 6) // do long table
-                    if ((cc >> (iBitNum-5)) == 0x1f) // first 5 bits are 1 - use long table
+                    // LOCAL PATCH (RPR480): iBitNum >= 5 guard -- the shift count was negative
+                    // (UB, UBSan) for 1..4-bit codes; cc < 16 there, so the test was false anyway.
+                    if (iBitNum >= 5 && (cc >> (iBitNum-5)) == 0x1f) // first 5 bits are 1 - use long table
                     {
                         count = iMaxLength - iBitNum;
                         codestart = cc << count;
@@ -1208,7 +1481,8 @@ static int JPEGMakeHuffTables(JPEGIMAGE *pJPEG, int bThumbnail)
                 iLen = *pBits++; // get number of codes for this bit length
                 while (iLen)
                 {
-                    if ((cc >> (iBitNum-6)) == 0x3f) // first 6 bits are 1 - use long table
+                    // LOCAL PATCH (RPR480): iBitNum >= 6 guard, as for the DC tables
+                    if (iBitNum >= 6 && (cc >> (iBitNum-6)) == 0x3f) // first 6 bits are 1 - use long table
                     {
                         count = 16 - iBitNum;
                         codestart = cc << count;
@@ -1284,6 +1558,61 @@ static int JPEGMakeHuffTables(JPEGIMAGE *pJPEG, int bThumbnail)
     }
     return 1;
 } /* JPEGMakeHuffTables() */
+
+#if JPEG_WANT_FUSED
+// LOCAL PATCH (RPR480): 10-bit fused AC lookup tables, derived entry by entry
+// from the original 10-bit short table (so the decoded symbols are the same
+// by construction). Indexed by the next 10 bits of the stream. Entry:
+//   bits 15..8  coefficient value (int8, non-zero), or 0 for EOB / ZRL
+//   bits  7..4  run of zeros before it (RRRR); 15 with value 0 = ZRL
+//   bits  3..0  total bits consumed: code length + magnitude bits (1..10)
+//   0           not resolvable from 10 bits -> original per-symbol path
+// Covered: codes <= 10 bits outside the long-table range (first 6 bits all
+// 1), with code length + SSSS <= 10 and SSSS <= 7 (|value| <= 127). Up to
+// two AC tables get a fused table (baseline images use two); others fall back.
+static uint16_t usFusedAC[2][1024];
+static int8_t cFusedSlot[4] = {-1, -1, -1, -1};
+
+static void JPEGMakeFusedAC(JPEGIMAGE *pJPEG)
+{
+    int iTable, iSlot = 0;
+    for (iTable = 0; iTable < 4; iTable++)
+        cFusedSlot[iTable] = -1;
+    if (pJPEG->ucMode == 0xc2 || pJPEG->b11Bit) // progressive / 11-bit tables: not used
+        return;
+    for (iTable = 0; iTable < 4 && iSlot < 2; iTable++)
+    {
+        if (!(pJPEG->ucHuffTableUsed & (1 << (iTable + 4))))
+            continue;
+        const uint16_t *pShort = &pJPEG->usHuffAC[iTable * HUFF11SIZE];
+        uint16_t *pFused = usFusedAC[iSlot];
+        for (uint32_t idx = 0; idx < 1024; idx++)
+        {
+            uint32_t e = 0;
+            if (idx < 0x3f0) // 0x3f0..0x3ff: the original goes to the long table
+            {
+                uint32_t us = pShort[idx];
+                uint32_t L = us >> 8, rs = us & 0xff, R = rs >> 4, S = rs & 0xf;
+                if (us != 0 && L >= 1 && L <= 10)
+                {
+                    if (rs == 0x00)
+                        e = L;                           // EOB
+                    else if (rs == 0xf0)
+                        e = (15u << 4) | L;              // ZRL
+                    else if (S >= 1 && S <= 7 && L + S <= 10)
+                    {
+                        uint32_t m = (idx >> (10 - L - S)) & ((1u << S) - 1);
+                        int v = (m & (1u << (S - 1))) ? (int)m : (int)m - (int)((1u << S) - 1);
+                        e = ((uint32_t)(uint8_t)(int8_t)v << 8) | (R << 4) | (L + S);
+                    }
+                }
+            }
+            pFused[idx] = (uint16_t)e;
+        }
+        cFusedSlot[iTable] = (int8_t)iSlot++;
+    }
+} /* JPEGMakeFusedAC() */
+#endif // JPEG_WANT_FUSED
 
 //
 // TIFFSHORT
@@ -1440,8 +1769,20 @@ static int JPEGGetSOS(JPEGIMAGE *pJPEG, int *iOff)
 // Stuffed zeros and restart interval markers aren't needed to properly decode
 // the data, but they make reading VLC data slower, so I pull them out first
 //
+// LOCAL PATCH (RPR480): body with a compile-time choice of the word-at-a-time
+// scalar loop (bWord); the JPEGFilter wrapper follows.
+// Only a file that defines JPEG_INPUT_BODIES (the benchmarking copy) gets the
+// parameterised body; otherwise the function keeps its original shape so the
+// compiler's inlining decisions are unchanged.
+#ifdef JPEG_INPUT_BODIES
+static inline __attribute__((always_inline)) int JPEGFilter_body(uint8_t *pBuf, uint8_t *d, int iLen, uint8_t *bFF, const int bWord)
+{
+#else
+#define JPEGFilter_body(a, b, c, e, w) JPEGFilter(a, b, c, e)
 static int JPEGFilter(uint8_t *pBuf, uint8_t *d, int iLen, uint8_t *bFF)
 {
+    const int bWord = JPEG_INPUT_KIND == 2;
+#endif
 #ifdef HAS_SSE
 	__m128i xmmIn, xmmOut;
         __m128i xmmFF = _mm_cmpeq_epi8(xmmIn, xmmIn);
@@ -1530,11 +1871,25 @@ static int JPEGFilter(uint8_t *pBuf, uint8_t *d, int iLen, uint8_t *bFF)
 
     while (s < pEnd)
     {
+        if (bWord && s + 4 <= pEnd) // LOCAL PATCH (RPR480): 4 bytes at once if none is 0xFF
+        {
+            uint32_t w;
+            memcpy(&w, s, 4); // unaligned LDR; d <= s, and w is read before d is written
+            if (JPEGFFBytes(w) == 0)
+            {
+                memcpy(d, &w, 4);
+                s += 4;
+                d += 4;
+                continue;
+            }
+        }
         c = *d++ = *s++;
         if (c == 0xff) // marker or stuffed zeros?
         {
+            JPEG_DET_COUNT(JD_FF_TOTAL);
             if (s[0] != 0) // it's a marker, skip both
             {
+                JPEG_DET_COUNT(JD_FF_MARKER);
                 d--;
             }
             s++; // for stuffed 0's, store the FF, skip the 00
@@ -1549,13 +1904,28 @@ static int JPEGFilter(uint8_t *pBuf, uint8_t *d, int iLen, uint8_t *bFF)
             *d++ = c; // nope, just store it
     }
     return (int)(d-pStart); // filtered output length
+} /* JPEGFilter_body() */
+#ifdef JPEG_INPUT_BODIES
+static int JPEGFilter(uint8_t *pBuf, uint8_t *d, int iLen, uint8_t *bFF)
+{
+    return JPEGFilter_body(pBuf, d, iLen, bFF, JPEG_INPUT_KIND == 2);
 } /* JPEGFilter() */
+#endif
 //
 // Read and filter more VLC data for decoding
 //
+// LOCAL PATCH (RPR480): body + wrapper, see JPEGFilter_body.
+#ifdef JPEG_INPUT_BODIES
+static inline __attribute__((always_inline)) void JPEGGetMoreData_body(JPEGIMAGE *pPage, const int bWord)
+{
+#else
 static void JPEGGetMoreData(JPEGIMAGE *pPage)
 {
+    const int bWord = JPEG_INPUT_KIND == 2;
+#endif
     int iDelta = pPage->iVLCSize - pPage->iVLCOff;
+    JPEG_DET_LAP_START();
+    JPEG_DET_COUNT(JD_IN_CALLS);
 //    printf("Getting more data...size=%d, off=%d\n", pPage->iVLCSize, pPage->iVLCOff);
     // move any existing data down
     if (iDelta >= (JPEG_FILE_BUF_SIZE-64) || iDelta < 0)
@@ -1567,15 +1937,25 @@ static void JPEGGetMoreData(JPEGIMAGE *pPage)
         pPage->iVLCOff = 0;
         pPage->bb.pBuf = pPage->ucFileBuf; // reset VLC source pointer too
     }
+    JPEG_DET_LAP(JD_T_IN_MOVE);
     if (pPage->JPEGFile.iPos < pPage->JPEGFile.iSize && pPage->iVLCSize < JPEG_FILE_BUF_SIZE-64)
     {
         int i;
         // Try to read enough to fill the buffer
         i = (*pPage->pfnRead)(&pPage->JPEGFile, &pPage->ucFileBuf[pPage->iVLCSize], JPEG_FILE_BUF_SIZE - pPage->iVLCSize); // max length we can read
+        JPEG_DET_LAP(JD_T_IN_READ);
+        JPEG_DET_ADD(JD_IN_BYTES, i);
         // Filter out the markers
-        pPage->iVLCSize += JPEGFilter(&pPage->ucFileBuf[pPage->iVLCSize], &pPage->ucFileBuf[pPage->iVLCSize], i, &pPage->ucFF);
+        pPage->iVLCSize += JPEGFilter_body(&pPage->ucFileBuf[pPage->iVLCSize], &pPage->ucFileBuf[pPage->iVLCSize], i, &pPage->ucFF, bWord);
+        JPEG_DET_LAP(JD_T_IN_FILTER);
     }
+} /* JPEGGetMoreData_body() */
+#ifdef JPEG_INPUT_BODIES
+static void JPEGGetMoreData(JPEGIMAGE *pPage)
+{
+    JPEGGetMoreData_body(pPage, JPEG_INPUT_KIND == 2);
 } /* JPEGGetMoreData() */
+#endif
 
 //
 // Parse the JPEG header, gather necessary info to decode the image
@@ -1792,6 +2172,9 @@ static int JPEGParseInfo(JPEGIMAGE *pPage, int bExtractThumb)
             pPage->iError = JPEG_UNSUPPORTED_FEATURE;
             return 0;
         }
+#if JPEG_WANT_FUSED
+        JPEGMakeFusedAC(pPage); // LOCAL PATCH (RPR480): derived from the tables just built
+#endif
         // Now the offset points to the start of compressed data
         i = JPEGFilter(&pPage->ucFileBuf[iOffset], pPage->ucFileBuf, iBytesRead-iOffset, &pPage->ucFF);
         pPage->iVLCOff = 0;
@@ -1862,7 +2245,7 @@ static int JPEGDecodeMCU_P(JPEGIMAGE *pJPEG, int iMCU, int *iDCPredictor)
     }
 
     iPositive = (1 << pJPEG->cApproxBitsLow); // positive bit position being coded
-    iNegative = ((-1) << pJPEG->cApproxBitsLow); // negative bit position being coded
+    iNegative = (int)(~0u << pJPEG->cApproxBitsLow); // LOCAL PATCH (RPR480): was (-1) << n (UB) // negative bit position being coded
         
     if (pJPEG->iScanStart == 0)
     {
@@ -2109,8 +2492,19 @@ mcu_done:
 // For 1/4 and 1/8 scaled images, we don't store most of the AC values since we
 // won't use them. For skipped MCUs (outside crop area), we don't decode any AC values
 //
+// LOCAL PATCH (RPR480): body with compile-time options (see JPEG_MCU_* at the
+// top of this file); the JPEGDecodeMCU wrapper follows.
+#ifdef JPEG_MCU_BODIES
+static inline __attribute__((always_inline)) int JPEGDecodeMCU_body(JPEGIMAGE *pJPEG, int iMCU, int *iDCPredictor,
+                                                                    const int bFused, const int bStrdZero, const int bZzSram)
+{
+#else
 static int JPEGDecodeMCU(JPEGIMAGE *pJPEG, int iMCU, int *iDCPredictor)
 {
+    const int bFused = JPEG_MCU_FUSED, bStrdZero = JPEG_MCU_STRDZERO, bZzSram = JPEG_MCU_ZZSRAM;
+#endif
+    const unsigned char *pZZ = bZzSram ? cZigZag2_S : cZigZag2;
+    (void)bFused;
     my_ulong ulCode, ulTemp;
     uint8_t *pZig;
     signed char cCoeff;
@@ -2128,30 +2522,39 @@ static int JPEGDecodeMCU(JPEGIMAGE *pJPEG, int iMCU, int *iDCPredictor)
     ulBitOff = pJPEG->bb.ulBitOff;
     ulBits = pJPEG->bb.ulBits;
     pBuf = pJPEG->bb.pBuf;
+    JPEG_DET_LAP_START();
+    JPEG_DET_BLOCK_BEGIN(pBuf, ulBitOff);
         
     if (ulBitOff > (REGISTER_WIDTH-17)) { // need to get more data
+        JPEG_DET_COUNT(JD_RELOAD_ENTRY);
         pBuf += (ulBitOff >> 3);
         ulBitOff &= 7;
         ulBits = MOTOLONG(pBuf);
     }
     if (iMCU < 0) { // skip this block (cropped, or grayscale output from color)
-        pEnd2 = (uint8_t *)&cZigZag2[1]; // we only capture the DC value
+        pEnd2 = (uint8_t *)&pZZ[1]; // we only capture the DC value
     } else if (pJPEG->iOptions & (JPEG_SCALE_QUARTER | JPEG_SCALE_EIGHTH)) { // reduced size DCT
         pMCU[1] = pMCU[8] = pMCU[9] = 0;
-        pEnd2 = (uint8_t *)&cZigZag2[5]; // we only need to store the 4 elements we care about
+        pEnd2 = (uint8_t *)&pZZ[5]; // we only need to store the 4 elements we care about
     } else { // decode all the AC coefficients
-        memset(pMCU, 0, 64*sizeof(short)); // pre-fill with zero since we may skip coefficients
-        pEnd2 = (uint8_t *)&cZigZag2[64];
+        if (bStrdZero) // LOCAL PATCH (RPR480): pMCU is 8-byte aligned (16-byte aligned sMCUs + 128*n)
+            JPEG_ZERO128(pMCU);
+        else
+            memset(pMCU, 0, 64*sizeof(short)); // pre-fill with zero since we may skip coefficients
+        pEnd2 = (uint8_t *)&pZZ[64];
     }
+    JPEG_DET_LAP(JD_T_SETUP);
     u16MCUFlags = 0;
-    pZig = (unsigned char *)&cZigZag2[1];
-    pEnd = (unsigned char *)&cZigZag2[64];
+    pZig = (unsigned char *)&pZZ[1];
+    pEnd = (unsigned char *)&pZZ[64];
 
     // get the DC component
     pucFast = &pJPEG->ucHuffDC[pJPEG->ucDCTable * DC_TABLE_SIZE];
     ulCode = (ulBits >> (REGISTER_WIDTH - 12 - ulBitOff)) & 0xfff; // get as lower 12 bits
-    if (ulCode >= 0xf80) // it's a long code
+    if (ulCode >= 0xf80) { // it's a long code
+        JPEG_DET_COUNT(JD_DC_LONG);
         ulCode = (ulCode & 0xff); // point to long table and trim to 7-bits + 0x80 offset into long table
+    }
     else
         ulCode >>= 6; // it's a short code, use first 6 bits only
     ucHuff = pucFast[ulCode];
@@ -2162,14 +2565,18 @@ static int JPEGDecodeMCU(JPEGIMAGE *pJPEG, int iMCU, int *iDCPredictor)
     ucHuff &= 0xf; // get the actual code (SSSS)
     if (ucHuff) // if there is a change to the DC value
     { // get the 'extra' bits
+        JPEG_DET_COUNT(JD_DC_NONZERO);
         if (cCoeff)
         {
+            JPEG_DET_COUNT(JD_DC_PRECOMP);
             (*iDCPredictor) += cCoeff;
         }
         else
         {
+            JPEG_DET_COUNT(JD_DC_EXTRA);
             if (ulBitOff > (REGISTER_WIDTH - 17)) // need to get more data
             {
+                JPEG_DET_COUNT(JD_RELOAD_DC);
                 pBuf += (ulBitOff >> 3);
                 ulBitOff &= 7;
                 ulBits = MOTOLONG(pBuf);
@@ -2185,6 +2592,7 @@ static int JPEGDecodeMCU(JPEGIMAGE *pJPEG, int iMCU, int *iDCPredictor)
     if (iMCU >= 0) { // non-skipped block
         pMCU[0] = (short)*iDCPredictor; // store in MCU[0]
     }
+    JPEG_DET_LAP(JD_T_DC);
     if (pJPEG->ucACTable > 1) // unsupported
         return -1;
     if (pJPEG->iScanEnd == 0) { // first scan of progressive has only DC values
@@ -2194,6 +2602,7 @@ static int JPEGDecodeMCU(JPEGIMAGE *pJPEG, int iMCU, int *iDCPredictor)
     pFast = &pJPEG->usHuffAC[pJPEG->ucACTable * HUFF11SIZE];
     if (pJPEG->b11Bit) // 11-bit "slow" tables used
     {
+        JPEG_DET_COUNT(JD_AC_11BIT);
 //            if (pJPEG->pHuffACFast == pJPEG->huffacFast[1]) // second table
 //                pFast = &pJPEG->ucAltHuff[0];
         while (pZig < pEnd)
@@ -2242,26 +2651,76 @@ static int JPEGDecodeMCU(JPEGIMAGE *pJPEG, int iMCU, int *iDCPredictor)
     }
     else // 10-bit "fast" tables used
     {
+#if JPEG_WANT_FUSED
+        const uint16_t *pFused = NULL;
+        if (bFused && cFusedSlot[pJPEG->ucACTable] >= 0)
+            pFused = usFusedAC[cFusedSlot[pJPEG->ucACTable]];
+#endif
         while (pZig < pEnd)
         {
             if (ulBitOff >(REGISTER_WIDTH - 17)) // need to get more data
             {
+                JPEG_DET_COUNT(JD_RELOAD_AC_TOP);
                 pBuf += (ulBitOff >> 3);
                 ulBitOff &= 7;
                 ulBits = MOTOLONG(pBuf);
             }
+#if JPEG_WANT_FUSED
+            if (bFused && pFused) // LOCAL PATCH (RPR480): one lookup for code + run + value
+            {
+                uint32_t e = pFused[(my_ulong)(ulBits << ulBitOff) >> (REGISTER_WIDTH - 10)];
+                if (e)
+                {
+                    int iVal = (int)(int16_t)e >> 8; // signed coefficient, 0 = EOB/ZRL
+                    ulBitOff += e & 0xf;
+                    if (iVal)
+                    {
+                        pZig += (e >> 4) & 0xf; // RRRR
+                        if (pZig < pEnd2)
+                        {
+                            u16MCUFlags |= 1<<(*pZig & 7); // keep track of occupied columns
+                            u16MCUFlags |= *pZig << 8; // for testing occupied rows
+                            pMCU[*pZig] = (signed short)iVal;
+                            JPEG_DET_COEF(*pZig);
+                        }
+                    }
+                    else
+                    {
+                        if ((e & 0xf0) == 0) // EOB
+                        {
+                            JPEG_DET_COUNT(JD_AC_EOB);
+                            goto mcu_done;
+                        }
+                        pZig += 15; // ZRL
+                    }
+                    pZig++;
+                    if (ulBitOff >(REGISTER_WIDTH - 17)) // need to get more data
+                    {
+                        JPEG_DET_COUNT(JD_RELOAD_AC_BOT);
+                        pBuf += (ulBitOff >> 3);
+                        ulBitOff &= 7;
+                        ulBits = MOTOLONG(pBuf);
+                    }
+                    continue;
+                }
+            }
+#endif
             ulCode = (ulBits >> (REGISTER_WIDTH - 16 - ulBitOff)) & 0xffff; // get as lower 16 bits
-            if (ulCode >= 0xfc00) // first 6 bits = 1, use long table
+            if (ulCode >= 0xfc00) { // first 6 bits = 1, use long table
+                JPEG_DET_COUNT(JD_AC_LONG);
                 ulCode = (ulCode & 0x7ff); // (ulCode & 0x3ff) + 0x400;
+            }
             else
                 ulCode >>= 6; // use lower 10 bits (short table)
             usHuff = pFast[ulCode];
             if (usHuff == 0) // invalid code
                 return -1;
+            JPEG_DET_ACSYM(usHuff);
             ulBitOff += (usHuff >> 8); // add length
             usHuff &= 0xff; // get code (RRRR/SSSS)
             if (usHuff == 0) // no more AC components
             {
+                JPEG_DET_COUNT(JD_AC_EOB);
                 goto mcu_done;
             }
             pZig += (usHuff >> 4);  // get the skip amount (RRRR)
@@ -2275,11 +2734,13 @@ static int JPEGDecodeMCU(JPEGIMAGE *pJPEG, int iMCU, int *iDCPredictor)
                 u16MCUFlags |= 1<<(*pZig & 7); // keep track of occupied columns
                 u16MCUFlags |= *pZig << 8; // for testing occupied rows
                 pMCU[*pZig] = (signed short)ulCode; // store AC coefficient (already reordered)
+                JPEG_DET_COEF(*pZig);
             }
             ulBitOff += usHuff; // add (SSSS) extra length
             pZig++;
             if (ulBitOff >(REGISTER_WIDTH - 17)) // need to get more data
             {
+                JPEG_DET_COUNT(JD_RELOAD_AC_BOT);
                 pBuf += (ulBitOff >> 3);
                 ulBitOff &= 7;
                 ulBits = MOTOLONG(pBuf);
@@ -2287,18 +2748,34 @@ static int JPEGDecodeMCU(JPEGIMAGE *pJPEG, int iMCU, int *iDCPredictor)
       } // while
     } // 10-bit tables
 mcu_done:
+    JPEG_DET_LAP(JD_T_AC);
+    JPEG_DET_BLOCK_END(pBuf, ulBitOff, u16MCUFlags);
     pJPEG->bb.pBuf = pBuf;
     pJPEG->iVLCOff = (int)(pBuf - pJPEG->ucFileBuf);
     pJPEG->bb.ulBitOff = ulBitOff;
     pJPEG->bb.ulBits = ulBits;
     pJPEG->u16MCUFlags = u16MCUFlags;
     return 0;
+} /* JPEGDecodeMCU_body() */
+#ifdef JPEG_MCU_BODIES
+static int JPEGDecodeMCU(JPEGIMAGE *pJPEG, int iMCU, int *iDCPredictor)
+{
+    return JPEGDecodeMCU_body(pJPEG, iMCU, iDCPredictor, JPEG_MCU_FUSED, JPEG_MCU_STRDZERO, JPEG_MCU_ZZSRAM);
 } /* JPEGDecodeMCU() */
+#endif
 //
 // Inverse DCT
 //
-static void JPEGIDCT(JPEGIMAGE *pJPEG, int iMCUOffset, int iQuantTable)
+// LOCAL PATCH (RPR480): the IDCT body takes the output-stage choice as a
+// compile-time constant so two specialised copies can coexist: JPEGIDCT (the
+// original ucRangeTable output stage) and JPEGIDCT_SIMD (Armv8-M DSP output
+// stage, below). Both wrappers follow the function.
+// LOCAL PATCH (RPR480): dequantisation multiply, removable for the replay benchmark.
+#define JPEG_DQ(v, q) (bNoDequant ? (v) : (v) * (q))
+static inline __attribute__((always_inline)) void JPEGIDCT_body(JPEGIMAGE *pJPEG, int iMCUOffset, int iQuantTable, const int bSimdOut,
+                   const int iPasses, const int bNoDequant)
 {
+    (void)bSimdOut; (void)bNoDequant;
     int iRow;
     signed int tmp6,tmp7,tmp10,tmp11,tmp12,tmp13;
     signed int z5,z10,z11,z12,z13;
@@ -2319,6 +2796,8 @@ int16x8_t mmxZ5, mmxZ10, mmxZ11, mmxZ12, mmxZ13;
 #endif // HAS_NEON
  
     u16MCUFlags = pJPEG->u16MCUFlags;
+    JPEG_DET_LAP_START();
+    JPEG_DET_IDCT_IN(pJPEG, pMCUSrc, iQuantTable);
         
     // my shortcut method appears to violate patent 20020080052
     // but the patent is invalidated by prior art:
@@ -2574,28 +3053,37 @@ int16x8_t mmxZ5, mmxZ10, mmxZ11, mmxZ12, mmxZ13;
 #endif // HAS_NEON
 #if !defined (HAS_SSE) && !defined(HAS_NEON)
     // do columns first
-    u16MCUFlags |= 1; // column 0 must always be calculated
+    // LOCAL PATCH (RPR480): iPasses / bNoDequant are compile-time constants;
+    // the production wrappers pass 3 / 0 (both passes, dequantised). Other
+    // values exist only for the IDCT replay benchmark in jpeg_var_decoder.c.
+    if (iPasses & 1)
+        u16MCUFlags |= 1; // column 0 must always be calculated
+    else
+        u16MCUFlags = 0;
     for (int iCol = 0; iCol < 8 && u16MCUFlags; iCol++)
     {
         if (u16MCUFlags & (1<<iCol)) // column has data in it
         {
+            JPEG_DET_COUNT(JD_P1_COLS);
             u16MCUFlags &= ~(1<<iCol); // unmark the col after done
             if ((u16MCUFlags & 0x2000) == 0) // simpler calculations if only half populated
             {
+                JPEG_DET_COUNT(JD_P1_HALF);
                 // even part
-                tmp10 = pMCUSrc[iCol] * pQuant[iCol];
-                tmp1 = pMCUSrc[iCol+16] * pQuant[iCol+16]; // get 2nd row
+                tmp10 = JPEG_DQ(pMCUSrc[iCol], pQuant[iCol]);
+                tmp1 = JPEG_DQ(pMCUSrc[iCol+16], pQuant[iCol+16]); // get 2nd row
                 tmp12 = ((tmp1*106)>>8); // used to be 362 - 1 (256)
                 tmp0 = tmp10 + tmp1;
                 tmp3 = tmp10 - tmp1;
                 tmp1 = tmp10 + tmp12;
                 tmp2 = tmp10 - tmp12;
                 // odd part
-                tmp4 = pMCUSrc[iCol+8] * pQuant[iCol+8]; // get 1st row
+                tmp4 = JPEG_DQ(pMCUSrc[iCol+8], pQuant[iCol+8]); // get 1st row
                 tmp5 = pMCUSrc[iCol+24];
                 if (tmp5) // this value is usually 0
                 {
-                    tmp5 *= pQuant[iCol+24]; // get 3rd row
+                    JPEG_DET_COUNT(JD_P1_HALF_ODD2);
+                    tmp5 = JPEG_DQ(tmp5, pQuant[iCol+24]); // get 3rd row
                     tmp7 = tmp4 + tmp5;
                     tmp11 = (((tmp4 - tmp5) * 362) >> 8);  // 362>>8 = 1.414213562
                     z5 = (((tmp4-tmp5) * 473) >> 8);  // 473>>8 = 1.8477
@@ -2623,12 +3111,14 @@ int16x8_t mmxZ5, mmxZ10, mmxZ11, mmxZ12, mmxZ13;
             }
             else // need to do full column calculation
             {
+                JPEG_DET_COUNT(JD_P1_FULL);
                 // even part
-                tmp0 = pMCUSrc[iCol] * pQuant[iCol];
+                tmp0 = JPEG_DQ(pMCUSrc[iCol], pQuant[iCol]);
                 tmp2 = pMCUSrc[iCol+32]; // get 4th row
                 if (tmp2) // 4th row is most likely 0
                 {
-                    tmp2 = tmp2 * pQuant[iCol+32];
+                    JPEG_DET_COUNT(JD_P1_R4);
+                    tmp2 = JPEG_DQ(tmp2, pQuant[iCol+32]);
                     tmp10 = tmp0 + tmp2;
                     tmp11 = tmp0 - tmp2;
                 }
@@ -2636,11 +3126,12 @@ int16x8_t mmxZ5, mmxZ10, mmxZ11, mmxZ12, mmxZ13;
                 {
                     tmp10 = tmp11 = tmp0;
                 }
-                tmp1 = pMCUSrc[iCol+16] * pQuant[iCol+16]; // get 2nd row
+                tmp1 = JPEG_DQ(pMCUSrc[iCol+16], pQuant[iCol+16]); // get 2nd row
                 tmp3 = pMCUSrc[iCol+48]; // get 6th row
                 if (tmp3) // 6th row is most likely 0
                 {
-                    tmp3 = tmp3 * pQuant[iCol+48];
+                    JPEG_DET_COUNT(JD_P1_R6);
+                    tmp3 = JPEG_DQ(tmp3, pQuant[iCol+48]);
                     tmp13 = tmp1 + tmp3;
                     tmp12 = (((tmp1 - tmp3) * 362) >> 8) - tmp13;  // 362>>8 = 1.414213562
                 }
@@ -2654,11 +3145,12 @@ int16x8_t mmxZ5, mmxZ10, mmxZ11, mmxZ12, mmxZ13;
                 tmp1 = tmp11 + tmp12;
                 tmp2 = tmp11 - tmp12;
                 // odd part
-                tmp5 = pMCUSrc[iCol+24] * pQuant[iCol+24]; // get 3rd row
+                tmp5 = JPEG_DQ(pMCUSrc[iCol+24], pQuant[iCol+24]); // get 3rd row
                 tmp6 = pMCUSrc[iCol+40]; // get 5th row
                 if (tmp6) // very likely that row 5 = 0
                 {
-                    tmp6 = tmp6 * pQuant[iCol+40];
+                    JPEG_DET_COUNT(JD_P1_R5);
+                    tmp6 = JPEG_DQ(tmp6, pQuant[iCol+40]);
                     z13 = tmp6 + tmp5;
                     z10 = tmp6 - tmp5;
                 }
@@ -2667,11 +3159,12 @@ int16x8_t mmxZ5, mmxZ10, mmxZ11, mmxZ12, mmxZ13;
                     z13 = tmp5;
                     z10 = -tmp5;
                 }
-                tmp4 = pMCUSrc[iCol+8] * pQuant[iCol+8]; // get 1st row
+                tmp4 = JPEG_DQ(pMCUSrc[iCol+8], pQuant[iCol+8]); // get 1st row
                 tmp7 = pMCUSrc[iCol+56]; // get 7th row
                 if (tmp7) // very likely that row 7 = 0
                 {
-                    tmp7 = tmp7 * pQuant[iCol+56];
+                    JPEG_DET_COUNT(JD_P1_R7);
+                    tmp7 = JPEG_DQ(tmp7, pQuant[iCol+56]);
                     z11 = tmp4 + tmp7;
                     z12 = tmp4 - tmp7;
                 }
@@ -2699,16 +3192,18 @@ int16x8_t mmxZ5, mmxZ10, mmxZ11, mmxZ12, mmxZ13;
         } // if column has data in it
     } // for each column
 #endif // NO SIMD
+    JPEG_DET_LAP(JD_T_IDCT1);
     // now do rows
     u16MCUFlags = pJPEG->u16MCUFlags;
     pOutput = (unsigned char *)pMCUSrc; // store output pixels back into MCU
-    for (iRow=0; iRow<64; iRow+=8) // all rows must be calculated
+    for (iRow=0; (iPasses & 2) && iRow<64; iRow+=8) // all rows must be calculated
     {
         // even part
         if ((u16MCUFlags & 0xf0) == 0) // quick and dirty calculation (right 4 columns are all 0's)
         {
             if ((u16MCUFlags & 0xfc) == 0) // very likely case (1 or 2 columns occupied)
             {
+                JPEG_DET_COUNT(JD_P2_R2);
                 // even part
                 tmp0 = tmp1 = tmp2 = tmp3 = pMCUSrc[iRow+0];
                 // odd part
@@ -2719,6 +3214,7 @@ int16x8_t mmxZ5, mmxZ10, mmxZ11, mmxZ12, mmxZ13;
             }
             else
             {
+                JPEG_DET_COUNT(JD_P2_R4);
                 tmp10 = pMCUSrc[iRow+0];
                 tmp13 = pMCUSrc[iRow+2];
                 tmp12 = ((tmp13 * 106)>>8); // 2-6 * 1.414
@@ -2741,6 +3237,7 @@ int16x8_t mmxZ5, mmxZ10, mmxZ11, mmxZ12, mmxZ13;
         }
         else // need to do the full calculation
         {
+            JPEG_DET_COUNT(JD_P2_FULL);
             tmp10 = pMCUSrc[iRow+0] + pMCUSrc[iRow+4];
             tmp11 = pMCUSrc[iRow+0] - pMCUSrc[iRow+4];
             tmp13 = pMCUSrc[iRow+2] + pMCUSrc[iRow+6];
@@ -2764,6 +3261,26 @@ int16x8_t mmxZ5, mmxZ10, mmxZ11, mmxZ12, mmxZ13;
             tmp4 = tmp10 + tmp5;
         }
         // final output stage - scale down and range limit
+#if defined(__ARM_FEATURE_SIMD32) && !defined(HAS_SIMD) && !defined(HAS_NEON) && !defined(HAS_SSE)
+        // LOCAL PATCH (RPR480): SSAT16 #8 clamps two lanes to [-128,127] and
+        // SADD16 adds the +128 level shift, which is exactly ucRangeTable[]
+        // for every |v>>5| < 512 (all real image data); outside that the
+        // table wraps and this saturates. Four bytes per 32-bit store.
+        if (bSimdOut)
+        {
+            typedef uint32_t u32_alias __attribute__((may_alias));
+            const uint32_t ulAdj = 0x00800080;
+            uint32_t ulA, ulB;
+            ulA = __sadd16(__ssat16((uint32_t)(((tmp0+tmp7)>>5) & 0xffff) | ((uint32_t)((tmp2+tmp5)>>5) << 16), 8), ulAdj); // bytes 0,2
+            ulB = __sadd16(__ssat16((uint32_t)(((tmp1+tmp6)>>5) & 0xffff) | ((uint32_t)((tmp3-tmp4)>>5) << 16), 8), ulAdj); // bytes 1,3
+            *(u32_alias *)pOutput = ulA | (ulB << 8);
+            ulA = __sadd16(__ssat16((uint32_t)(((tmp3+tmp4)>>5) & 0xffff) | ((uint32_t)((tmp1-tmp6)>>5) << 16), 8), ulAdj); // bytes 4,6
+            ulB = __sadd16(__ssat16((uint32_t)(((tmp2-tmp5)>>5) & 0xffff) | ((uint32_t)((tmp0-tmp7)>>5) << 16), 8), ulAdj); // bytes 5,7
+            *(u32_alias *)&pOutput[4] = ulA | (ulB << 8);
+        }
+        else
+#endif
+        {
 #ifdef HAS_SIMD
         {
             uint32_t ul, ulOut;
@@ -2815,9 +3332,22 @@ int16x8_t mmxZ5, mmxZ10, mmxZ11, mmxZ12, mmxZ13;
         pOutput[7] = ucRangeTable[(((tmp0 - tmp7)>>5) & 0x3ff)];
 #endif // !HAS_NEON
 #endif
+        }
         pOutput += 8;
     } // for each row
+    JPEG_DET_LAP(JD_T_IDCT2);
+} /* JPEGIDCT_body() */
+#undef JPEG_DQ
+static void JPEGIDCT(JPEGIMAGE *pJPEG, int iMCUOffset, int iQuantTable)
+{
+    JPEGIDCT_body(pJPEG, iMCUOffset, iQuantTable, 0, 3, 0);
 } /* JPEGIDCT() */
+#if defined(__ARM_FEATURE_SIMD32)
+static void __attribute__((unused)) JPEGIDCT_SIMD(JPEGIMAGE *pJPEG, int iMCUOffset, int iQuantTable)
+{
+    JPEGIDCT_body(pJPEG, iMCUOffset, iQuantTable, 1, 3, 0);
+} /* JPEGIDCT_SIMD() */
+#endif
 static void JPEGPutMCU8BitGray(JPEGIMAGE *pJPEG, int x, int iPitch)
 {
     int i, j, xcount, ycount;
@@ -5016,22 +5546,22 @@ uint8_t pixelmask=0, shift=0;
 } /* JPEGDither() */
 
 // --- LOCAL PATCH (not upstream bitbank2/JPEGDEC) -------------------------
-// Firmware-side profiling hook: times just the JPEGIDCT() calls below, so a
-// caller compiled with JPEGDEC_PROFILE_IDCT defined can see IDCT cost split
-// out from everything else DecodeJPEG() does (Huffman/VLC entropy decode,
-// colour conversion, bookkeeping). Those other stages are inlined per-bit/
-// per-pixel rather than being their own functions, so they aren't separable
-// this cheaply -- this is as fine-grained as a non-invasive patch gets.
-// See jpeg_decode.c for g_jpeg_idct_us's definition.
-#ifdef JPEGDEC_PROFILE_IDCT
-extern unsigned long long g_jpeg_idct_us;
-#define JPEGIDCT_TIMED(p, o, q) do { \
-        uint64_t __idct_t0 = time_us_64(); \
-        JPEGIDCT(p, o, q); \
-        g_jpeg_idct_us += (unsigned long long)(time_us_64() - __idct_t0); \
-    } while (0)
-#else
-#define JPEGIDCT_TIMED(p, o, q) JPEGIDCT(p, o, q)
+// Profiling hooks around DecodeJPEG()'s stage calls. They compile to the
+// bare call unless the including file defines JPEG_PROF_V first (see
+// jpeg_prof_decoder.c), so the production copy carries no instrumentation.
+// LOCAL PATCH (RPR480): call-site hooks so a translation unit can route the
+// 4:2:0 colour conversion and the IDCT to alternative implementations
+// (jpeg_variant_hooks.h). Default: the original functions.
+#ifndef JPEG_PUTMCU22
+#define JPEG_PUTMCU22 JPEGPutMCU22
+#endif
+#ifndef JPEG_IDCT
+#define JPEG_IDCT JPEGIDCT
+#endif
+#ifndef JPEG_PROF_V
+#define JPEG_PROF_V(slot, expr) expr
+#define JPEG_PROF_I(slot, expr) (expr)
+#define JPEG_PROF_COUNT(slot) ((void)0)
 #endif
 // --- end local patch -------------------------------------------------------
 
@@ -5055,12 +5585,20 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
     unsigned char cDCTable0, cACTable0, cDCTable1, cACTable1, cDCTable2, cACTable2;
     JPEGDRAW jd;
     int iMaxFill = 16, iScaleShift = 0;
+#if JPEG_RESUMABLE
+    JPEGRESUME *pRes = s_pJPEGResume; // LOCAL PATCH (RPR480): NULL = plain JPEG_decode()
+    const int bResuming = (pRes != NULL && pRes->bStarted);
+#endif
 
     // Requested the Exif thumbnail
     if (pJPEG->ucMode == 0xc2) { // progressive mode - we only decode the first scan (DC values)
         pJPEG->iOptions |= JPEG_SCALE_EIGHTH; // return 1/8 sized image
     }
+#if JPEG_RESUMABLE
+    if ((pJPEG->iOptions & JPEG_EXIF_THUMBNAIL) && !bResuming) // thumbnail header parsed once
+#else
     if (pJPEG->iOptions & JPEG_EXIF_THUMBNAIL)
+#endif
     {
         if (pJPEG->iThumbData == 0 || pJPEG->iThumbWidth == 0) // doesn't exist
         {
@@ -5088,10 +5626,22 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
         pJPEG->ucPixelType = EIGHT_BIT_GRAYSCALE; // switch to grayscale output
     }
     // reorder and fix the quantization table for decoding
+#if JPEG_RESUMABLE
+    if (pRes == NULL || !pRes->bQuantFixed) { // not idempotent: once per session
+        JPEGFixQuantD(pJPEG);
+        if (pRes) pRes->bQuantFixed = 1;
+    }
+    if (!bResuming) { // a resumed decode keeps (or restored) its bit reservoir
+        pJPEG->bb.ulBits = MOTOLONG(&pJPEG->ucFileBuf[0]); // preload first 4/8 bytes
+        pJPEG->bb.pBuf = pJPEG->ucFileBuf;
+        pJPEG->bb.ulBitOff = 0;
+    }
+#else
     JPEGFixQuantD(pJPEG);
     pJPEG->bb.ulBits = MOTOLONG(&pJPEG->ucFileBuf[0]); // preload first 4/8 bytes
     pJPEG->bb.pBuf = pJPEG->ucFileBuf;
     pJPEG->bb.ulBitOff = 0;
+#endif
     
     cDCTable0 = pJPEG->JPCI[0].dc_tbl_no;
     cACTable0 = pJPEG->JPCI[0].ac_tbl_no;
@@ -5153,6 +5703,9 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
     iLum2 = MCU2;
     iLum3 = MCU3;
     iErr = 0;
+#if JPEG_RESUMABLE
+    if (!bResuming) // a resumed decode keeps its position in the restart interval
+#endif
     pJPEG->iResCount = pJPEG->iResInterval;
     // Calculate how many MCUs we can fit in the pixel buffer to maximize LCD drawing speed
     iMCUCount = MAX_BUFFERED_PIXELS / (mcuCX * mcuCY);
@@ -5202,7 +5755,19 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
     else
         jd.pPixels = pJPEG->usPixels;
     jd.iHeight = mcuCY;
+#if JPEG_RESUMABLE
+    y = 0;
+    if (bResuming) { // LOCAL PATCH (RPR480): continue where the last call paused
+        y = pRes->y;
+        iDCPred0 = pRes->iDCPred[0];
+        iDCPred1 = pRes->iDCPred[1];
+        iDCPred2 = pRes->iDCPred[2];
+        iDMAOffset = pRes->iDMAOffset;
+    }
+    for (; y < cy && bContinue && iErr == 0; y++)
+#else
     for (y = 0; y < cy && bContinue && iErr == 0; y++)
+#endif
     {
         bSkipRow = (y*mcuCY < pJPEG->iCropY);
         jd.x = pJPEG->iXOffset;
@@ -5228,6 +5793,7 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
             }
 
             iSkipMask = 0; // assume not skipping
+            JPEG_PROF_COUNT(JP_MCU_ALL);
             if (pJPEG->ucMode != 0x52 && (bSkipRow || x*mcuCX < pJPEG->iCropX || x*mcuCX > pJPEG->iCropX+pJPEG->iCropCX)) {
                 iSkipMask = MCU_SKIP;
             }
@@ -5235,12 +5801,13 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
             pJPEG->ucDCTable = cDCTable0;
             // do the first luminance component
             if (pJPEG->ucMode == 0xc2) { // progressive
-                iErr = JPEGDecodeMCU_P(pJPEG, iLum0 | iSkipMask, &iDCPred0);
+                iErr = JPEG_PROF_I(JP_HUFF, JPEGDecodeMCU_P(pJPEG, iLum0 | iSkipMask, &iDCPred0));
             } else {
-                iErr = JPEGDecodeMCU(pJPEG, iLum0 | iSkipMask, &iDCPred0);
+                iErr = JPEG_PROF_I(JP_HUFF, JPEG_DECODEMCU(pJPEG, iLum0 | iSkipMask, &iDCPred0));
             }
             if (pJPEG->u16MCUFlags == 0 || bThumbnail) // no AC components, save some time
             {
+                JPEG_PROF_COUNT(JP_DCONLY);
                 pl = (uint32_t *)&pJPEG->sMCUs[iLum0];
                 c = ucRangeTable[((iDCPred0 * iQuant1) >> 5) & 0x3ff];
                 l = c | ((uint32_t) c << 8) | ((uint32_t) c << 16) | ((uint32_t) c << 24);
@@ -5250,18 +5817,19 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
             }
             else
             {
-                JPEGIDCT_TIMED(pJPEG, iLum0, pJPEG->JPCI[0].quant_tbl_no); // first quantization table
+                JPEG_PROF_V(JP_IDCT, JPEG_IDCT(pJPEG, iLum0, pJPEG->JPCI[0].quant_tbl_no)); // first quantization table
             }
             // do the second luminance component
             if (pJPEG->ucSubSample > 0x11) // subsampling
             {
                 if (pJPEG->ucMode == 0xc2) { // progressive
-                    iErr |= JPEGDecodeMCU_P(pJPEG, iLum1 | iSkipMask, &iDCPred0);
+                    iErr |= JPEG_PROF_I(JP_HUFF, JPEGDecodeMCU_P(pJPEG, iLum1 | iSkipMask, &iDCPred0));
                 } else {
-                    iErr |= JPEGDecodeMCU(pJPEG, iLum1 | iSkipMask, &iDCPred0);
+                    iErr |= JPEG_PROF_I(JP_HUFF, JPEG_DECODEMCU(pJPEG, iLum1 | iSkipMask, &iDCPred0));
                 }
                 if (pJPEG->u16MCUFlags == 0 || bThumbnail) // no AC components, save some time
                 {
+                    JPEG_PROF_COUNT(JP_DCONLY);
                     c = ucRangeTable[((iDCPred0 * iQuant1) >> 5) & 0x3ff];
                     l = c | ((uint32_t) c << 8) | ((uint32_t) c << 16) | ((uint32_t) c << 24);
                     // dct stores byte values
@@ -5271,17 +5839,18 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
                 }
                 else
                 {
-                    JPEGIDCT_TIMED(pJPEG, iLum1, pJPEG->JPCI[0].quant_tbl_no); // first quantization table
+                    JPEG_PROF_V(JP_IDCT, JPEG_IDCT(pJPEG, iLum1, pJPEG->JPCI[0].quant_tbl_no)); // first quantization table
                 }
                 if (pJPEG->ucSubSample == 0x22)
                 {
                     if (pJPEG->ucMode == 0xc2) { // progressive
-                        iErr |= JPEGDecodeMCU_P(pJPEG, iLum2 | iSkipMask, &iDCPred0);
+                        iErr |= JPEG_PROF_I(JP_HUFF, JPEGDecodeMCU_P(pJPEG, iLum2 | iSkipMask, &iDCPred0));
                     } else {
-                        iErr |= JPEGDecodeMCU(pJPEG, iLum2 | iSkipMask, &iDCPred0);
+                        iErr |= JPEG_PROF_I(JP_HUFF, JPEG_DECODEMCU(pJPEG, iLum2 | iSkipMask, &iDCPred0));
                     }
                     if (pJPEG->u16MCUFlags == 0 || bThumbnail) // no AC components, save some time
                     {
+                        JPEG_PROF_COUNT(JP_DCONLY);
                         c = ucRangeTable[((iDCPred0 * iQuant1) >> 5) & 0x3ff];
                         l = c | ((uint32_t) c << 8) | ((uint32_t) c << 16) | ((uint32_t) c << 24);
                         // dct stores byte values
@@ -5291,15 +5860,16 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
                     }
                     else
                     {
-                        JPEGIDCT_TIMED(pJPEG, iLum2, pJPEG->JPCI[0].quant_tbl_no); // first quantization table
+                        JPEG_PROF_V(JP_IDCT, JPEG_IDCT(pJPEG, iLum2, pJPEG->JPCI[0].quant_tbl_no)); // first quantization table
                     }
                     if (pJPEG->ucMode == 0xc2) { // progressive
-                        iErr |= JPEGDecodeMCU_P(pJPEG, iLum3 | iSkipMask, &iDCPred0);
+                        iErr |= JPEG_PROF_I(JP_HUFF, JPEGDecodeMCU_P(pJPEG, iLum3 | iSkipMask, &iDCPred0));
                     } else {
-                        iErr |= JPEGDecodeMCU(pJPEG, iLum3 | iSkipMask, &iDCPred0);
+                        iErr |= JPEG_PROF_I(JP_HUFF, JPEG_DECODEMCU(pJPEG, iLum3 | iSkipMask, &iDCPred0));
                     }
                     if (pJPEG->u16MCUFlags == 0 || bThumbnail) // no AC components, save some time
                     {
+                        JPEG_PROF_COUNT(JP_DCONLY);
                         c = ucRangeTable[((iDCPred0 * iQuant1) >> 5) & 0x3ff];
                         l = c | ((uint32_t) c << 8) | ((uint32_t) c << 16) | ((uint32_t) c << 24);
                         // dct stores byte values
@@ -5309,7 +5879,7 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
                     }
                     else
                     {
-                        JPEGIDCT_TIMED(pJPEG, iLum3, pJPEG->JPCI[0].quant_tbl_no); // first quantization table
+                        JPEG_PROF_V(JP_IDCT, JPEG_IDCT(pJPEG, iLum3, pJPEG->JPCI[0].quant_tbl_no)); // first quantization table
                     }
                 } // if 2:2 subsampling
             } // if subsampling used
@@ -5321,20 +5891,21 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
                 if (pJPEG->ucPixelType >= EIGHT_BIT_GRAYSCALE) {
                     // We're not going to use the color channels, so avoid as much work as possible
                     if (pJPEG->ucMode == 0xc2) { // progressive
-                        iErr |= JPEGDecodeMCU_P(pJPEG, MCU_SKIP, &iDCPred1);
-                        iErr |= JPEGDecodeMCU_P(pJPEG, MCU_SKIP, &iDCPred2);
+                        iErr |= JPEG_PROF_I(JP_HUFF, JPEGDecodeMCU_P(pJPEG, MCU_SKIP, &iDCPred1));
+                        iErr |= JPEG_PROF_I(JP_HUFF, JPEGDecodeMCU_P(pJPEG, MCU_SKIP, &iDCPred2));
                     } else {
-                        iErr |= JPEGDecodeMCU(pJPEG, MCU_SKIP, &iDCPred1); // decode Cr block
-                        iErr |= JPEGDecodeMCU(pJPEG, MCU_SKIP, &iDCPred2); // decode Cb block
+                        iErr |= JPEG_PROF_I(JP_HUFF, JPEG_DECODEMCU(pJPEG, MCU_SKIP, &iDCPred1)); // decode Cr block
+                        iErr |= JPEG_PROF_I(JP_HUFF, JPEG_DECODEMCU(pJPEG, MCU_SKIP, &iDCPred2)); // decode Cb block
                     }
                 } else {
                     if (pJPEG->ucMode == 0xc2) { // progressive
-                        iErr |= JPEGDecodeMCU_P(pJPEG, iCr | iSkipMask, &iDCPred1);
+                        iErr |= JPEG_PROF_I(JP_HUFF, JPEGDecodeMCU_P(pJPEG, iCr | iSkipMask, &iDCPred1));
                     } else {
-                        iErr |= JPEGDecodeMCU(pJPEG, iCr | iSkipMask, &iDCPred1);
+                        iErr |= JPEG_PROF_I(JP_HUFF, JPEG_DECODEMCU(pJPEG, iCr | iSkipMask, &iDCPred1));
                     }
                     if (pJPEG->u16MCUFlags == 0 || bThumbnail) // no AC components, save some time
                     {
+                        JPEG_PROF_COUNT(JP_DCONLY);
                         c = ucRangeTable[((iDCPred1 * iQuant2) >> 5) & 0x3ff];
                         l = c | ((uint32_t) c << 8) | ((uint32_t) c << 16) | ((uint32_t) c << 24);
                         // dct stores byte values
@@ -5344,18 +5915,19 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
                     }
                     else
                     {
-                        JPEGIDCT_TIMED(pJPEG, iCr, pJPEG->JPCI[1].quant_tbl_no); // second quantization table
+                        JPEG_PROF_V(JP_IDCT, JPEG_IDCT(pJPEG, iCr, pJPEG->JPCI[1].quant_tbl_no)); // second quantization table
                     }
                     // second chroma
                     pJPEG->ucACTable = cACTable2;
                     pJPEG->ucDCTable = cDCTable2;
                     if (pJPEG->ucMode == 0xc2) { // progressive
-                        iErr |= JPEGDecodeMCU_P(pJPEG, iCb | iSkipMask, &iDCPred2);
+                        iErr |= JPEG_PROF_I(JP_HUFF, JPEGDecodeMCU_P(pJPEG, iCb | iSkipMask, &iDCPred2));
                     } else {
-                        iErr |= JPEGDecodeMCU(pJPEG, iCb | iSkipMask, &iDCPred2);
+                        iErr |= JPEG_PROF_I(JP_HUFF, JPEG_DECODEMCU(pJPEG, iCb | iSkipMask, &iDCPred2));
                     }
                     if (pJPEG->u16MCUFlags == 0 || bThumbnail) // no AC components, save some time
                     {
+                        JPEG_PROF_COUNT(JP_DCONLY);
                         c = ucRangeTable[((iDCPred2 * iQuant3) >> 5) & 0x3ff];
                         l = c | ((uint32_t) c << 8) | ((uint32_t) c << 16) | ((uint32_t) c << 24);
                         // dct stores byte values
@@ -5365,32 +5937,33 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
                     }
                     else
                     {
-                        JPEGIDCT_TIMED(pJPEG, iCb, pJPEG->JPCI[2].quant_tbl_no);
+                        JPEG_PROF_V(JP_IDCT, JPEG_IDCT(pJPEG, iCb, pJPEG->JPCI[2].quant_tbl_no));
                     }
                 }
             } // if color components present
             if (!iSkipMask) { // this MCU is not skipped
                 if (pJPEG->ucPixelType >= EIGHT_BIT_GRAYSCALE) {
-                    JPEGPutMCU8BitGray(pJPEG, xoff, iPitch); // grayscale or color is being drawn as grayscale
+                    JPEG_PROF_V(JP_COLOR, JPEGPutMCU8BitGray(pJPEG, xoff, iPitch)); // grayscale or color is being drawn as grayscale
                 } else {
                     switch (pJPEG->ucSubSample) {
                         case 0x00: // grayscale
-                            JPEGPutMCUGray(pJPEG, xoff, iPitch);
+                            JPEG_PROF_V(JP_COLOR, JPEGPutMCUGray(pJPEG, xoff, iPitch));
                             break;
                         case 0x11:
-                            JPEGPutMCU11(pJPEG, xoff, iPitch);
+                            JPEG_PROF_V(JP_COLOR, JPEGPutMCU11(pJPEG, xoff, iPitch));
                             break;
                         case 0x12:
-                            JPEGPutMCU12(pJPEG, xoff, iPitch);
+                            JPEG_PROF_V(JP_COLOR, JPEGPutMCU12(pJPEG, xoff, iPitch));
                             break;
                         case 0x21:
-                            JPEGPutMCU21(pJPEG, xoff, iPitch);
+                            JPEG_PROF_V(JP_COLOR, JPEGPutMCU21(pJPEG, xoff, iPitch));
                             break;
                         case 0x22:
-                            JPEGPutMCU22(pJPEG, xoff, iPitch);
+                            JPEG_PROF_V(JP_COLOR, JPEG_PUTMCU22(pJPEG, xoff, iPitch));
                             break;
                     } // switch on color option
                 } // normal MCU drawing
+                JPEG_PROF_COUNT(JP_MCU_OUT);
                 xoff += mcuCX;
             } // if not skipped
             if (pJPEG->pFramebuffer == NULL && (xoff == iPitch || x == cx-1) && !iSkipMask) // time to draw
@@ -5418,7 +5991,7 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
                     jd.pPixels = (uint16_t *)pJPEG->pDitherBuffer; 
                 else
                     jd.pPixels = pJPEG->usPixels;
-                bContinue = (*pJPEG->pfnDraw)(&jd);
+                bContinue = JPEG_PROF_I(JP_DRAW, (*pJPEG->pfnDraw)(&jd));
                 iDMAOffset ^= iDMASize; // toggle ping-pong offset
                 jd.x += iPitch;
                 if (pJPEG->iCropCX != (cx * mcuCX) && (iPitch + jd.x) > (pJPEG->iCropX + pJPEG->iCropCX)) { // image is cropped, don't go past end
@@ -5444,9 +6017,35 @@ static int DecodeJPEG(JPEGIMAGE *pJPEG)
             } // if there is a restart interval
             // See if we need to feed it more data
             if (pJPEG->iVLCOff >= FILE_HIGHWATER)
-                JPEGGetMoreData(pJPEG); // need more 'filtered' VLC data
+                JPEG_PROF_V(JP_INPUT, JPEG_GETMOREDATA(pJPEG)); // need more 'filtered' VLC data
+#if JPEG_EOF_GUARD
+            // LOCAL PATCH (RPR480): all data read and this MCU went past it
+            if (JPEG_EOF_GUARD_ACTIVE && pJPEG->JPEGFile.iPos >= pJPEG->JPEGFile.iSize &&
+                pJPEG->iVLCOff + (int)(pJPEG->bb.ulBitOff >> 3) > pJPEG->iVLCSize)
+                iErr = -1;
+#endif
         } // for x
+#if JPEG_RESUMABLE
+        // LOCAL PATCH (RPR480): pause at the requested MCU-row boundary
+        if (pRes && bContinue && iErr == 0 && y + 1 < cy && y + 1 >= pRes->yStop) {
+            pRes->y = y + 1;
+            pRes->iDCPred[0] = iDCPred0;
+            pRes->iDCPred[1] = iDCPred1;
+            pRes->iDCPred[2] = iDCPred2;
+            pRes->iDMAOffset = iDMAOffset;
+            pRes->bStarted = 1;
+            pRes->iState = JPEG_RES_PAUSED;
+            return 1;
+        }
+#endif
     } // for y
+#if JPEG_RESUMABLE
+    if (pRes) {
+        pRes->y = y;
+        pRes->bStarted = 1;
+        pRes->iState = iErr ? JPEG_RES_ERROR : (bContinue ? JPEG_RES_DONE : JPEG_RES_STOPPED);
+    }
+#endif
     if (iErr != 0)
         pJPEG->iError = JPEG_DECODE_ERROR;
     return (iErr == 0);

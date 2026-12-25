@@ -37,6 +37,7 @@
 #include "pico/time.h"
 
 #include "sdio_rp2350.h"
+#include "hardware/pio.h"
 
 /* ── SD card commands ─────────────────────────────────────────────────── */
 #define SD_CMD0   0   /* GO_IDLE_STATE */
@@ -486,9 +487,21 @@ static int sdcard_readblocks_once(uint32_t sector, uint8_t *buf, uint32_t count,
         return SDIO_RC_EIO;
     }
 
+    /* RXSTALL is sticky: set whenever the data SM blocked on a full RX FIFO,
+     * i.e. the RX DMA fell behind (the SM drives CLK by side-set, so a stall
+     * stops the clock rather than dropping nibbles). Order: cleared here;
+     * rx_start's pio_sm_init clears it again *before* enabling the SM;
+     * sampled after the poll loop, before rp2350_sdio_stop() or any retry
+     * (each attempt is counted separately). */
+    const uint32_t rxstall = 1u << (PIO_FDEBUG_RXSTALL_LSB + SDIO_SM);
+    SDIO_PIO->fdebug = rxstall;
     st = rp2350_sdio_rx_start(buf, count, SDIO_BLOCK_SIZE);
     if (st == SDIO_OK) {
         do { st = rp2350_sdio_rx_poll(NULL); } while (st == SDIO_BUSY);
+        if (SDIO_PIO->fdebug & rxstall) {
+            g_stats.rx_stall_xfers++;
+            if (st != SDIO_OK) g_stats.rx_stall_failed++;
+        }
     } else if (g_verbose) {
         printf("readblocks: rx_start failed st=%d\n", (int)st);
     }
@@ -522,6 +535,9 @@ static int sdcard_readblocks_once(uint32_t sector, uint8_t *buf, uint32_t count,
 /* Every real-world SD host retries failed reads -- occasional transient CRC
  * errors are expected, especially on raw-wire connections. */
 #define SD_READ_ATTEMPTS 3
+static bool g_no_downshift = false;
+void sdio_sdcard_set_no_downshift(bool on) { g_no_downshift = on; }
+bool sdio_sdcard_set_verbose(bool on) { bool was = g_verbose; g_verbose = on; return was; }
 static int sdcard_readblocks(uint32_t sector, uint8_t *buf, uint32_t count) {
     int rc = SDIO_RC_EIO;
     g_stats.reads++;
@@ -537,6 +553,10 @@ static int sdcard_readblocks(uint32_t sector, uint8_t *buf, uint32_t count) {
         }
         if (attempt < SD_READ_ATTEMPTS - 1)
             g_stats.read_retries++;
+    }
+    if (g_no_downshift) {       /* stress tests: count failures at the current speed */
+        g_stats.read_fails++;
+        return rc;
     }
 
     /* All high-speed attempts failed identically (real CRC mismatches, not a
@@ -767,6 +787,15 @@ static int sdcard_writeblocks(uint32_t sector, const uint8_t *buf, uint32_t coun
     return rc;
 }
 
+/* ── bus quiescing ─────────────────────────────────────────────────────
+ * The SDIO RX/TX DMA channels share the DMA engine with everything else.
+ * A long-running DMA from slow memory (e.g. the panel streaming from
+ * uncached PSRAM, ~160 ns per word) delays the SDIO channel enough to
+ * overflow/underflow its PIO FIFO at 43 MHz -> CRC errors. The application
+ * overrides this weak hook to pause such transfers for the duration of each
+ * SD transfer (on=true before, on=false after). */
+__attribute__((weak)) void sdio_bus_quiesce(bool on) { (void)on; }
+
 /* ── public API (see SDIO.h) ─────────────────────────────────────────── */
 bool sdio_sdcard_init(void) {
     sdio_mp_print("sdio_sdcard_init: starting SD card init", 0, 0);
@@ -774,11 +803,17 @@ bool sdio_sdcard_init(void) {
 }
 
 int sdio_sdcard_read_blocks(uint32_t sector, uint8_t *buf, uint32_t count) {
-    return sdcard_readblocks(sector, buf, count);
+    sdio_bus_quiesce(true);
+    int rc = sdcard_readblocks(sector, buf, count);
+    sdio_bus_quiesce(false);
+    return rc;
 }
 
 int sdio_sdcard_write_blocks(uint32_t sector, const uint8_t *buf, uint32_t count) {
-    return sdcard_writeblocks(sector, buf, count);
+    sdio_bus_quiesce(true);
+    int rc = sdcard_writeblocks(sector, buf, count);
+    sdio_bus_quiesce(false);
+    return rc;
 }
 
 uint32_t sdio_sdcard_sector_count(void) {

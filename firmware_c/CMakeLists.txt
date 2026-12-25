@@ -97,6 +97,18 @@ add_executable(rpr480_bare
     src/DRV2605L.c
     src/PSRAM.c
     src/jpeg_decode.c
+    src/jpeg_strip_dma.c
+    src/jpeg_stream.c
+    src/jpeg_stream_fatfs.c
+    src/jpeg_stream_bench.c
+    src/jpeg_doc.c
+    src/jpeg_viewer.c
+    src/psram_feed.c
+    src/psram_feed_bench.c
+    src/jpeg_prof_decoder.c
+    src/jpeg_var_decoder.c
+    src/jpeg_count_decoder.c
+    src/jpeg_profile.c
     src/fatfs/ff.c
     src/fatfs/ffunicode.c
     src/fatfs/diskio.c
@@ -117,11 +129,14 @@ target_link_libraries(rpr480_bare
     hardware_i2c
     hardware_pio
     hardware_dma
+    hardware_xip_cache
     hardware_clocks
     hardware_sync
     hardware_pwm
     hardware_adc
     hardware_watchdog
+    hardware_vreg
+    pico_multicore
     lvgl
 )
 

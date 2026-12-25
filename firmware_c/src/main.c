@@ -39,6 +39,7 @@
 #include "hardware/clocks.h"
 #include "hardware/watchdog.h"
 #include "hardware/dma.h"
+#include "hardware/vreg.h"
 #include "hardware/regs/addressmap.h"
 
 #include "lvgl/lvgl.h"
@@ -53,8 +54,30 @@
 #include "DRV2605L.h"
 #include "PSRAM.h"
 #include "jpeg_decode.h"
+#include "jpeg_stream_fatfs.h"
+#include "jpeg_viewer.h"
+#include "psram_feed.h"
+#include "jpeg_prof.h"
 #include "ff.h"
 #include "diskio.h"
+
+void psram_feed_bench(FATFS *fs, const char *path, uint32_t *stage, uint32_t stage_bytes); // psram_feed_bench.c
+void psram_feed_wr_check(uint32_t *stage, uint32_t stage_bytes);                           // psram_feed_bench.c
+
+// Pause any in-flight direct-path panel DMA (nt35510_draw_buf2_dma from
+// uncached PSRAM) while the SD card transfers (see SDIO.c's
+// sdio_bus_quiesce): SD reads at 43 MHz see CRC errors while it runs.
+// pf_* transfers (psram_feed.c) are paused too unless pf_sd_quiesce is
+// cleared -- the viewer's stream path and the benchmark's no-pause runs.
+void sdio_bus_quiesce(bool on) {
+    if (on) {
+        nt35510_dma_pause();
+        if (pf_sd_quiesce) pf_pause();
+    } else {
+        if (pf_sd_quiesce) pf_resume();
+        nt35510_dma_resume();
+    }
+}
 
 #define PSRAMSC_PIN 47
 
@@ -65,6 +88,11 @@
 // ~750KB) -- generous headroom on both sides of a hard split, no overlap.
 #define JPEG_SRC_OFFSET 0
 #define JPEG_RGB_OFFSET (1024 * 1024)
+// 1: tapping a JPEG opens the scrolling viewer (jpeg_viewer.c: streamed
+// through a 32 KB SRAM window into a 3200-row PSRAM ring, touch drag with
+// inertia, 30 FPS); progressive / too-wide / odd-width files fall back to
+// the whole-file LVGL viewer below. 0: whole-file viewer only.
+#define VIEWER_SCROLL 1
 
 // cumiliative system power in  mili watt hours
 static float sys_power_total = 0;
@@ -72,6 +100,7 @@ static float sys_power_total = 0;
 // File system objects and save states
 static char cur_path[256] = "/";
 static struct { char name[FF_LFN_BUF + 1]; bool is_dir; } row_info[64]; // max dir size of 46 *could cause issues later with the hundreds dirs
+static int row_count;          // entries of row_info filled by build_file_list()
 static lv_obj_t *file_list;   // so the click callback can get back to the list widget
 
 static FATFS fs;
@@ -80,6 +109,35 @@ static FATFS fs;
 // default: compiling them out also tests whether their presence shifted
 // JPEGDEC's flash layout enough to change its XIP-cache behaviour.
 #define RUN_BOOT_BENCHMARKS 0
+
+// Set to 1 to run the boot-time JPEG decode profiler (jpeg_profile.c) on the
+// test images below. Off: the profiler and its instrumented decoder copy are
+// dropped by the linker.
+#define RUN_JPEG_PROFILE 0
+
+// Set to 1 to run the boot-time streamed-decode benchmark
+// (jpeg_stream_bench.c): time to first screen, bytes read, refill latency,
+// seeks, checkpoint spacing, all pixel-compared with the whole-file decoder.
+#define RUN_JPEG_STREAM_BENCH 0
+void jpeg_stream_bench(FATFS *fs, const char *name);
+
+// Set to 1 to run the boot-time scrolling-viewer benchmark (jpeg_viewer.c):
+// scripted drags and flings on Leviathen, profiled per gesture (~23 s, drawn
+// on the panel before LVGL starts).
+#define RUN_PSRAM_FEED_BENCH 0   // PSRAM -> panel transfer paths + SD stress (psram_feed_bench.c, ~5 min)
+#define RUN_JPEG_VIEWER_BENCH 0  // viewer prev/new/fallback comparison with INA226 power (~2 min)
+#define RUN_CHAPTER_BENCH 0      // multi-file viewer, legacy vs deadline-aware scheduling, scripted (~3 min)
+#define CHAPTER_BENCH_DIR "/tbate/c001"
+
+// Verification-only checks, off in production:
+// RUN_PANEL_TIMING_CHECK: logic capture of the panel WR strobe (spec DMA path
+//   and the bit-banged command/fill/draw_buf paths) against the NT35510
+//   write timing limits, ~2 ms, before LVGL starts. Prints "pfb wr ..." lines.
+// RUN_POWER_BASELINE: INA226 power breakdown (panel content, LED, CPU spin,
+//   backlight 50/25/0 %, display off, panel sleep), ~15 s before LVGL starts.
+//   Prints "pwr ..." lines.
+#define RUN_PANEL_TIMING_CHECK 0
+#define RUN_POWER_BASELINE 0
 
 #if RUN_BOOT_BENCHMARKS
 // ── Temporary diagnostics: SRAM budget, SRAM->PSRAM copy cost, FatFs read
@@ -298,13 +356,13 @@ static void backlight_init(void) {
     pwm_set_enabled(slice, true);
 }
 
-// 0 to 1999
+// 0-100 % -> PWM level 0-1999. 0 % is clamped to 0.5 % (level 10) so the
+// screen never goes fully dark (the old clamp assigned a shadowed local and
+// had no effect: 0 % switched the backlight off).
 static void backlight_set(uint8_t brightness) {
-    if (!brightness) { // don't want to get lost in the dark
-        float brightness = 0.5f;
-    }
-    int level = round(19.99 * (float)brightness);
-    pwm_set_gpio_level(BACKLIGHT_PIN,level);
+    if (brightness > 100) brightness = 100;
+    uint16_t level = brightness ? (uint16_t)(brightness * 1999u / 100u) : 10u;
+    pwm_set_gpio_level(BACKLIGHT_PIN, level);
 }
 
 // Brightness slider cb, 0-100%
@@ -441,6 +499,96 @@ static void vpower_timer_cb(lv_timer_t *power) {
 
 static void build_file_list(lv_obj_t *lst);
 
+// Viewer power sampling (INA226 running mean, see INA226.h).
+static float viewer_power_mw(void *ctx) {
+    (void)ctx;
+    return ina226_power_mw();
+}
+
+#if RUN_POWER_BASELINE
+// One step of the power breakdown: 400 ms settle (the INA226 AVG64 reading is
+// a ~75 ms mean, fully refreshed well within that), then 10 readings 100 ms
+// apart. CPU sleeps (WFE via sleep_ms) between readings unless `spin`.
+typedef struct { float mw, mn, mx, v; } pw_res_t;
+static void pw_wait_ms(uint32_t ms, bool spin) {
+    if (spin) busy_wait_ms(ms);
+    else sleep_ms(ms);
+}
+static pw_res_t pw_measure(bool spin) {
+    pw_res_t r = { 0, 1e9f, 0, 0 };
+    pw_wait_ms(400, spin);
+    for (int i = 0; i < 10; i++) {
+        pw_wait_ms(100, spin);
+        float mw = ina226_power_mw();
+        r.mw += mw;
+        r.v += ina226_bus_voltage();
+        if (mw < r.mn) r.mn = mw;
+        if (mw > r.mx) r.mx = mw;
+    }
+    r.mw /= 10.0f;
+    r.v /= 10.0f;
+    return r;
+}
+static void pw_report(const char *name, pw_res_t r, float ref, float prev) {
+    double mw = r.mw, v = r.v;
+    printf("pwr %-46s %6.1f mW (%.1f-%.1f) %5.1f mA at %.3f V; vs prev %+6.1f, vs ref %+6.1f mW\n", name, mw,
+           (double)r.mn, (double)r.mx, v > 0.1 ? mw / v : 0.0, v, mw - (double)prev, mw - (double)ref);
+}
+
+// Cumulative steps: each keeps the previous step's changes except the CPU
+// spin. Ends by restoring everything and measuring the reference again
+// (drift check). Uses the bit-banged panel path (LVGL not started yet).
+static void power_baseline(void) {
+    enum vreg_voltage vs = vreg_get_voltage();
+    double vcore = (unsigned)vs <= 15u ? 0.55 + 0.05 * (unsigned)vs : 0.0;   // RP2350 VSEL 0..15 = 0.55..1.30 V
+    printf("\npwr baseline: vreg VSEL %u (%.2f V core); clk_sys %lu, clk_peri %lu, clk_usb %lu, clk_adc %lu, "
+           "clk_ref %lu, clk_hstx %lu Hz\n", (unsigned)vs, vcore, (unsigned long)clock_get_hz(clk_sys),
+           (unsigned long)clock_get_hz(clk_peri), (unsigned long)clock_get_hz(clk_usb),
+           (unsigned long)clock_get_hz(clk_adc), (unsigned long)clock_get_hz(clk_ref),
+           (unsigned long)clock_get_hz(clk_hstx));
+    ina226_set_config(INA226_CFG_AVG64);
+    nt35510_fill(0xFFFF);
+    pwm_set_gpio_level(BACKLIGHT_PIN, 1999);
+    ws2818_set_color(0, 100, 100);
+    pw_res_t r = pw_measure(false);
+    float ref = r.mw, prev = r.mw;
+    pw_report("1 ref: panel white, BL 100%, LED on, CPU WFE", r, ref, prev);
+#define STEP(label, spin)                \
+    do {                                 \
+        r = pw_measure(spin);            \
+        pw_report(label, r, ref, prev);  \
+        prev = r.mw;                     \
+    } while (0)
+    nt35510_fill(0x0000);
+    STEP("2 panel black", false);
+    ws2818_set_color(0, 0, 0);
+    STEP("3 LED off", false);
+    STEP("4 CPU core0 busy spin (vs 3: CPU active cost)", true);
+    pwm_set_gpio_level(BACKLIGHT_PIN, 1000);
+    STEP("5 BL 50%", false);
+    pwm_set_gpio_level(BACKLIGHT_PIN, 500);
+    STEP("6 BL 25%", false);
+    pwm_set_gpio_level(BACKLIGHT_PIN, 0);
+    STEP("7 BL 0% (PWM level 0)", false);
+    nt35510_cmd(0x2800);   // display off
+    STEP("8 panel display off (0x2800)", false);
+    nt35510_cmd(0x1000);   // sleep in
+    sleep_ms(5);
+    STEP("9 panel sleep in (0x1000)", false);
+    // restore: sleep out needs >= 120 ms after sleep in (met) and 120 ms before further use
+    nt35510_cmd(0x1100);
+    sleep_ms(120);
+    nt35510_cmd(0x2900);
+    nt35510_fill(0xFFFF);
+    pwm_set_gpio_level(BACKLIGHT_PIN, 1999);
+    ws2818_set_color(0, 100, 100);
+    STEP("10 restored (= step 1, drift check)", false);
+#undef STEP
+    printf("pwr baseline done (not measured separately: SD card idle, PSRAM standby, touch/accel/haptic, "
+           "charger/regulator quiescent)\n");
+}
+#endif
+
 // --- JPEG image viewer --------------------------------------------------
 
 static lv_obj_t *demo_screen;    // set by build_demo_screen(); tap target to return to
@@ -480,7 +628,165 @@ static void build_image_screen(void) {
 // into a second PSRAM region as RGB565 (see JPEG_*_OFFSET above), wraps
 // that buffer as an lv_image_dsc_t, and switches to the image screen to
 // show it. Tap anywhere on the result to return to the file browser.
+static void show_rgb565_image(const uint16_t *rgb, int w, int h) {
+    image_dsc.header.magic = LV_IMAGE_HEADER_MAGIC;
+    image_dsc.header.cf = LV_COLOR_FORMAT_RGB565;
+    image_dsc.header.flags = 0;
+    image_dsc.header.w = w;
+    image_dsc.header.h = h;
+    image_dsc.header.stride = w * 2;
+    image_dsc.data_size = (uint32_t)w * (uint32_t)h * 2;
+    image_dsc.data = (const uint8_t *)rgb;
+
+    lv_image_set_src(image_obj, &image_dsc);
+    lv_obj_center(image_obj);
+    lv_screen_load(image_screen);
+}
+
+#if VIEWER_SCROLL
+// Set by a tap in the file list (an LVGL event callback); the main loop runs
+// the viewer once LVGL's last flush has finished, since the viewer drives the
+// panel itself.
+static char s_view_path[320];
+static bool s_view_pending;
+
+// Multi-file document for the viewer: the folder's JPEGs in reading order
+// (natural sort: "2.jpg" before "10.jpg", case-insensitive; macOS "._"
+// AppleDouble files skipped), as row_info indices, opened at the tapped one.
+// Only the first 64 directory entries are listed (row_info).
+static uint8_t s_chain[64];
+static int s_chain_n, s_chain_start;
+
+static int natcmp(const char *a, const char *b) {
+    while (*a && *b) {
+        if (*a >= '0' && *a <= '9' && *b >= '0' && *b <= '9') {
+            while (*a == '0') a++;
+            while (*b == '0') b++;
+            const char *ea = a, *eb = b;
+            while (*ea >= '0' && *ea <= '9') ea++;
+            while (*eb >= '0' && *eb <= '9') eb++;
+            if (ea - a != eb - b) return (int)((ea - a) - (eb - b)); // more digits = larger
+            for (; a < ea; a++, b++)
+                if (*a != *b) return *a - *b;
+            continue;
+        }
+        int ca = (*a >= 'A' && *a <= 'Z') ? *a + 32 : *a, cb = (*b >= 'A' && *b <= 'Z') ? *b + 32 : *b;
+        if (ca != cb) return ca - cb;
+        a++;
+        b++;
+    }
+    return (unsigned char)*a - (unsigned char)*b;
+}
+
+static void build_chain(int tapped) {
+    s_chain_n = 0;
+    s_chain_start = 0;
+    for (int i = 0; i < row_count; i++) {
+        const char *n = row_info[i].name;
+        if (row_info[i].is_dir || !has_jpeg_ext(n) || (n[0] == '.' && n[1] == '_')) continue;
+        int j = s_chain_n++;   // insertion sort
+        while (j > 0 && natcmp(row_info[s_chain[j - 1]].name, n) > 0) {
+            s_chain[j] = s_chain[j - 1];
+            j--;
+        }
+        s_chain[j] = (uint8_t)i;
+    }
+    for (int k = 0; k < s_chain_n; k++)
+        if (s_chain[k] == tapped) s_chain_start = k;
+    if (s_chain_n == 0 || s_chain[s_chain_start] != tapped) { // tapped a "._" file or similar: just that one
+        s_chain[0] = (uint8_t)tapped;
+        s_chain_n = 1;
+        s_chain_start = 0;
+    }
+}
+
+static bool chain_path(void *ctx, int i, char *buf, unsigned len) {
+    (void)ctx;
+    if (i < 0 || i >= s_chain_n) return false;
+    const char *n = row_info[s_chain[i]].name;
+    if (strcmp(cur_path, "/") == 0) snprintf(buf, len, "/%s", n);
+    else snprintf(buf, len, "%s/%s", cur_path, n);
+    return true;
+}
+#endif
+
+#if VIEWER_SCROLL && RUN_CHAPTER_BENCH
+// The chapter benchmark's document: CHAPTER_BENCH_DIR's JPEGs in the
+// viewer's reading order (natcmp, "._" files skipped), first 64.
+static char s_cb_names[64][96];
+static int s_cb_n;
+
+static bool cb_path(void *ctx, int i, char *buf, unsigned len) {
+    (void)ctx;
+    if (i < 0 || i >= s_cb_n) return false;
+    snprintf(buf, len, "%s/%s", CHAPTER_BENCH_DIR, s_cb_names[i]);
+    return true;
+}
+
+static void chapter_bench(FATFS *fs, uint32_t *stage, uint32_t stage_bytes) {
+    FF_DIR dir;
+    FILINFO fno;
+    s_cb_n = 0;
+    if (f_opendir(fs, &dir, CHAPTER_BENCH_DIR) != FR_OK) {
+        printf("chapter bench: can't open %s\n", CHAPTER_BENCH_DIR);
+        return;
+    }
+    while (s_cb_n < 64 && f_readdir(&dir, &fno) == FR_OK && fno.fname[0]) {
+        const char *n = fno.fname;
+        if ((fno.fattrib & AM_DIR) || !has_jpeg_ext(n) || (n[0] == '.' && n[1] == '_') ||
+            strlen(n) >= sizeof s_cb_names[0])
+            continue;
+        int j = s_cb_n++;   // insertion sort
+        while (j > 0 && natcmp(s_cb_names[j - 1], n) > 0) {
+            memcpy(s_cb_names[j], s_cb_names[j - 1], sizeof s_cb_names[0]);
+            j--;
+        }
+        snprintf(s_cb_names[j], sizeof s_cb_names[0], "%s", n);
+    }
+    f_closedir(&dir);
+    if (!s_cb_n) {
+        printf("chapter bench: no JPEGs in %s\n", CHAPTER_BENCH_DIR);
+        return;
+    }
+    char first[160];
+    cb_path(NULL, 0, first, sizeof first);
+    ina226_init();
+    ina226_set_config(INA226_CFG_AVG64);
+    sleep_ms(100);
+    printf("\nchapter bench: %s, %d files; legacy = previous scheduling (4 sessions, probes whenever a row's time "
+           "is left, whole runs), new = deadline-aware (8 sessions, header look-ahead, yields between MCU rows); "
+           "interleaved twice to expose drift\n", CHAPTER_BENCH_DIR, s_cb_n);
+    static const struct { const char *tag; bool legacy; } runs[] = {
+        { "legacy", true }, { "new", false }, { "legacy2", true }, { "new2", false },
+    };
+    for (unsigned i = 0; i < sizeof runs / sizeof runs[0]; i++) {
+        jv_cfg_t vb = { 0 };
+        vb.stage = stage;
+        vb.stage_bytes = stage_bytes;
+        vb.power = viewer_power_mw;
+        vb.tag = runs[i].tag;
+        vb.sched_legacy = runs[i].legacy;
+        vb.script = 1;
+        vb.chain_n = s_cb_n;
+        vb.chain_start = 0;
+        vb.chain_path = cb_path;
+        jpeg_viewer_bench(fs, first, &vb);
+    }
+}
+#endif
+
+static void show_jpeg_whole(const char *path);
+
 static void show_jpeg_viewer(const char *path) {
+#if VIEWER_SCROLL
+    snprintf(s_view_path, sizeof s_view_path, "%s", path);
+    s_view_pending = true;
+#else
+    show_jpeg_whole(path);
+#endif
+}
+
+static void show_jpeg_whole(const char *path) {
     if (!image_screen) build_image_screen();
 
     FIL jf;
@@ -516,18 +822,7 @@ static void show_jpeg_viewer(const char *path) {
         return;
     }
 
-    image_dsc.header.magic = LV_IMAGE_HEADER_MAGIC;
-    image_dsc.header.cf = LV_COLOR_FORMAT_RGB565;
-    image_dsc.header.flags = 0;
-    image_dsc.header.w = w;
-    image_dsc.header.h = h;
-    image_dsc.header.stride = w * 2;
-    image_dsc.data_size = (uint32_t)w * (uint32_t)h * 2;
-    image_dsc.data = (const uint8_t *)rgb;
-
-    lv_image_set_src(image_obj, &image_dsc);
-    lv_obj_center(image_obj);
-    lv_screen_load(image_screen);
+    show_rgb565_image(rgb, w, h);
 }
 
 static void path_asend() {
@@ -573,6 +868,10 @@ static void file_row_cb(lv_event_t *e) {
             snprintf(path, sizeof(path), "%s/%s", cur_path, row_info[idx].name);
         }
         printf("tapped file: %s, opening as jpeg viewer\n", path);
+#if VIEWER_SCROLL
+        build_chain((int)idx);
+        printf("viewer document: file %d of %d in reading order\n", s_chain_start, s_chain_n);
+#endif
         show_jpeg_viewer(path);
     } else {
         printf("tapped file: %s\n", row_info[idx].name);
@@ -600,6 +899,7 @@ static void build_file_list(lv_obj_t *lst) {
     }
 
     // Item read loop, lim 64 elements
+    row_count = 0;
     for (int i = 0; i < 64; i++) {
         result = f_readdir(&dir, &fno);
         if (result != FR_OK || fno.fname[0] == 0) break; // if file 'generater' is depleted or fname is of length 0
@@ -608,6 +908,7 @@ static void build_file_list(lv_obj_t *lst) {
         strncpy(row_info[i].name, fno.fname, sizeof(row_info[i].name) - 1); // oh god
         row_info[i].name[sizeof(row_info[i].name) - 1] = '\0';
         row_info[i].is_dir = fno.fattrib & AM_DIR;
+        row_count = i + 1;
 
         // Adding items from row_info to lvgl list
         const char * icon;
@@ -752,6 +1053,25 @@ static void build_demo_screen(void) {
 
 }
 
+#if RUN_JPEG_PROFILE
+static void profile_jpeg_file(const char *path) {
+    FIL f;
+    if (f_open(&fs, &f, path, FA_READ) != FR_OK) {
+        printf("jprof: can't open %s, skipped\n", path);
+        return;
+    }
+    UINT size = (UINT)f_size(&f), got = 0;
+    uint8_t *src = (uint8_t *)(PSRAM_BASE + JPEG_SRC_OFFSET);
+    FRESULT r = (size <= JPEG_RGB_OFFSET - JPEG_SRC_OFFSET) ? f_read(&f, src, size, &got) : FR_INVALID_PARAMETER;
+    f_close(&f);
+    if (r != FR_OK || got != size) {
+        printf("jprof: read of %s failed (result=%d, %u/%u bytes)\n", path, r, got, size);
+        return;
+    }
+    jpeg_profile_run(path, src, (int)size, (uint16_t *)(PSRAM_BASE + JPEG_RGB_OFFSET), LV_W, LV_H);
+}
+#endif
+
 int main(void) {
     stdio_init_all();
 
@@ -843,6 +1163,14 @@ int main(void) {
     max_accs = data;
     printf("x: %d, y: %d, z: %d \n", data.x, data.y, data.z);
 
+    // PWM en to led driver for backlight, gpio20
+    // set to full brightness at the moment
+    backlight_init();
+
+#if RUN_PANEL_TIMING_CHECK
+    psram_feed_wr_check((uint32_t *)draw_buf0, sizeof draw_buf0);   // LVGL not started: draw_buf0 is free
+#endif
+
     // Test for both the pio sdio protocall and fatfs mounting of said sdio attached drive
     // Presently very bare-bones: no physical card detection gpio 21, ..., and uhh other things too.
     // With the connecting of the card, it will be mounted then opened to the base dir and the contents will be printed out -- man someone cant think of a more inteligent way of stating that
@@ -879,6 +1207,55 @@ int main(void) {
         sdio_sdcard_benchmark_multiblock(100000);
         benchmark_sram_to_psram_copy();
         benchmark_fatfs_read_per_stage("/Leviathen_demo.jpg");
+#endif
+#if RUN_JPEG_PROFILE
+        profile_jpeg_file("/Leviathen_demo.jpg");
+        profile_jpeg_file("/testimage2-rpr.jpeg");
+        profile_jpeg_file("/IMG_6754 Medium.jpeg");
+#endif
+#if RUN_JPEG_STREAM_BENCH
+        jpeg_stream_bench(&fs, "/Leviathen_demo.jpg");
+        jpeg_stream_bench(&fs, "/testimage2-rpr.jpeg");
+        jpeg_stream_bench(&fs, "/IMG_6754 Medium.jpeg");
+        jpeg_stream_bench(&fs, "/bigcat Small.jpeg");
+#endif
+#if RUN_PSRAM_FEED_BENCH
+        psram_feed_bench(&fs, "/Leviathen_demo.jpg", (uint32_t *)draw_buf0, sizeof draw_buf0);
+#endif
+#if RUN_JPEG_VIEWER_BENCH
+        {
+            // Same 23 s script per run, INA226 power sampled every 100 ms:
+            //  prev     = the previous implementation: direct DMA + SD pause, legacy 110 MHz bus program
+            //  new      = stream 8K from draw_buf1 (idle LVGL buffer), no SD pause, spec bus program
+            //  fallback = direct DMA + SD pause, spec bus program
+            // prev and new run twice, interleaved, to expose drift (temperature, battery).
+            ina226_init();
+            ina226_set_config(INA226_CFG_AVG64);
+            sleep_ms(100);
+            printf("\njview compare: prev = direct DMA + SD pause, legacy bus timing; new = XIP stream 8K, no SD "
+                   "pause, spec bus timing; fallback = direct DMA + SD pause, spec bus timing\n");
+            static const struct { const char *tag; int disp; int bus; } runs[] = {
+                { "prev", JV_DISP_DIRECT, NT35510_BUS_LEGACY },
+                { "new", JV_DISP_STREAM, NT35510_BUS_SPEC },
+                { "prev2", JV_DISP_DIRECT, NT35510_BUS_LEGACY },
+                { "new2", JV_DISP_STREAM, NT35510_BUS_SPEC },
+                { "fallback", JV_DISP_DIRECT, NT35510_BUS_SPEC },
+            };
+            for (unsigned i = 0; i < sizeof runs / sizeof runs[0]; i++) {
+                jv_cfg_t vb = { 0 };
+                vb.disp = (jv_disp_t)runs[i].disp;
+                vb.stage = (uint32_t *)draw_buf1;
+                vb.stage_bytes = sizeof draw_buf1;
+                vb.power = viewer_power_mw;
+                vb.tag = runs[i].tag;
+                nt35510_set_bus_timing(runs[i].bus);
+                jpeg_viewer_bench(&fs, "/Leviathen_demo.jpg", &vb);
+            }
+            nt35510_set_bus_timing(NT35510_BUS_SPEC);
+        }
+#endif
+#if VIEWER_SCROLL && RUN_CHAPTER_BENCH
+        chapter_bench(&fs, (uint32_t *)draw_buf1, sizeof draw_buf1);
 #endif
         disk_read_print_count_hist();
     } else {
@@ -920,17 +1297,17 @@ int main(void) {
     // System current sensor - I2C0 gpio28-29, device address = 0x40
     // placed between battery control chip and sys pwr switch. read voltage may be above true by ~0.1-0.2v
     ina226_init();
+    ina226_set_config(INA226_CFG_AVG64);   // ~75 ms running mean (UI readout and viewer power profile)
     printf("INA226: bus-v: %F, shunt-v: %F\n",ina226_bus_voltage(),ina226_shunt_voltage());
+#if RUN_POWER_BASELINE
+    power_baseline();
+#endif
 
     // ADC measurement of:
     // system voltage - after shunt resistor
     // or battery voltage - before ti management chip.
     rail_adc_init();
     printf("rail voltages: sys rail: %f, bat rail: %f\n",read_rail_voltage(SYS_RAIL),read_rail_voltage(BAT_RAIL));
-
-    // PWM en to led driver for backlight, gpio20
-    // set to full brightness at the moment
-    backlight_init();
 
     printf("system clock: %d\n",clock_get_hz(clk_sys));
 
@@ -962,6 +1339,25 @@ int main(void) {
     while (true) {
         uint32_t next_ms = lv_timer_handler();
         check_flush_state(disp);
+#if VIEWER_SCROLL
+        if (s_view_pending) {
+            s_view_pending = false;
+            while (nt35510_draw_buf_dma_busy()) check_flush_state(disp); // LVGL's last strip
+            jv_cfg_t vcfg = { 0 };
+            vcfg.verbose = true;
+            vcfg.stage = (uint32_t *)draw_buf1;   // LVGL is idle while the viewer runs (last strip flushed above)
+            vcfg.stage_bytes = sizeof draw_buf1;
+            vcfg.power = viewer_power_mw;
+            vcfg.chain_n = s_chain_n;          // consecutive files scroll as one document
+            vcfg.chain_start = s_chain_start;
+            vcfg.chain_path = chain_path;
+            int vr = jpeg_viewer_run(&fs, s_view_path, &vcfg);
+            printf("jpeg viewer %s: exit %d\n", s_view_path, vr);
+            if (vr == JV_E_UNSUPPORTED) show_jpeg_whole(s_view_path);
+            lv_obj_invalidate(lv_screen_active()); // the viewer drew over everything
+            continue;
+        }
+#endif
         sleep_ms(next_ms ? next_ms : 5);
     }
 }
