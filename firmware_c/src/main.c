@@ -32,6 +32,8 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <malloc.h>
 #include <math.h>
 
 #include "pico/stdlib.h"
@@ -105,9 +107,46 @@ static float sys_power_total = 0;
 
 // File system objects and save states
 static char cur_path[256] = "/";
-static struct { char name[FF_LFN_BUF + 1]; bool is_dir; } row_info[64]; // max dir size of 46 *could cause issues later with the hundreds dirs
-static int row_count;          // entries of row_info filled by build_file_list()
+// Current folder's entries, sorted by name (folders first, then files; natural
+// order, see natcmp). Names are packed into row_names rather than a full
+// FF_LFN_BUF slot each, so a big folder costs ~its name bytes. A folder with
+// more than FS_MAX_ENTRIES entries or FS_NAME_POOL bytes of names is cut off
+// (row_truncated). LVGL gets FS_PAGE_ROWS buttons at a time: every list button
+// is a few hundred bytes of LVGL heap, too much for a whole big folder.
+#define FS_MAX_ENTRIES 1024
+#define FS_NAME_POOL   (24 * 1024)
+#define FS_PAGE_ROWS   100
+typedef struct { uint16_t off; bool is_dir; } fs_row_t;   // off: into row_names
+static fs_row_t row_info[FS_MAX_ENTRIES];
+static char row_names[FS_NAME_POOL];
+static int row_count;          // entries of row_info filled by read_dir()
+static bool row_truncated;     // the folder had more than fit
+static int list_page;          // page of the file list LVGL shows
+#define ROW_NAME(i) (row_names + row_info[i].off)
 static lv_obj_t *file_list;   // so the click callback can get back to the list widget
+
+// Natural name order: digit runs compare by value ("2.jpg" before "10.jpg"),
+// letters case-insensitively.
+static int natcmp(const char *a, const char *b) {
+    while (*a && *b) {
+        if (*a >= '0' && *a <= '9' && *b >= '0' && *b <= '9') {
+            while (*a == '0') a++;
+            while (*b == '0') b++;
+            const char *ea = a, *eb = b;
+            while (*ea >= '0' && *ea <= '9') ea++;
+            while (*eb >= '0' && *eb <= '9') eb++;
+            if (ea - a != eb - b) return (int)((ea - a) - (eb - b)); // more digits = larger
+            for (; a < ea; a++, b++)
+                if (*a != *b) return *a - *b;
+            continue;
+        }
+        int ca = (*a >= 'A' && *a <= 'Z') ? *a + 32 : *a, cb = (*b >= 'A' && *b <= 'Z') ? *b + 32 : *b;
+        if (ca != cb) return ca - cb;
+        a++;
+        b++;
+    }
+    return (unsigned char)*a - (unsigned char)*b;
+}
 
 static FATFS fs;
 
@@ -657,59 +696,41 @@ static char s_view_path[320];
 static bool s_view_pending;
 
 // Multi-file document for the viewer: the folder's JPEGs in reading order
-// (natural sort: "2.jpg" before "10.jpg", case-insensitive; macOS "._"
-// AppleDouble files skipped), as row_info indices, opened at the tapped one.
-// Only the first 64 directory entries are listed (row_info).
-static uint8_t s_chain[64];
+// (row_info's natural sort; macOS "._" AppleDouble files skipped), as
+// row_info indices, opened at the tapped one. The viewer takes at most
+// JV_CHAIN_MAX files, so a longer folder gets a window around the tapped file,
+// mostly ahead of it.
+static uint16_t s_chain[FS_MAX_ENTRIES];
 static int s_chain_n, s_chain_start;
-
-static int natcmp(const char *a, const char *b) {
-    while (*a && *b) {
-        if (*a >= '0' && *a <= '9' && *b >= '0' && *b <= '9') {
-            while (*a == '0') a++;
-            while (*b == '0') b++;
-            const char *ea = a, *eb = b;
-            while (*ea >= '0' && *ea <= '9') ea++;
-            while (*eb >= '0' && *eb <= '9') eb++;
-            if (ea - a != eb - b) return (int)((ea - a) - (eb - b)); // more digits = larger
-            for (; a < ea; a++, b++)
-                if (*a != *b) return *a - *b;
-            continue;
-        }
-        int ca = (*a >= 'A' && *a <= 'Z') ? *a + 32 : *a, cb = (*b >= 'A' && *b <= 'Z') ? *b + 32 : *b;
-        if (ca != cb) return ca - cb;
-        a++;
-        b++;
-    }
-    return (unsigned char)*a - (unsigned char)*b;
-}
 
 static void build_chain(int tapped) {
     s_chain_n = 0;
-    s_chain_start = 0;
+    s_chain_start = -1;
     for (int i = 0; i < row_count; i++) {
-        const char *n = row_info[i].name;
+        const char *n = ROW_NAME(i);
         if (row_info[i].is_dir || !has_jpeg_ext(n) || (n[0] == '.' && n[1] == '_')) continue;
-        int j = s_chain_n++;   // insertion sort
-        while (j > 0 && natcmp(row_info[s_chain[j - 1]].name, n) > 0) {
-            s_chain[j] = s_chain[j - 1];
-            j--;
-        }
-        s_chain[j] = (uint8_t)i;
+        if (i == tapped) s_chain_start = s_chain_n;
+        s_chain[s_chain_n++] = (uint16_t)i;
     }
-    for (int k = 0; k < s_chain_n; k++)
-        if (s_chain[k] == tapped) s_chain_start = k;
-    if (s_chain_n == 0 || s_chain[s_chain_start] != tapped) { // tapped a "._" file or similar: just that one
-        s_chain[0] = (uint8_t)tapped;
+    if (s_chain_start < 0) { // tapped a "._" file or similar: just that one
+        s_chain[0] = (uint16_t)tapped;
         s_chain_n = 1;
         s_chain_start = 0;
+    }
+    if (s_chain_n > JV_CHAIN_MAX) {
+        int lo = s_chain_start - JV_CHAIN_MAX / 4;
+        if (lo > s_chain_n - JV_CHAIN_MAX) lo = s_chain_n - JV_CHAIN_MAX;
+        if (lo < 0) lo = 0;
+        memmove(s_chain, s_chain + lo, JV_CHAIN_MAX * sizeof s_chain[0]);
+        s_chain_n = JV_CHAIN_MAX;
+        s_chain_start -= lo;
     }
 }
 
 static bool chain_path(void *ctx, int i, char *buf, unsigned len) {
     (void)ctx;
     if (i < 0 || i >= s_chain_n) return false;
-    const char *n = row_info[s_chain[i]].name;
+    const char *n = ROW_NAME(s_chain[i]);
     if (strcmp(cur_path, "/") == 0) snprintf(buf, len, "/%s", n);
     else snprintf(buf, len, "%s/%s", cur_path, n);
     return true;
@@ -849,29 +870,40 @@ static void path_asend() {
     printf("Pre diretory level path: %s\n",cur_path);
 }
 
+// file_row_cb user data for the rows that aren't folder entries
+#define ROW_UP   ((uintptr_t)-1)   // "..": parent folder
+#define ROW_PREV ((uintptr_t)-2)   // previous page of the list
+#define ROW_NEXT ((uintptr_t)-3)   // next page
+
+static void show_file_page(lv_obj_t *lst);
+
 static void file_row_cb(lv_event_t *e) {
     // Recover selected file index 
     uintptr_t idx = (uintptr_t)lv_event_get_user_data(e);
 
-    if (idx == 100) { // lazy hardcoded check -- must come before row_info[idx] is touched, idx 100 is out of its bounds
+    if (idx == ROW_UP) {
         path_asend();
-            // Reasigning list info
         build_file_list(file_list);
+    } else if (idx == ROW_PREV || idx == ROW_NEXT) {
+        list_page += idx == ROW_NEXT ? 1 : -1;
+        show_file_page(file_list);
+    } else if (idx >= (uintptr_t)row_count) {
+        return;
     } else if (row_info[idx].is_dir) {
-        // Possible spot for file path error with it getting clipped
-        if (strcmp(cur_path, "/") == 0) {
-            snprintf(cur_path, sizeof(cur_path), "/%s", row_info[idx].name);
-        } else {
-            snprintf(cur_path, sizeof(cur_path), "%s/%s", cur_path, row_info[idx].name);
+        size_t len = strlen(cur_path);
+        int n = snprintf(cur_path + len, sizeof cur_path - len, "%s%s", len > 1 ? "/" : "", ROW_NAME(idx));
+        if (n < 0 || (size_t)n >= sizeof cur_path - len) {
+            cur_path[len] = 0;
+            printf("path too long, not entering %s\n", ROW_NAME(idx));
+            return;
         }
-        // Reasigning list info
         build_file_list(file_list);
-    } else if (has_jpeg_ext(row_info[idx].name)) {
+    } else if (has_jpeg_ext(ROW_NAME(idx))) {
         char path[320];
         if (strcmp(cur_path, "/") == 0) {
-            snprintf(path, sizeof(path), "/%s", row_info[idx].name);
+            snprintf(path, sizeof(path), "/%s", ROW_NAME(idx));
         } else {
-            snprintf(path, sizeof(path), "%s/%s", cur_path, row_info[idx].name);
+            snprintf(path, sizeof(path), "%s/%s", cur_path, ROW_NAME(idx));
         }
         printf("tapped file: %s, opening as jpeg viewer\n", path);
 #if VIEWER_SCROLL
@@ -880,55 +912,83 @@ static void file_row_cb(lv_event_t *e) {
 #endif
         show_jpeg_viewer(path);
     } else {
-        printf("tapped file: %s\n", row_info[idx].name);
+        printf("tapped file: %s\n", ROW_NAME(idx));
     }
+}
+
+static int row_cmp(const void *pa, const void *pb) {
+    const fs_row_t *a = pa, *b = pb;
+    if (a->is_dir != b->is_dir) return a->is_dir ? -1 : 1;
+    int c = natcmp(row_names + a->off, row_names + b->off);
+    return c ? c : strcmp(row_names + a->off, row_names + b->off); // "1.jpg" / "01.jpg": fixed order
+}
+
+// Reads cur_path's entries into row_info / row_names and sorts them.
+static void read_dir(void) {
+    FILINFO fno; FF_DIR dir;
+    row_count = 0;
+    row_truncated = false;
+    list_page = 0;
+    if (f_opendir(&fs, &dir, cur_path) != FR_OK) {
+        printf("file list: can't open %s\n", cur_path);
+        return;
+    }
+    size_t used = 0;
+    while (f_readdir(&dir, &fno) == FR_OK && fno.fname[0]) {
+        size_t len = strlen(fno.fname) + 1;
+        if (row_count == FS_MAX_ENTRIES || used + len > sizeof row_names) {
+            row_truncated = true;
+            break;
+        }
+        memcpy(row_names + used, fno.fname, len);
+        row_info[row_count].off = (uint16_t)used;
+        row_info[row_count].is_dir = fno.fattrib & AM_DIR;
+        row_count++;
+        used += len;
+    }
+    f_closedir(&dir);
+    qsort(row_info, (size_t)row_count, sizeof row_info[0], row_cmp);
+}
+
+static void add_row(lv_obj_t *lst, const char *icon, const char *text, uintptr_t id) {
+    lv_obj_t *btn = lv_list_add_button(lst, icon, text);
+    lv_obj_add_event_cb(btn, file_row_cb, LV_EVENT_CLICKED, (void *)id);
+}
+
+// Fills the LVGL list with page list_page of row_info.
+static void show_file_page(lv_obj_t *lst) {
+    lv_obj_clean(lst);
+    int pages = row_count > 0 ? (row_count + FS_PAGE_ROWS - 1) / FS_PAGE_ROWS : 1;
+    if (list_page >= pages) list_page = pages - 1;
+    if (list_page < 0) list_page = 0;
+    int first = list_page * FS_PAGE_ROWS;
+    int last = first + FS_PAGE_ROWS < row_count ? first + FS_PAGE_ROWS : row_count;
+
+    char title[300];
+    if (pages > 1 || row_truncated)
+        snprintf(title, sizeof(title), "Fs: %s (%d-%d of %d%s)", cur_path, row_count ? first + 1 : 0, last, row_count,
+                 row_truncated ? "+" : "");
+    else
+        snprintf(title, sizeof(title), "Fs: %s", cur_path);
+    lv_list_add_text(lst, title);
+
+    if (cur_path[1] != '\0') add_row(lst, LV_SYMBOL_DIRECTORY, "...", ROW_UP);  // not at "/"
+    if (list_page > 0) add_row(lst, LV_SYMBOL_UP, "Previous page", ROW_PREV);
+    for (int i = first; i < last; i++)
+        add_row(lst, row_info[i].is_dir ? LV_SYMBOL_DIRECTORY : LV_SYMBOL_FILE, ROW_NAME(i), (uintptr_t)i);
+    if (last < row_count) add_row(lst, LV_SYMBOL_DOWN, "Next page", ROW_NEXT);
+    if (row_truncated && last == row_count) lv_list_add_text(lst, "Folder too large: rest not listed");
+    lv_obj_scroll_to_y(lst, 0, LV_ANIM_OFF);
+
+    struct mallinfo mi = mallinfo();
+    printf("file list %s: %d entries%s, page %d of %d, heap in use %d KB\n", cur_path, row_count,
+           row_truncated ? " (truncated)" : "", list_page + 1, pages, mi.uordblks / 1024);
 }
 
 // File view: Pull fatfs data over sdio from attached sd card
 static void build_file_list(lv_obj_t *lst) {
-    FILINFO fno; FF_DIR dir; FRESULT result;
-    // Cleaning/removing preexisting items from list
-    lv_obj_clean(lst);
-
-    // Opening/Entering directory
-    f_opendir(&fs, &dir, cur_path);
-
-    // list title - note for future thomas: figure out string manipluations better
-    char title[300];
-    snprintf(title, sizeof(title), "Fs: %s", cur_path);
-    lv_list_add_text(lst, title);
-
-    // Adding path traversal button (../)
-    if (cur_path[1] != '\0') {     // not cur_path != '/'
-        lv_obj_t *btn = lv_list_add_button(lst, LV_SYMBOL_DIRECTORY, "...\0");
-        lv_obj_add_event_cb(btn, file_row_cb, LV_EVENT_CLICKED, (void *)(uintptr_t)100); // 100 is just a temperary index value
-    }
-
-    // Item read loop, lim 64 elements
-    row_count = 0;
-    for (int i = 0; i < 64; i++) {
-        result = f_readdir(&dir, &fno);
-        if (result != FR_OK || fno.fname[0] == 0) break; // if file 'generater' is depleted or fname is of length 0
-       
-        // Saving file state
-        strncpy(row_info[i].name, fno.fname, sizeof(row_info[i].name) - 1); // oh god
-        row_info[i].name[sizeof(row_info[i].name) - 1] = '\0';
-        row_info[i].is_dir = fno.fattrib & AM_DIR;
-        row_count = i + 1;
-
-        // Adding items from row_info to lvgl list
-        const char * icon;
-        if (fno.fattrib & AM_DIR) {
-            icon = LV_SYMBOL_DIRECTORY;
-        } else { 
-            icon = LV_SYMBOL_FILE;
-        }
-        lv_obj_t *btn = lv_list_add_button(lst, icon, fno.fname);
-
-        // Adding per button callback
-        lv_obj_add_event_cb(btn, file_row_cb, LV_EVENT_CLICKED, (void *)(uintptr_t)i);
-    }
-
+    read_dir();
+    show_file_page(lst);
 }
 
 
@@ -967,7 +1027,7 @@ static void build_demo_screen(void) {
     // Test switch, no functionality
     lv_obj_t *sw = lv_switch_create(scr);
     lv_obj_align(sw, LV_ALIGN_TOP_MID, 0, 540);
-    
+
     // Test list, no functionality
     lv_obj_t *lst = lv_list_create(scr);
     file_list = lst;
