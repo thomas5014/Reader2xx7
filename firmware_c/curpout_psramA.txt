@@ -1,0 +1,829 @@
+/////// attempt 1
+
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 00000000 00000000 ffffffff 00000000 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks (chip_reset=00010000 watchdog_reason=1)
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks (chip_reset=00010000 watchdog_reason=1)
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks (chip_reset=00010000 watchdog_reason=1)
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks (chip_reset=00010000 watchdog_reason=1)
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks (chip_reset=00010000 watchdog_reason=1)
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks (chip_reset=00010000 watchdog_reason=1)
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks (chip_reset=00010000 watchdog_reason=1)
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks (chip_reset=00010000 watchdog_reason=1)
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks (chip_reset=00010000 watchdog_reason=1)
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks (chip_reset=00010000 watchdog_reason=1)
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+
+
+//////// Attempt 2
+
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 17:05:52
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+PSRAM diag: scratch survived power-on: 50530066 00000000 00005d53 00001001 (cleared)
+PSRAM boot: #1 since power-on, class=cold, driver=original+marks (chip_reset=00010000 watchdog_reason=1)
+
+/// could have occured more times - serial monitor possibly had been cut off

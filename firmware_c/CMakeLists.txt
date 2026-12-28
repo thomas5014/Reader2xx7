@@ -153,4 +153,20 @@ target_link_options(rpr480_bare PRIVATE
 pico_enable_stdio_usb(rpr480_bare 1)
 pico_enable_stdio_uart(rpr480_bare 0)
 
+# PSRAM warm-reset soak test (src/main.c PSRAM_REBOOT_TEST): boots per
+# power-on, off unless configured, e.g. cmake -DPSRAM_REBOOT_TEST=20 ..
+if(DEFINED PSRAM_REBOOT_TEST)
+    target_compile_definitions(rpr480_bare PRIVATE PSRAM_REBOOT_TEST=${PSRAM_REBOOT_TEST})
+endif()
+
+# PSRAM bring-up must not touch flash while the QMI is in direct mode (see
+# src/PSRAM.c). Check the linked ELF on every build; a failure fails the build
+# before the UF2 is written.
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+add_custom_command(TARGET rpr480_bare POST_BUILD
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/tools/check_psram_direct.py
+            $<TARGET_FILE:rpr480_bare> --objdump ${CMAKE_OBJDUMP}
+    COMMENT "Checking PSRAM bring-up for flash dependencies during QMI direct mode"
+    VERBATIM)
+
 pico_add_extra_outputs(rpr480_bare)

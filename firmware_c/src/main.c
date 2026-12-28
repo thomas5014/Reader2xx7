@@ -80,6 +80,12 @@ void sdio_bus_quiesce(bool on) {
 }
 
 #define PSRAMSC_PIN 47
+// >0: after a good PSRAM bring-up, keep resetting (alternating watchdog
+// timeout / forced reboot) until this many boots since power-on, then go on
+// and print a summary (psram_diag_reboot_test). Set with cmake -DPSRAM_REBOOT_TEST=n.
+#ifndef PSRAM_REBOOT_TEST
+#define PSRAM_REBOOT_TEST 0
+#endif
 
 // Scratch layout in PSRAM for the JPEG viewer: compressed source bytes read
 // straight off the SD card at PSRAM_BASE, decoded RGB565 pixels starting
@@ -1072,6 +1078,12 @@ static void profile_jpeg_file(const char *path) {
 }
 #endif
 
+// psram_boot()'s status indicator: red on the RGB LED (flashed after a failed
+// boot, blinking in the SRAM-only diagnostic mode).
+static void psram_alarm(bool on) {
+    ws2818_set_color(on ? 200 : 0, 0, 0);
+}
+
 int main(void) {
     stdio_init_all();
 
@@ -1085,17 +1097,9 @@ int main(void) {
     printf("%s\n",build_time);
     printf("start up system clock: %dmhz\n",clock_get_hz(clk_sys)/1000000);
 
-    // Overclock, attempt 3 (2026-12): moved here, before almost anything
-    // else, to match MicroPython's rp2 port -- which runs set_sys_clock_khz()
-    // immediately before psram_init() in main(), and did this same
-    // overclock+PSRAM combination repeatedly with no hang issues. Earlier
-    // attempts in this C port ran the clock switch much later (inside
-    // nt35510_init(), after psram_bringup() already ran at 150MHz) and both
-    // 258MHz and 240MHz at that location correlated with severe PSRAM
-    // cold-boot hang streaks (see PSRAM.c, nt35510_init()). PSRAM.c itself
-    // reads clock_get_hz(clk_sys) to size its own QMI timing, so it needs
-    // the final clock in place before it runs, not after -- this ordering
-    // was never actually tested until now.
+    // Final system clock first, before PSRAM bring-up: PSRAM.c derives the
+    // QMI M1 timing for the PSRAM from clk_sys (same order as MicroPython's
+    // rp2 port: set_sys_clock_khz(), then psram_init()).
     set_sys_clock_khz(258000, true);
     printf("overclocked, system clock now: %dmhz\n", clock_get_hz(clk_sys)/1000000);
 
@@ -1109,35 +1113,17 @@ int main(void) {
         printf("ws2818_init failed\n");
     }
 
-    if (watchdog_enable_caused_reboot()) {
-        printf("boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)\n");
-        sleep_ms(50); ws2818_set_color(200,0,0); sleep_ms(200); // something wrong has occured -red
-    }
-
-    // External memory device - shares same bus as flash, select pin is 47
-    // Will later be used for large multi-page buff, current it is fine if it fails in an expected manor, there are still instances where it will just hang tho
-    // placed before nt35510 init so that possible system clock changes don't interfere with its init sequence
-    //
-    // psram_detect()/psram_bringup() has a known, unresolved intermittent
-    // cold-boot hang (genuine CPU stall on a qmi_hw register read, not
-    // caught by this file's own bounded busy-wait loops -- see the KNOWN
-    // ISSUE note in PSRAM.c). Guard it with the hardware watchdog so a
-    // stall reboots and retries instead of sitting frozen forever; disable
-    // it again right after a normal return since this guard isn't meant to
-    // watch anything past this point.
-    watchdog_enable(1500, true);
-    printf("Bringing up PSRAM...\n"); // should the following be in a function?... yeah, prob
-    int psram_size = psram_bringup(PSRAMSC_PIN);
-    watchdog_disable();
-    printf("psram_brignup done, size: %d\n",psram_size); // 8,388,608 8,388,608
-    sleep_ms(100);
-    if (psram_size != 0) {
-        volatile uint8_t *psram = (volatile uint8_t *)PSRAM_BASE;
-        psram[0] = 0x42;
-        printf("psram readback: 0x%02x\n",psram[0]);
-    } else {
-        printf("PSRAM not detected, skipping readback test\n");
-    }
+    // External memory: APS6404 PSRAM on the QSPI bus shared with flash, CS1 on
+    // GPIO47. After the clock switch above (its QMI timing derives from
+    // clk_sys) and before anything else touches the QMI or PSRAM. psram_boot()
+    // arms the watchdog around bring-up, keeps a cross-reset record in the
+    // watchdog scratch registers, verifies an uncached readback, retries up
+    // to PSRAM_MAX_FAILED_BOOTS failed boots and then stops in an SRAM-only
+    // diagnostic mode (see PSRAM.c / PSRAM.h). Returns only once PSRAM is usable.
+    psram_boot(PSRAMSC_PIN, psram_alarm);
+#if PSRAM_REBOOT_TEST
+    psram_diag_reboot_test(PSRAM_REBOOT_TEST);
+#endif
 
     // Start 16bit parallel communication with display panel
     // DMA and PIO protocalls initialized for zero cpu overhead bit banging
