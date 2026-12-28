@@ -1,63 +1,4 @@
----- Reopened serial port /dev/tty.usbmodem2101 ----
-rpr480 bare-metal: boot
-Dec 24 2026 22:16:08
-start up system clock: 150mhz
-overclocked, system clock now: 258mhz
-ws2818_init done
-setting color...
-color set to green-blue
----- Closed serial port /dev/tty.usbmodem2101 due to disconnection from the machine ----
----- Reopened serial port /dev/tty.usbmodem2101 ----
-rpr480 bare-metal: boot
-Dec 24 2026 22:16:08
-start up system clock: 150mhz
-overclocked, system clock now: 258mhz
-ws2818_init done
-setting color...
-color set to green-blue
-boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
-Bringing up PSRAM...
----- Closed serial port /dev/tty.usbmodem2101 due to disconnection from the machine ----
----- Reopened serial port /dev/tty.usbmodem2101 ----
-rpr480 bare-metal: boot
-Dec 24 2026 22:16:08
-start up system clock: 150mhz
-overclocked, system clock now: 258mhz
-ws2818_init done
-setting color...
-color set to green-blue
-boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
-Bringing up PSRAM...
----- Closed serial port /dev/tty.usbmodem2101 due to disconnection from the machine ----
----- Reopened serial port /dev/tty.usbmodem2101 ----
-rpr480 bare-metal: boot
-Dec 24 2026 22:16:08
-start up system clock: 150mhz
-overclocked, system clock now: 258mhz
-ws2818_init done
-setting color...
-color set to green-blue
-boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
-Bringing up PSRAM...
----- Closed serial port /dev/tty.usbmodem2101 due to disconnection from the machine ----
----- Reopened serial port /dev/tty.usbmodem2101 ----
-rpr480 bare-metal: boot
-Dec 24 2026 22:16:08
-start up system clock: 150mhz
-overclocked, system clock now: 258mhz
-ws2818_init done
-setting color...
-color set to green-blue
-boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
-Bringing up PSRAM...
-PSRAM ID: kgd=0x5d eid=0x53
-psram bringup debug, psram detectpsram_brignup done, size: 8388608
-psram readback: 0x42
-nt35510_init done, system clock now: 258mhz
-cst3240_init done
-init writes done
-lis2dw12_init done
-x: 2371, y: 375, z: 3322 
+---- Opened the serial port /dev/tty.usbmodem101 ----
 sdio_sdcard_init: starting SD card init (0, 0)
 sdcard_init: ocr=0xc0ff8000 is_sdhc=1
 sdcard_init: CID MID=0x1b OID=SM PNM=ED2S5 PRV=3.0
@@ -70,11 +11,12 @@ sdcard_init: ACMD42 reply=0x00000920
 sdcard_init: CMD55 reply=0x00000920 (APP_CMD=1)
 sdcard_init: ACMD6 reply=0x00000920 (ILLEGAL_CMD=0)
 sdcard_init: CMD16 reply=0x00000900
-sdcard_init: GPIO after ACMD6/CMD16: CLK=0 CMD=1 D0=1 D1=1 D2=1 D3=1
+sdcard_init: GPIO after ACMD6/CMD16: CLK=1 CMD=1 D0=1 D1=1 D2=1 D3=1
 sdcard_init: SCR st=0 raw: 02 05 84 83 00 00 00 00
 enable_high_speed: switched to high-speed mode (43000 kHz)
-SDIO: card ready, 250347520 sectors
-Mounting sd card:
+usb drive: card back on the device (stopped on the device): 209905 KB read, 2084337 KB written, 0 read / 0 write errors; remount 0
+file list /: 22 entries, page 1 of 1, heap in use 33 KB
+usb drive: SD card shared with the computer (250347520 sectors)
 sdio_sdcard_init: starting SD card init (0, 0)
 sdcard_init: ocr=0xc0ff8000 is_sdhc=1
 sdcard_init: CID MID=0x1b OID=SM PNM=ED2S5 PRV=3.0
@@ -87,359 +29,155 @@ sdcard_init: ACMD42 reply=0x00000920
 sdcard_init: CMD55 reply=0x00000920 (APP_CMD=1)
 sdcard_init: ACMD6 reply=0x00000920 (ILLEGAL_CMD=0)
 sdcard_init: CMD16 reply=0x00000900
-sdcard_init: GPIO after ACMD6/CMD16: CLK=0 CMD=1 D0=1 D1=1 D2=1 D3=1
+sdcard_init: GPIO after ACMD6/CMD16: CLK=1 CMD=1 D0=1 D1=1 D2=1 D3=1
 sdcard_init: SCR st=0 raw: 02 05 84 83 00 00 00 00
 enable_high_speed: switched to high-speed mode (43000 kHz)
-Mount result: 0 - 1
-FatFs cluster size: 64 sectors (32768 bytes)
-Opening dir
-Printing dir contents:
-  .Spotlight-V100
-  .fseventsd
-  testimage2-rpr.jpeg
-  ._testimage2-rpr.jpeg
-  IMG_6754 Medium.jpeg
-  ._IMG_6754 Medium.jpeg
-  Leviathen_demo.jpg
-  ._Leviathen_demo.jpg
-  After_Surviving_the_Apocalypse_I_Built_a_City_in_Another_World
-  bigcat Small.jpeg
-  ._bigcat Small.jpeg
-  Radiant_Blade_of_the_Wilderness
-  leviathen0
-  c000
-  c001
-  Shadow_Slave
-  Bones
-  tbate
-Closing link to dir
+usb drive: card back on the device (stopped on the device): 1637965 KB read, 1779875 KB written, 0 read / 0 write errors; remount 0
+file list /: 23 entries, page 1 of 1, heap in use 34 KB
+file list /omniscient-reader: 309 entries, page 1 of 4, heap in use 90 KB
+file list /omniscient-reader/2: 123 entries, page 1 of 2, heap in use 90 KB
+path_asend, current path: /omniscient-reader/2
+Pre diretory level path: /omniscient-reader
+file list /omniscient-reader: 309 entries, page 1 of 4, heap in use 89 KB
+file list /omniscient-reader/1: 64 entries, page 1 of 1, heap in use 63 KB
+tapped file: /omniscient-reader/1/1-01.jpg, opening as jpeg viewer
+viewer document: file 0 of 64 in reading order
+jview open /omniscient-reader/1/1-01.jpg: 480x600, MCU 8 px; document: file 0 of 64, files [0, 1] probed so far (rows 0 to 1200), viewport 800 rows; deadline-aware scheduling, 8 decoder sessions; ring 3822 rows (3583 KB PSRAM), checkpoints every 8 MCU rows (124 per file); open+header 14.95 ms, cache clean+invalidate 242 us (once), panel fill 1 us; first screen 100 rows decoded in 41.14 ms; panel transfer 15157 us DMA, 15415 us total incl. setup and drain (480x800, uncontended, stream) -> on screen 72.31 ms after open
+jview: t=1.10 s now in file 1 of 64 (/omniscient-reader/1/1-02.jpg), document row 229
+jview: t=1.37 s now in file 2 of 64 (/omniscient-reader/1/1-03.jpg), document row 813
+jview: t=1.96 s now in file 3 of 64 (/omniscient-reader/1/1-04.jpg), document row 1420
+jview: t=2.82 s now in file 4 of 64 (/omniscient-reader/1/1-05.jpg), document row 2066
+jview gesture 1: 64 frames in 2101 ms, 56 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 37.0 / min 33.3 / max 100.0 ms (27.0 fps); 0 lag frames; top speed 2544 px/s
+jview gesture 1: per frame avg/max ms: work 6.30/31.77, touch 0.44/0.45, decode 4.33/29.21 (demand 0.00, prefetch 4.33), display start 0.111, display DMA wait 0.01/0.02, strip DMA wait 0.058, cache maint 0.000, sleep 26.41 (80%)
+jview gesture 1: decoder: 380 MCU rows (0 demand, 380 prefetch; 729 us/row incl. refills), 18 refills (avg 2011 / max 3029 us), slowest row 4164 us, 0 restores, 0 reopens, 0 rows discarded, 45 checkpoints (151 us each)
+jview gesture 1: document: 6 files probed (8.78 ms each, 0 urgent), 11 decoder session switches (11 unparks, 2.09 ms avg, max 2.18; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 6 decode yields
+jview gesture 1: overruns by frame content (frames / overruns / max work ms): header probe 6/0/31.8; urgent probe 0/0/0.0; session switch 9/0/31.8; reopen 0/0/0.0; SD refill 10/0/31.8; decode yield 6/0/31.8; none of these 53/0/15.2; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 1: display: stream 8 KB chunks, 55 transfers avg 16.60 / max 25.34 ms; P waited for X 605 times (1.567 ms/transfer); paused for SD 0 times
+jview gesture 1: power: avg 855 mW (17 samples, max 960); active windows 855 mW (17), idle windows 0 mW (0)
+jview: t=3.61 s now in file 5 of 64 (/omniscient-reader/1/1-06.jpg), document row 2636
+jview: t=4.23 s now in file 6 of 64 (/omniscient-reader/1/1-07.jpg), document row 3250
+jview gesture 2: 56 frames in 1834 ms, 47 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 37.7 / min 33.3 / max 66.7 ms (26.5 fps); 0 lag frames; top speed 2400 px/s
+jview gesture 2: per frame avg/max ms: work 1.93/29.29, touch 0.44/0.44, decode 0.73/18.21 (demand 0.00, prefetch 0.73), display start 0.095, display DMA wait 0.01/0.02, strip DMA wait 0.012, cache maint 0.000, sleep 30.72 (94%)
+jview gesture 2: decoder: 91 MCU rows (0 demand, 91 prefetch; 449 us/row incl. refills), 3 refills (avg 1348 / max 1780 us), slowest row 1932 us, 0 restores, 0 reopens, 0 rows discarded, 11 checkpoints (147 us each)
+jview gesture 2: document: 1 files probed (9.18 ms each, 0 urgent), 2 decoder session switches (2 unparks, 2.10 ms avg, max 2.18; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 1 decode yields
+jview gesture 2: overruns by frame content (frames / overruns / max work ms): header probe 1/0/29.3; urgent probe 0/0/0.0; session switch 1/0/29.3; reopen 0/0/0.0; SD refill 1/0/29.3; decode yield 1/0/29.3; none of these 55/0/11.6; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 2: display: stream 8 KB chunks, 47 transfers avg 15.63 / max 24.96 ms; P waited for X 257 times (0.658 ms/transfer); paused for SD 0 times
+jview gesture 2: power: avg 842 mW (15 samples, max 926); active windows 842 mW (15), idle windows 0 mW (0)
+jview: t=6.56 s now in file 7 of 64 (/omniscient-reader/1/1-08.jpg), document row 3853
+jview gesture 3: 16 frames in 501 ms, 12 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 39.4 / min 33.3 / max 100.0 ms (25.4 fps); 0 lag frames; top speed 2391 px/s
+jview gesture 3: per frame avg/max ms: work 8.81/30.06, touch 0.44/0.44, decode 6.29/23.09 (demand 0.00, prefetch 6.29), display start 0.118, display DMA wait 0.01/0.02, strip DMA wait 0.123, cache maint 0.000, sleep 22.38 (71%)
+jview gesture 3: decoder: 84 MCU rows (0 demand, 84 prefetch; 1198 us/row incl. refills), 5 refills (avg 1909 / max 3012 us), slowest row 4191 us, 0 restores, 0 reopens, 0 rows discarded, 9 checkpoints (147 us each)
+jview gesture 3: document: 2 files probed (9.58 ms each, 0 urgent), 4 decoder session switches (4 unparks, 2.08 ms avg, max 2.18; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 0 decode yields
+jview gesture 3: overruns by frame content (frames / overruns / max work ms): header probe 2/0/30.1; urgent probe 0/0/0.0; session switch 3/0/30.1; reopen 0/0/0.0; SD refill 2/0/30.1; decode yield 0/0/0.0; none of these 13/0/24.8; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 3: display: stream 8 KB chunks, 12 transfers avg 17.77 / max 22.91 ms; P waited for X 172 times (2.704 ms/transfer); paused for SD 0 times
+jview gesture 3: power: avg 856 mW (4 samples, max 899); active windows 856 mW (4), idle windows 0 mW (0)
+jview: t=7.33 s now in file 8 of 64 (/omniscient-reader/1/1-09.jpg), document row 4414
+jview gesture 4: 13 frames in 401 ms, 9 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 33.3 / min 33.3 / max 33.3 ms (30.0 fps); 0 lag frames; top speed 2595 px/s
+jview gesture 4: per frame avg/max ms: work 6.27/28.95, touch 0.44/0.44, decode 4.35/27.30 (demand 0.00, prefetch 4.35), display start 0.095, display DMA wait 0.01/0.01, strip DMA wait 0.070, cache maint 0.000, sleep 24.45 (79%)
+jview gesture 4: decoder: 31 MCU rows (0 demand, 31 prefetch; 1826 us/row incl. refills), 3 refills (avg 2381 / max 3007 us), slowest row 4473 us, 0 restores, 0 reopens, 0 rows discarded, 3 checkpoints (153 us each)
+jview gesture 4: document: 1 files probed (9.69 ms each, 0 urgent), 2 decoder session switches (2 unparks, 2.05 ms avg, max 2.18; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 2 decode yields
+jview gesture 4: overruns by frame content (frames / overruns / max work ms): header probe 1/0/28.7; urgent probe 0/0/0.0; session switch 2/0/28.9; reopen 0/0/0.0; SD refill 2/0/28.9; decode yield 2/0/28.9; none of these 11/0/13.4; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 4: display: stream 8 KB chunks, 9 transfers avg 16.47 / max 20.33 ms; P waited for X 84 times (1.476 ms/transfer); paused for SD 0 times
+jview gesture 4: power: avg 828 mW (3 samples, max 833); active windows 828 mW (3), idle windows 0 mW (0)
+jview gesture 5: 5 frames in 134 ms, 0 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 0.0 / min 0.0 / max 0.0 ms (0.0 fps); 0 lag frames; top speed 0 px/s
+jview gesture 5: per frame avg/max ms: work 0.76/0.77, touch 0.43/0.44, decode 0.00/0.00 (demand 0.00, prefetch 0.00), display start 0.000, display DMA wait 0.00/0.00, strip DMA wait 0.000, cache maint 0.000, sleep 26.00 (97%)
+jview gesture 5: decoder: 0 MCU rows (0 demand, 0 prefetch; 0 us/row incl. refills), 0 refills (avg 0 / max 0 us), slowest row 0 us, 0 restores, 0 reopens, 0 rows discarded, 0 checkpoints (0 us each)
+jview gesture 5: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 0/0/0.0; reopen 0/0/0.0; SD refill 0/0/0.0; decode yield 0/0/0.0; none of these 5/0/0.8; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 5: display: stream 8 KB chunks, 0 transfers avg 0.00 / max 0.00 ms; P waited for X 0 times (0.000 ms/transfer); paused for SD 0 times
+jview gesture 5: power: avg 802 mW (1 samples, max 802); active windows 802 mW (1), idle windows 0 mW (0)
+jview session: 241 frames in 8003 ms, 124 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 52.8 / min 33.3 / max 1200.0 ms (18.9 fps); 0 lag frames; top speed 2595 px/s
+jview session: per frame avg/max ms: work 3.41/31.77, touch 0.44/0.45, decode 2.03/29.21 (demand 0.00, prefetch 2.03), display start 0.064, display DMA wait 0.00/0.02, strip DMA wait 0.032, cache maint 0.000, sleep 29.65 (89%)
+jview session: decoder: 618 MCU rows (0 demand, 618 prefetch; 790 us/row incl. refills), 31 refills (avg 1937 / max 3029 us), slowest row 4473 us, 0 restores, 0 reopens, 0 rows discarded, 72 checkpoints (150 us each)
+jview session: document: 11 files probed (9.08 ms each, 1 urgent), 20 decoder session switches (20 unparks, 2.08 ms avg, max 2.18; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 9 decode yields
+jview session: overruns by frame content (frames / overruns / max work ms): header probe 11/0/31.8; urgent probe 1/0/23.9; session switch 16/0/31.8; reopen 0/0/0.0; SD refill 16/0/31.8; decode yield 9/0/31.8; none of these 223/0/24.8; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview session: display: stream 8 KB chunks, 124 transfers avg 16.32 / max 25.34 ms; P waited for X 1118 times (1.313 ms/transfer); paused for SD 0 times
+jview session: power: avg 833 mW (64 samples, max 960); active windows 845 mW (44), idle windows 807 mW (20)
+jview session: ring stats: 51 runs (2 demand, 49 ahead, 0 behind), 718 rows stored, 0 io errors; document: files [0, 12] of 64 probed (13 probes, 0 chain ends), 22 session switches, 0 reopens after eviction (5 evictions), 0 decode errors, 0 rows cleared
+jview session: SD 249 reads (1549 blocks), 0 retries, 0 failures, 0 CRC errors, RXSTALL in 0 attempts; direct-path panel DMA paused 0 times for SD, 0.00 ms total
+jpeg viewer /omniscient-reader/1/1-01.jpg: exit 0
+path_asend, current path: /omniscient-reader/1
+Pre diretory level path: /omniscient-reader
+file list /omniscient-reader: 309 entries, page 1 of 4, heap in use 90 KB
+file list /omniscient-reader/100: 127 entries, page 1 of 2, heap in use 90 KB
+tapped file: /omniscient-reader/100/100-01.jpg, opening as jpeg viewer
+viewer document: file 0 of 64 in reading order
+jview open /omniscient-reader/100/100-01.jpg: 480x600, MCU 8 px; document: file 0 of 64, files [0, 1] probed so far (rows 0 to 1200), viewport 800 rows; deadline-aware scheduling, 8 decoder sessions; ring 3822 rows (3583 KB PSRAM), checkpoints every 8 MCU rows (124 per file); open+header 19.41 ms, cache clean+invalidate 238 us (once), panel fill 1 us; first screen 88 rows decoded in 55.11 ms; panel transfer 15138 us DMA, 15333 us total incl. setup and drain (480x800, uncontended, stream) -> on screen 90.61 ms after open
+jview: t=0.63 s now in file 1 of 64 (/omniscient-reader/100/100-02.jpg), document row 202
+jview gesture 1: 15 frames in 467 ms, 11 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 40.0 / min 33.3 / max 100.0 ms (25.0 fps); 0 lag frames; top speed 2048 px/s
+jview gesture 1: per frame avg/max ms: work 12.79/29.36, touch 0.44/0.44, decode 9.52/27.37 (demand 0.00, prefetch 9.52), display start 0.127, display DMA wait 0.01/0.02, strip DMA wait 0.159, cache maint 0.000, sleep 18.24 (59%)
+jview gesture 1: decoder: 94 MCU rows (0 demand, 94 prefetch; 1520 us/row incl. refills), 9 refills (avg 1934 / max 2971 us), slowest row 4502 us, 0 restores, 0 reopens, 0 rows discarded, 10 checkpoints (151 us each)
+jview gesture 1: document: 3 files probed (10.92 ms each, 1 urgent), 5 decoder session switches (5 unparks, 2.07 ms avg, max 2.17; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 4 decode yields
+jview gesture 1: overruns by frame content (frames / overruns / max work ms): header probe 3/0/29.4; urgent probe 1/0/29.1; session switch 4/0/29.4; reopen 0/0/0.0; SD refill 6/0/29.4; decode yield 4/0/29.4; none of these 9/0/16.1; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 1: display: stream 8 KB chunks, 10 transfers avg 18.51 / max 20.71 ms; P waited for X 211 times (3.431 ms/transfer); paused for SD 0 times
+jview gesture 1: power: avg 892 mW (4 samples, max 991); active windows 892 mW (4), idle windows 0 mW (0)
+jview: t=3.00 s now in file 2 of 64 (/omniscient-reader/100/100-03.jpg), document row 816
+jview gesture 2: 15 frames in 467 ms, 10 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 40.7 / min 33.3 / max 100.0 ms (24.5 fps); 0 lag frames; top speed 1736 px/s
+jview gesture 2: per frame avg/max ms: work 2.83/18.54, touch 0.44/0.44, decode 1.90/17.26 (demand 0.00, prefetch 1.90), display start 0.078, display DMA wait 0.01/0.01, strip DMA wait 0.053, cache maint 0.000, sleep 28.22 (91%)
+jview gesture 2: decoder: 18 MCU rows (0 demand, 18 prefetch; 1586 us/row incl. refills), 1 refills (avg 1527 / max 1527 us), slowest row 3275 us, 0 restores, 0 reopens, 0 rows discarded, 2 checkpoints (142 us each)
+jview gesture 2: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 0/0/0.0; reopen 0/0/0.0; SD refill 1/0/9.9; decode yield 0/0/0.0; none of these 14/0/18.5; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 2: display: stream 8 KB chunks, 10 transfers avg 15.71 / max 18.50 ms; P waited for X 45 times (0.737 ms/transfer); paused for SD 0 times
+jview gesture 2: power: avg 834 mW (4 samples, max 864); active windows 834 mW (4), idle windows 0 mW (0)
+jview gesture 3: 38 frames in 1234 ms, 34 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 35.4 / min 33.3 / max 66.7 ms (28.3 fps); 0 lag frames; top speed 763 px/s
+jview gesture 3: per frame avg/max ms: work 0.86/0.96, touch 0.43/0.44, decode 0.00/0.00 (demand 0.00, prefetch 0.00), display start 0.084, display DMA wait 0.01/0.01, strip DMA wait 0.000, cache maint 0.000, sleep 31.52 (97%)
+jview gesture 3: decoder: 0 MCU rows (0 demand, 0 prefetch; 0 us/row incl. refills), 0 refills (avg 0 / max 0 us), slowest row 0 us, 0 restores, 0 reopens, 0 rows discarded, 0 checkpoints (0 us each)
+jview gesture 3: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 0/0/0.0; reopen 0/0/0.0; SD refill 0/0/0.0; decode yield 0/0/0.0; none of these 38/0/1.0; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 3: display: stream 8 KB chunks, 34 transfers avg 15.12 / max 15.14 ms; P waited for X 45 times (0.185 ms/transfer); paused for SD 0 times
+jview gesture 3: power: avg 830 mW (11 samples, max 843); active windows 830 mW (11), idle windows 0 mW (0)
+jview: t=8.89 s now in file 3 of 64 (/omniscient-reader/100/100-04.jpg), document row 1409
+jview gesture 4: 50 frames in 1634 ms, 46 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 34.8 / min 33.3 / max 66.7 ms (28.7 fps); 0 lag frames; top speed 1123 px/s
+jview gesture 4: per frame avg/max ms: work 1.35/8.35, touch 0.44/0.44, decode 0.43/6.99 (demand 0.00, prefetch 0.43), display start 0.095, display DMA wait 0.01/0.02, strip DMA wait 0.024, cache maint 0.000, sleep 31.24 (96%)
+jview gesture 4: decoder: 25 MCU rows (0 demand, 25 prefetch; 861 us/row incl. refills), 0 refills (avg 0 / max 0 us), slowest row 1642 us, 0 restores, 0 reopens, 0 rows discarded, 2 checkpoints (156 us each)
+jview gesture 4: document: 0 files probed (0.00 ms each, 0 urgent), 1 decoder session switches (1 unparks, 2.00 ms avg, max 2.17; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 0 decode yields
+jview gesture 4: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 1/0/8.4; reopen 0/0/0.0; SD refill 0/0/0.0; decode yield 0/0/0.0; none of these 49/0/7.7; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 4: display: stream 8 KB chunks, 46 transfers avg 15.29 / max 19.32 ms; P waited for X 101 times (0.349 ms/transfer); paused for SD 0 times
+jview gesture 4: power: avg 835 mW (14 samples, max 848); active windows 835 mW (14), idle windows 0 mW (0)
+jview: t=11.80 s now in file 4 of 64 (/omniscient-reader/100/100-05.jpg), document row 2004
+jview gesture 5: 52 frames in 1701 ms, 47 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 35.5 / min 33.3 / max 66.7 ms (28.2 fps); 0 lag frames; top speed 711 px/s
+jview gesture 5: per frame avg/max ms: work 1.39/12.29, touch 0.44/0.44, decode 0.22/3.25 (demand 0.00, prefetch 0.22), display start 0.099, display DMA wait 0.01/0.02, strip DMA wait 0.017, cache maint 0.000, sleep 31.22 (95%)
+jview gesture 5: decoder: 28 MCU rows (0 demand, 28 prefetch; 414 us/row incl. refills), 2 refills (avg 1621 / max 2070 us), slowest row 1579 us, 0 restores, 0 reopens, 0 rows discarded, 4 checkpoints (143 us each)
+jview gesture 5: document: 1 files probed (11.24 ms each, 1 urgent), 0 decoder session switches (0 unparks, 0.00 ms avg, max 2.17; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 0 decode yields
+jview gesture 5: overruns by frame content (frames / overruns / max work ms): header probe 1/0/12.3; urgent probe 1/0/12.3; session switch 0/0/0.0; reopen 0/0/0.0; SD refill 1/0/4.1; decode yield 0/0/0.0; none of these 50/0/4.4; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 5: display: stream 8 KB chunks, 47 transfers avg 15.29 / max 17.55 ms; P waited for X 148 times (0.343 ms/transfer); paused for SD 0 times
+jview gesture 5: power: avg 845 mW (14 samples, max 883); active windows 845 mW (14), idle windows 0 mW (0)
+jview: t=14.88 s now in file 5 of 64 (/omniscient-reader/100/100-06.jpg), document row 2621
+jview: t=15.90 s now in file 6 of 64 (/omniscient-reader/100/100-07.jpg), document row 3207
+jview: t=17.72 s now in file 7 of 64 (/omniscient-reader/100/100-08.jpg), document row 3801
+jview gesture 6: 193 frames in 6401 ms, 177 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 35.8 / min 33.3 / max 100.0 ms (27.9 fps); 0 lag frames; top speed 1537 px/s
+jview gesture 6: per frame avg/max ms: work 2.50/29.75, touch 0.44/0.45, decode 1.30/28.35 (demand 0.00, prefetch 1.30), display start 0.100, display DMA wait 0.01/0.02, strip DMA wait 0.034, cache maint 0.000, sleep 30.57 (92%)
+jview gesture 6: decoder: 176 MCU rows (0 demand, 176 prefetch; 1427 us/row incl. refills), 13 refills (avg 2138 / max 3135 us), slowest row 4675 us, 0 restores, 0 reopens, 0 rows discarded, 19 checkpoints (149 us each)
+jview gesture 6: document: 4 files probed (10.33 ms each, 0 urgent), 9 decoder session switches (9 unparks, 2.08 ms avg, max 2.17; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 3 decode yields
+jview gesture 6: overruns by frame content (frames / overruns / max work ms): header probe 4/0/29.8; urgent probe 0/0/0.0; session switch 9/0/29.8; reopen 0/0/0.0; SD refill 9/0/29.8; decode yield 3/0/29.8; none of these 182/0/20.5; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 6: display: stream 8 KB chunks, 177 transfers avg 15.52 / max 21.02 ms; P waited for X 683 times (0.570 ms/transfer); paused for SD 0 times
+jview gesture 6: power: avg 844 mW (52 samples, max 926); active windows 844 mW (52), idle windows 0 mW (0)
+jview: t=20.28 s now in file 8 of 64 (/omniscient-reader/100/100-09.jpg), document row 4424
+jview: t=21.02 s now in file 9 of 64 (/omniscient-reader/100/100-10.jpg), document row 5006
+jview: t=22.72 s now in file 10 of 64 (/omniscient-reader/100/100-11.jpg), document row 5604
+jview gesture 7: 108 frames in 3567 ms, 96 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 35.4 / min 33.3 / max 133.3 ms (28.2 fps); 0 lag frames; top speed 1355 px/s
+jview gesture 7: per frame avg/max ms: work 2.27/29.46, touch 0.44/0.44, decode 1.08/21.89 (demand 0.00, prefetch 1.08), display start 0.097, display DMA wait 0.01/0.02, strip DMA wait 0.024, cache maint 0.000, sleep 30.67 (93%)
+jview gesture 7: decoder: 68 MCU rows (0 demand, 68 prefetch; 1720 us/row incl. refills), 6 refills (avg 2364 / max 3051 us), slowest row 4810 us, 0 restores, 0 reopens, 0 rows discarded, 7 checkpoints (151 us each)
+jview gesture 7: document: 2 files probed (11.17 ms each, 0 urgent), 4 decoder session switches (4 unparks, 2.02 ms avg, max 2.17; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 1 decode yields
+jview gesture 7: overruns by frame content (frames / overruns / max work ms): header probe 2/0/29.5; urgent probe 0/0/0.0; session switch 4/0/29.5; reopen 0/0/0.0; SD refill 4/0/29.5; decode yield 1/0/29.5; none of these 103/0/14.4; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 7: display: stream 8 KB chunks, 96 transfers avg 15.40 / max 22.07 ms; P waited for X 291 times (0.450 ms/transfer); paused for SD 0 times
+jview gesture 7: power: avg 842 mW (29 samples, max 910); active windows 842 mW (29), idle windows 0 mW (0)
+jview session: 698 frames in 23753 ms, 421 display updates; frame interval avg 34.1 / min 33.3 / max 50.0 ms, 0 overruns (> 33.3 ms); update interval avg 55.0 / min 33.3 / max 3616.6 ms (18.2 fps); 0 lag frames; top speed 2048 px/s
+jview session: per frame avg/max ms: work 1.89/29.75, touch 0.43/0.45, decode 0.86/28.35 (demand 0.00, prefetch 0.86), display start 0.066, display DMA wait 0.00/0.02, strip DMA wait 0.021, cache maint 0.000, sleep 32.03 (94%)
+jview session: decoder: 425 MCU rows (0 demand, 425 prefetch; 1414 us/row incl. refills), 33 refills (avg 2101 / max 3135 us), slowest row 4810 us, 0 restores, 0 reopens, 0 rows discarded, 46 checkpoints (149 us each)
+jview session: document: 11 files probed (10.80 ms each, 3 urgent), 20 decoder session switches (20 unparks, 2.06 ms avg, max 2.17; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 9 decode yields
+jview session: overruns by frame content (frames / overruns / max work ms): header probe 11/0/29.8; urgent probe 3/0/29.2; session switch 19/0/29.8; reopen 0/0/0.0; SD refill 22/0/29.8; decode yield 9/0/29.8; none of these 671/0/20.5; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview session: display: stream 8 KB chunks, 421 transfers avg 15.49 / max 22.07 ms; P waited for X 1524 times (0.533 ms/transfer); paused for SD 0 times
+jview session: power: avg 830 mW (194 samples, max 991); active windows 842 mW (131), idle windows 805 mW (63)
+jview session: ring stats: 70 runs (2 demand, 68 ahead, 0 behind), 513 rows stored, 0 io errors; document: files [0, 12] of 64 probed (13 probes, 0 chain ends), 22 session switches, 0 reopens after eviction (5 evictions), 0 decode errors, 0 rows cleared
+jview session: SD 324 reads (1802 blocks), 0 retries, 0 failures, 0 CRC errors, RXSTALL in 0 attempts; direct-path panel DMA paused 0 times for SD, 0.00 ms total
+jpeg viewer /omniscient-reader/100/100-01.jpg: exit 0
+path_asend, current path: /omniscient-reader/100
+Pre diretory level path: /omniscient-reader
+file list /omniscient-reader: 309 entries, page 1 of 4, heap in use 90 KB
+path_asend, current path: /omniscient-reader
+Pre diretory level path: /
+file list /: 23 entries, page 1 of 1, heap in use 33 KB
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
 
-chapter bench: /tbate/c001, 43 files; legacy = previous scheduling (4 sessions, probes whenever a row's time is left, whole runs), new = deadline-aware (8 sessions, header look-ahead, yields between MCU rows); interleaved twice to expose drift
 
-jview bench [legacy] /tbate/c001/The Beginning After the End_c001_001.jpg: chapter script (44 s), legacy scheduling; scripted gestures: 1:slow drag up 500 px/s; 2:flick up 3100 px/s; 3:flick up 3100 px/s; 4:flick up 3100 px/s; 5:flick up 3100 px/s; 6:flick up 3100 px/s; 7:flick up 3100 px/s; 8:flick up 5000 px/s; 9:flick up 5000 px/s; 10:flick up 5000 px/s; 11:fling up 8000 px/s; 12:fling up 8000 px/s; 13:fling up 8000 px/s; 14:fling up 8000 px/s; 15:fling up 8000 px/s; 16:fling up 8000 px/s; 17:fling down 8000 px/s; 18:fling down 8000 px/s; 19:flick down 3100 px/s; 20:steady drag up 200 px/s; 21:flick up 3100 px/s;
-jview[legacy] open /tbate/c001/The Beginning After the End_c001_001.jpg: 480x1296, MCU 8 px; document: file 0 of 43, files [0, 0] probed so far (rows 0 to 1296), viewport 800 rows; legacy scheduling, 4 decoder sessions; ring 3822 rows (3583 KB PSRAM), checkpoints every 8 MCU rows (124 per file); open+header 4.77 ms, cache clean+invalidate 98 us (once), panel fill 1 us; first screen 100 rows decoded in 42.90 ms; panel transfer 15175 us DMA, 15561 us total incl. setup and drain (480x800, uncontended, stream) -> on screen 63.79 ms after open
-jview[legacy]: t=2.60 s now in file 1 of 43 (/tbate/c001/The Beginning After the End_c001_002.jpg), document row 932
-jview[legacy]: t=3.87 s now in file 2 of 43 (/tbate/c001/The Beginning After the End_c001_003.jpg), document row 2193
-jview[legacy]: t=4.81 s now in file 3 of 43 (/tbate/c001/The Beginning After the End_c001_004.jpg), document row 3504
-jview[legacy]: t=6.18 s now in file 4 of 43 (/tbate/c001/The Beginning After the End_c001_005.jpg), document row 4798
-jview[legacy]: t=7.66 s now in file 5 of 43 (/tbate/c001/The Beginning After the End_c001_006.jpg), document row 6097
-jview[legacy]: t=9.18 s now in file 6 of 43 (/tbate/c001/The Beginning After the End_c001_007.jpg), document row 7433
-jview[legacy]: t=10.70 s now in file 7 of 43 (/tbate/c001/The Beginning After the End_c001_008.jpg), document row 8703
-jview[legacy]: t=12.23 s now in file 8 of 43 (/tbate/c001/The Beginning After the End_c001_009.jpg), document row 10010
-jview[legacy]: t=12.70 s now in file 9 of 43 (/tbate/c001/The Beginning After the End_c001_010.jpg), document row 11286
-jview[legacy]: t=14.27 s now in file 10 of 43 (/tbate/c001/The Beginning After the End_c001_011.jpg), document row 12610
-jview[legacy]: t=15.97 s now in file 11 of 43 (/tbate/c001/The Beginning After the End_c001_012.jpg), document row 13946
-jview[legacy]: t=16.32 s now in file 12 of 43 (/tbate/c001/The Beginning After the End_c001_013.jpg), document row 15252
-jview[legacy]: t=17.97 s now in file 13 of 43 (/tbate/c001/The Beginning After the End_c001_014.jpg), document row 16572
-jview[legacy]: t=18.19 s now in file 14 of 43 (/tbate/c001/The Beginning After the End_c001_015.jpg), document row 17939
-jview[legacy]: t=20.10 s now in file 15 of 43 (/tbate/c001/The Beginning After the End_c001_016.jpg), document row 19409
-jview[legacy]: t=20.34 s now in file 16 of 43 (/tbate/c001/The Beginning After the End_c001_017.jpg), document row 20681
-jview[legacy]: t=20.98 s now in file 17 of 43 (/tbate/c001/The Beginning After the End_c001_018.jpg), document row 21981
-jview[legacy]: t=22.44 s now in file 18 of 43 (/tbate/c001/The Beginning After the End_c001_019.jpg), document row 23503
-jview[legacy]: t=22.72 s now in file 19 of 43 (/tbate/c001/The Beginning After the End_c001_020.jpg), document row 24702
-jview[legacy]: t=24.56 s now in file 20 of 43 (/tbate/c001/The Beginning After the End_c001_021.jpg), document row 26123
-jview[legacy]: t=24.77 s now in file 21 of 43 (/tbate/c001/The Beginning After the End_c001_022.jpg), document row 27431
-jview[legacy]: t=26.67 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 28950
-jview[legacy]: t=26.91 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 30350
-jview[legacy]: t=27.26 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 31469
-jview[legacy]: t=29.00 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 32830
-jview[legacy]: t=29.27 s now in file 26 of 43 (/tbate/c001/The Beginning After the End_c001_027.jpg), document row 34192
-jview[legacy] gesture 1: 902 frames in 30344 ms, 864 display updates; frame interval avg 33.7 / min 33.3 / max 105.6 ms, 34 overruns (> 33.3 ms); update interval avg 35.0 / min 33.3 / max 100.0 ms (28.6 fps); 0 lag frames; top speed 8940 px/s
-jview[legacy] gesture 1: per frame avg/max ms: work 4.02/105.17, touch 0.01/0.06, decode 3.06/103.36 (demand 0.00, prefetch 3.06), display start 0.103, display DMA wait 0.00/0.02, strip DMA wait 0.049, cache maint 0.000, sleep 29.53 (88%)
-jview[legacy] gesture 1: decoder: 2738 MCU rows (0 demand, 2738 prefetch; 1009 us/row incl. refills), 97 refills (avg 2115 / max 3269 us), slowest row 4416 us, 0 restores, 0 reopens, 45 rows discarded, 330 checkpoints (157 us each)
-jview[legacy] gesture 1: document: 28 files probed (7.57 ms each, 0 urgent), 47 decoder session switches (31 unparks, 2.15 ms avg, max 2.36; 16 reopens after eviction, 7.93 ms avg; 0 evictions inside the look-ahead), 0 decode yields
-jview[legacy] gesture 1: overruns by frame content (frames / overruns / max work ms): header probe 19/9/58.7; urgent probe 0/0/0.0; session switch 28/13/58.7; reopen 16/14/105.2; SD refill 62/33/105.2; decode yield 0/0/0.0; none of these 835/1/34.7; excess over 33.3 ms avg 8.81 / max 71.83 ms
-jview[legacy] gesture 1: display: stream 8 KB chunks, 863 transfers avg 15.73 / max 28.73 ms; P waited for X 4293 times (0.749 ms/transfer); paused for SD 0 times
-jview[legacy] gesture 1: power: avg 848 mW (242 samples, max 977); active windows 848 mW (242), idle windows 0 mW (0)
-jview[legacy] gesture 1: overrun t=2.57 s (gesture 1, 3089 px/s): work 34.79 ms (+1.46) = touch 0.01 + demand 0.00 (0 rows) + prefetch 33.58 (27 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.19; within decode: switches 2.04 (1), reopens 0.00 (0), SD refills 3.00 (1), 0 restores
-jview[legacy] gesture 1: overrun t=4.13 s (gesture 1, 3090 px/s): work 35.58 ms (+2.24) = touch 0.00 + demand 0.00 (0 rows) + prefetch 27.95 (13 rows, 2 runs, 0 yields) + probes 6.65 (1) + display wait 0.00 + other 0.97; within decode: switches 3.99 (2), reopens 0.00 (0), SD refills 4.07 (2), 0 restores
-jview[legacy] gesture 1: overrun t=5.74 s (gesture 1, 3180 px/s): work 37.32 ms (+3.98) = touch 0.00 + demand 0.00 (0 rows) + prefetch 29.97 (20 rows, 1 runs, 0 yields) + probes 6.54 (1) + display wait 0.00 + other 0.80; within decode: switches 2.16 (1), reopens 0.00 (0), SD refills 2.92 (1), 0 restores
-jview[legacy] gesture 1: overrun t=5.78 s (gesture 1, 3125 px/s): work 39.10 ms (+5.76) = touch 0.02 + demand 0.00 (0 rows) + prefetch 38.02 (26 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.04; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 1.57 (1), 0 restores
-jview[legacy] gesture 1: overrun t=7.35 s (gesture 1, 3120 px/s): work 39.64 ms (+6.31) = touch 0.00 + demand 0.00 (0 rows) + prefetch 32.63 (19 rows, 1 runs, 0 yields) + probes 6.21 (1) + display wait 0.00 + other 0.80; within decode: switches 2.16 (1), reopens 0.00 (0), SD refills 2.89 (1), 0 restores
-jview[legacy] gesture 1: overrun t=8.99 s (gesture 1, 3149 px/s): work 58.70 ms (+25.36) = touch 0.02 + demand 0.00 (0 rows) + prefetch 49.92 (47 rows, 2 runs, 0 yields) + probes 7.12 (1) + display wait 0.02 + other 1.62; within decode: switches 4.30 (2), reopens 0.00 (0), SD refills 3.67 (2), 0 restores
-jview[legacy] gesture 1: overrun t=10.55 s (gesture 1, 3090 px/s): work 38.16 ms (+4.83) = touch 0.00 + demand 0.00 (0 rows) + prefetch 30.30 (33 rows, 1 runs, 0 yields) + probes 6.90 (1) + display wait 0.00 + other 0.96; within decode: switches 2.20 (1), reopens 0.00 (0), SD refills 1.23 (1), 0 restores
-jview[legacy] gesture 1: overrun t=10.59 s (gesture 1, 3128 px/s): work 46.88 ms (+13.55) = touch 0.02 + demand 0.00 (0 rows) + prefetch 45.38 (38 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.47; within decode: switches 2.12 (1), reopens 0.00 (0), SD refills 3.27 (1), 0 restores
-jview[legacy] gesture 1: overrun t=14.10 s (gesture 1, 4949 px/s): work 36.78 ms (+3.45) = touch 0.02 + demand 0.00 (0 rows) + prefetch 34.63 (68 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 2.11; within decode: switches 0.00 (0), reopens 6.57 (1), SD refills 1.57 (1), 0 restores
-jview[legacy] gesture 1: overrun t=15.97 s (gesture 1, 5024 px/s): work 34.89 ms (+1.55) = touch 0.02 + demand 0.00 (0 rows) + prefetch 25.97 (47 rows, 1 runs, 0 yields) + probes 7.49 (1) + display wait 0.02 + other 1.40; within decode: switches 2.18 (1), reopens 0.00 (0), SD refills 2.45 (1), 0 restores
-jview[legacy] gesture 1: overrun t=16.04 s (gesture 1, 4999 px/s): work 45.03 ms (+11.70) = touch 0.02 + demand 0.00 (0 rows) + prefetch 43.11 (56 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 1.90; within decode: switches 2.19 (1), reopens 0.00 (0), SD refills 1.89 (1), 0 restores
-jview[legacy] gesture 1: overrun t=17.85 s (gesture 1, 8670 px/s): work 35.61 ms (+2.28) = touch 0.00 + demand 0.00 (0 rows) + prefetch 10.95 (8 rows, 1 runs, 0 yields) + probes 23.34 (3) + display wait 0.00 + other 1.31; within decode: switches 2.01 (1), reopens 0.00 (0), SD refills 1.46 (1), 0 restores
-jview[legacy] gesture 1: overrun t=17.92 s (gesture 1, 7272 px/s): work 45.94 ms (+12.60) = touch 0.02 + demand 0.00 (0 rows) + prefetch 44.56 (39 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.34; within decode: switches 0.00 (0), reopens 7.53 (1), SD refills 2.09 (1), 0 restores
-jview[legacy] gesture 1: overrun t=17.97 s (gesture 1, 6369 px/s): work 48.69 ms (+15.35) = touch 0.02 + demand 0.00 (0 rows) + prefetch 47.22 (39 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.43; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.36 (1), 0 restores
-jview[legacy] gesture 1: overrun t=18.02 s (gesture 1, 5535 px/s): work 40.60 ms (+7.27) = touch 0.02 + demand 0.00 (0 rows) + prefetch 38.83 (32 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.73; within decode: switches 0.00 (0), reopens 7.88 (1), SD refills 2.17 (1), 0 restores
-jview[legacy] gesture 1: overrun t=20.06 s (gesture 1, 8940 px/s): work 39.50 ms (+6.17) = touch 0.00 + demand 0.00 (0 rows) + prefetch 22.45 (13 rows, 1 runs, 0 yields) + probes 15.98 (2) + display wait 0.00 + other 1.06; within decode: switches 2.19 (1), reopens 0.00 (0), SD refills 1.84 (1), 0 restores
-jview[legacy] gesture 1: overrun t=20.10 s (gesture 1, 8000 px/s): work 41.46 ms (+8.13) = touch 0.06 + demand 0.00 (0 rows) + prefetch 40.44 (24 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 0.97; within decode: switches 0.00 (0), reopens 7.49 (1), SD refills 2.09 (1), 0 restores
-jview[legacy] gesture 1: overrun t=20.20 s (gesture 1, 5867 px/s): work 36.49 ms (+3.16) = touch 0.02 + demand 0.00 (0 rows) + prefetch 34.93 (25 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.53; within decode: switches 0.00 (0), reopens 7.88 (1), SD refills 2.18 (1), 0 restores
-jview[legacy] gesture 1: overrun t=22.34 s (gesture 1, 7273 px/s): work 37.70 ms (+4.37) = touch 0.02 + demand 0.00 (0 rows) + prefetch 36.08 (31 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.59; within decode: switches 0.00 (0), reopens 8.14 (1), SD refills 2.16 (1), 0 restores
-jview[legacy] gesture 1: overrun t=22.45 s (gesture 1, 5391 px/s): work 34.74 ms (+1.41) = touch 0.02 + demand 0.00 (0 rows) + prefetch 32.82 (19 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.89; within decode: switches 1.97 (1), reopens 0.00 (0), SD refills 4.94 (2), 0 restores
-jview[legacy] gesture 1: overrun t=24.51 s (gesture 1, 7273 px/s): work 43.78 ms (+10.45) = touch 0.02 + demand 0.00 (0 rows) + prefetch 42.28 (22 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.46; within decode: switches 0.00 (0), reopens 8.06 (1), SD refills 2.10 (1), 0 restores
-jview[legacy] gesture 1: overrun t=24.62 s (gesture 1, 5298 px/s): work 39.88 ms (+6.54) = touch 0.02 + demand 0.00 (0 rows) + prefetch 38.13 (22 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.71; within decode: switches 0.00 (0), reopens 8.23 (1), SD refills 2.05 (1), 0 restores
-jview[legacy] gesture 1: overrun t=24.66 s (gesture 1, 4726 px/s): work 34.71 ms (+1.38) = touch 0.02 + demand 0.00 (0 rows) + prefetch 33.17 (25 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.50; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 0.00 (0), 0 restores
-jview[legacy] gesture 1: overrun t=26.67 s (gesture 1, 8789 px/s): work 36.62 ms (+3.29) = touch 0.02 + demand 0.00 (0 rows) + prefetch 35.34 (27 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.24; within decode: switches 0.00 (0), reopens 8.15 (1), SD refills 2.10 (1), 0 restores
-jview[legacy] gesture 1: overrun t=26.70 s (gesture 1, 8000 px/s): work 46.29 ms (+12.96) = touch 0.02 + demand 0.00 (0 rows) + prefetch 45.37 (28 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 0.90; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.82 (1), 0 restores
-jview[legacy] gesture 1: overrun t=26.78 s (gesture 1, 6371 px/s): work 43.38 ms (+10.05) = touch 0.02 + demand 0.00 (0 rows) + prefetch 41.63 (27 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.71; within decode: switches 0.00 (0), reopens 8.34 (1), SD refills 2.10 (1), 0 restores
-jview[legacy] gesture 1: overrun t=26.83 s (gesture 1, 5622 px/s): work 51.50 ms (+18.16) = touch 0.02 + demand 0.00 (0 rows) + prefetch 49.90 (28 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.55; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 4.80 (2), 0 restores
-jview[legacy] gesture 1: overrun t=26.91 s (gesture 1, 4410 px/s): work 43.25 ms (+9.92) = touch 0.02 + demand 0.00 (0 rows) + prefetch 41.16 (25 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 2.05; within decode: switches 0.00 (0), reopens 8.48 (1), SD refills 2.09 (1), 0 restores
-jview[legacy] gesture 1: overrun t=28.86 s (gesture 1, 8940 px/s): work 35.35 ms (+2.01) = touch 0.00 + demand 0.00 (0 rows) + prefetch 7.78 (2 rows, 1 runs, 0 yields) + probes 26.25 (3) + display wait 0.00 + other 1.32; within decode: switches 2.01 (1), reopens 0.00 (0), SD refills 2.92 (1), 0 restores
-jview[legacy] gesture 1: overrun t=28.93 s (gesture 1, 7272 px/s): work 34.06 ms (+0.73) = touch 0.01 + demand 0.00 (0 rows) + prefetch 32.76 (23 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.27; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 1.76 (1), 0 restores
-jview[legacy] gesture 1: overrun t=28.96 s (gesture 1, 6596 px/s): work 40.71 ms (+7.38) = touch 0.02 + demand 0.00 (0 rows) + prefetch 39.17 (26 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.52; within decode: switches 0.00 (0), reopens 8.55 (1), SD refills 2.04 (1), 0 restores
-jview[legacy] gesture 1: overrun t=29.00 s (gesture 1, 5864 px/s): work 34.16 ms (+0.83) = touch 0.06 + demand 0.00 (0 rows) + prefetch 32.66 (24 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.42; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.67 (1), 0 restores
-jview[legacy] gesture 1: overrun t=29.07 s (gesture 1, 4830 px/s): work 36.47 ms (+3.14) = touch 0.02 + demand 0.00 (0 rows) + prefetch 34.46 (23 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.97; within decode: switches 0.00 (0), reopens 8.58 (1), SD refills 3.23 (2), 0 restores
-jview[legacy] gesture 1: overrun t=31.04 s (gesture 1, 8910 px/s): work 105.17 ms (+71.83) = touch 0.01 + demand 0.00 (0 rows) + prefetch 103.36 (70 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 1.80; within decode: switches 0.00 (0), reopens 8.25 (1), SD refills 6.88 (3), 0 restores
-jview[legacy]: t=33.50 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 34051
-jview[legacy]: t=33.67 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 32763
-jview[legacy] gesture 2: 67 frames in 2362 ms, 63 display updates; frame interval avg 35.8 / min 33.3 / max 117.8 ms, 4 overruns (> 33.3 ms); update interval avg 35.8 / min 33.3 / max 117.8 ms (27.9 fps); 0 lag frames; top speed 8910 px/s
-jview[legacy] gesture 2: per frame avg/max ms: work 6.83/117.02, touch 0.01/0.03, decode 5.94/114.21 (demand 0.00, prefetch 5.94), display start 0.100, display DMA wait 0.00/0.02, strip DMA wait 0.097, cache maint 0.000, sleep 28.31 (80%)
-jview[legacy] gesture 2: decoder: 300 MCU rows (0 demand, 300 prefetch; 1326 us/row incl. refills), 16 refills (avg 2395 / max 3074 us), slowest row 4705 us, 17 restores, 2 reopens, 93 rows discarded, 20 checkpoints (126 us each)
-jview[legacy] gesture 2: document: 0 files probed (0.00 ms each, 0 urgent), 2 decoder session switches (0 unparks, 0.00 ms avg, max 2.36; 2 reopens after eviction, 8.03 ms avg; 0 evictions inside the look-ahead), 0 decode yields
-jview[legacy] gesture 2: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 0/0/0.0; reopen 2/2/117.0; SD refill 7/4/117.0; decode yield 0/0/0.0; none of these 60/0/30.7; excess over 33.3 ms avg 40.00 / max 83.68 ms
-jview[legacy] gesture 2: display: stream 8 KB chunks, 63 transfers avg 15.56 / max 21.28 ms; P waited for X 308 times (0.628 ms/transfer); paused for SD 0 times
-jview[legacy] gesture 2: power: avg 863 mW (19 samples, max 954); active windows 863 mW (19), idle windows 0 mW (0)
-jview[legacy] gesture 2: overrun t=33.28 s (gesture 2, 8910 px/s): work 36.19 ms (+2.85) = touch 0.00 + demand 0.00 (0 rows) + prefetch 33.56 (16 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 2.61; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 7.31 (3), 3 restores
-jview[legacy] gesture 2: overrun t=33.38 s (gesture 2, 6612 px/s): work 117.02 ms (+83.68) = touch 0.02 + demand 0.00 (0 rows) + prefetch 114.21 (95 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 2.78; within decode: switches 0.00 (0), reopens 8.04 (1), SD refills 6.94 (3), 1 restores
-jview[legacy] gesture 2: overrun t=33.53 s (gesture 2, 4293 px/s): work 33.58 ms (+0.25) = touch 0.02 + demand 0.00 (0 rows) + prefetch 31.09 (16 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 2.46; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 6.06 (2), 2 restores
-jview[legacy] gesture 2: overrun t=35.50 s (gesture 2, 3149 px/s): work 106.55 ms (+73.22) = touch 0.02 + demand 0.00 (0 rows) + prefetch 104.94 (89 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.58; within decode: switches 0.00 (0), reopens 8.03 (1), SD refills 3.78 (2), 0 restores
-jview[legacy]: t=40.78 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 32866
-jview[legacy] gesture 3: 168 frames in 5571 ms, 161 display updates; frame interval avg 33.4 / min 33.3 / max 37.5 ms, 1 overruns (> 33.3 ms); update interval avg 34.4 / min 33.3 / max 70.8 ms (29.1 fps); 0 lag frames; top speed 3130 px/s
-jview[legacy] gesture 3: per frame avg/max ms: work 1.97/37.10, touch 0.01/0.03, decode 1.30/35.21 (demand 0.00, prefetch 1.30), display start 0.097, display DMA wait 0.00/0.02, strip DMA wait 0.034, cache maint 0.000, sleep 31.10 (94%)
-jview[legacy] gesture 3: decoder: 143 MCU rows (0 demand, 143 prefetch; 1528 us/row incl. refills), 6 refills (avg 2408 / max 2757 us), slowest row 4186 us, 1 restores, 0 reopens, 0 rows discarded, 16 checkpoints (151 us each)
-jview[legacy] gesture 3: document: 0 files probed (0.00 ms each, 0 urgent), 3 decoder session switches (1 unparks, 2.02 ms avg, max 2.36; 2 reopens after eviction, 8.47 ms avg; 0 evictions inside the look-ahead), 0 decode yields
-jview[legacy] gesture 3: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 1/0/22.7; reopen 2/1/37.1; SD refill 6/1/37.1; decode yield 0/0/0.0; none of these 162/0/31.0; excess over 33.3 ms avg 3.77 / max 3.77 ms
-jview[legacy] gesture 3: display: stream 8 KB chunks, 161 transfers avg 15.33 / max 19.63 ms; P waited for X 538 times (0.361 ms/transfer); paused for SD 0 times
-jview[legacy] gesture 3: power: avg 848 mW (46 samples, max 925); active windows 848 mW (46), idle windows 0 mW (0)
-jview[legacy] gesture 3: overrun t=40.64 s (gesture 3, 3119 px/s): work 37.10 ms (+3.77) = touch 0.02 + demand 0.00 (0 rows) + prefetch 35.21 (25 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.86; within decode: switches 0.00 (0), reopens 8.46 (1), SD refills 2.03 (1), 0 restores
-jview[legacy] session: 1305 frames in 44009 ms, 1088 display updates; frame interval avg 33.7 / min 33.3 / max 117.8 ms, 39 overruns (> 33.3 ms); update interval avg 38.4 / min 33.3 / max 2238.9 ms (26.1 fps); 0 lag frames; top speed 8940 px/s
-jview[legacy] session: per frame avg/max ms: work 3.44/117.02, touch 0.01/0.06, decode 2.60/114.21 (demand 0.00, prefetch 2.60), display start 0.089, display DMA wait 0.00/0.02, strip DMA wait 0.044, cache maint 0.000, sleep 30.17 (89%)
-jview[legacy] session: decoder: 3213 MCU rows (0 demand, 3213 prefetch; 1056 us/row incl. refills), 121 refills (avg 2157 / max 3269 us), slowest row 4705 us, 18 restores, 2 reopens, 138 rows discarded, 370 checkpoints (155 us each)
-jview[legacy] session: document: 29 files probed (7.52 ms each, 1 urgent), 53 decoder session switches (33 unparks, 2.14 ms avg, max 2.36; 20 reopens after eviction, 7.99 ms avg; 0 evictions inside the look-ahead), 0 decode yields
-jview[legacy] session: overruns by frame content (frames / overruns / max work ms): header probe 20/9/58.7; urgent probe 1/0/20.9; session switch 30/13/58.7; reopen 20/17/117.0; SD refill 76/38/117.0; decode yield 0/0/0.0; none of these 1224/1/34.7; excess over 33.3 ms avg 11.88 / max 83.68 ms
-jview[legacy] session: display: stream 8 KB chunks, 1088 transfers avg 15.66 / max 28.73 ms; P waited for X 5139 times (0.684 ms/transfer); paused for SD 0 times
-jview[legacy] session: power: avg 844 mW (351 samples, max 977); active windows 849 mW (308), idle windows 808 mW (43)
-jview[legacy] session: ring stats: 245 runs (1 demand, 244 ahead, 0 behind), 3175 rows stored, 0 io errors; document: files [0, 29] of 43 probed (30 probes, 0 chain ends), 53 session switches, 20 reopens after eviction (46 evictions), 0 decode errors, 0 rows cleared
-jview[legacy] session: SD 783 reads (6837 blocks), 0 retries, 0 failures, 0 CRC errors, RXSTALL in 0 attempts; direct-path panel DMA paused 0 times for SD, 0.00 ms total
-jview bench [legacy] /tbate/c001/The Beginning After the End_c001_001.jpg: result 1
-
-jview bench [new] /tbate/c001/The Beginning After the End_c001_001.jpg: chapter script (44 s), deadline-aware scheduling; scripted gestures: 1:slow drag up 500 px/s; 2:flick up 3100 px/s; 3:flick up 3100 px/s; 4:flick up 3100 px/s; 5:flick up 3100 px/s; 6:flick up 3100 px/s; 7:flick up 3100 px/s; 8:flick up 5000 px/s; 9:flick up 5000 px/s; 10:flick up 5000 px/s; 11:fling up 8000 px/s; 12:fling up 8000 px/s; 13:fling up 8000 px/s; 14:fling up 8000 px/s; 15:fling up 8000 px/s; 16:fling up 8000 px/s; 17:fling down 8000 px/s; 18:fling down 8000 px/s; 19:flick down 3100 px/s; 20:steady drag up 200 px/s; 21:flick up 3100 px/s;
-jview[new] open /tbate/c001/The Beginning After the End_c001_001.jpg: 480x1296, MCU 8 px; document: file 0 of 43, files [0, 0] probed so far (rows 0 to 1296), viewport 800 rows; deadline-aware scheduling, 8 decoder sessions; ring 3822 rows (3583 KB PSRAM), checkpoints every 8 MCU rows (124 per file); open+header 4.87 ms, cache clean+invalidate 105 us (once), panel fill 0 us; first screen 100 rows decoded in 42.89 ms; panel transfer 15180 us DMA, 15481 us total incl. setup and drain (480x800, uncontended, stream) -> on screen 63.79 ms after open
-jview[new]: t=2.60 s now in file 1 of 43 (/tbate/c001/The Beginning After the End_c001_002.jpg), document row 932
-jview[new]: t=3.93 s now in file 2 of 43 (/tbate/c001/The Beginning After the End_c001_003.jpg), document row 2194
-jview[new]: t=4.87 s now in file 3 of 43 (/tbate/c001/The Beginning After the End_c001_004.jpg), document row 3504
-jview[new]: t=6.23 s now in file 4 of 43 (/tbate/c001/The Beginning After the End_c001_005.jpg), document row 4796
-jview[new]: t=7.70 s now in file 5 of 43 (/tbate/c001/The Beginning After the End_c001_006.jpg), document row 6097
-jview[new]: t=9.20 s now in file 6 of 43 (/tbate/c001/The Beginning After the End_c001_007.jpg), document row 7390
-jview[new]: t=10.73 s now in file 7 of 43 (/tbate/c001/The Beginning After the End_c001_008.jpg), document row 8711
-jview[new]: t=12.23 s now in file 8 of 43 (/tbate/c001/The Beginning After the End_c001_009.jpg), document row 10085
-jview[new]: t=12.63 s now in file 9 of 43 (/tbate/c001/The Beginning After the End_c001_010.jpg), document row 11301
-jview[new]: t=14.21 s now in file 10 of 43 (/tbate/c001/The Beginning After the End_c001_011.jpg), document row 12667
-jview[new]: t=14.80 s now in file 11 of 43 (/tbate/c001/The Beginning After the End_c001_012.jpg), document row 13876
-jview[new]: t=16.20 s now in file 12 of 43 (/tbate/c001/The Beginning After the End_c001_013.jpg), document row 15285
-jview[new]: t=17.86 s now in file 13 of 43 (/tbate/c001/The Beginning After the End_c001_014.jpg), document row 16637
-jview[new]: t=18.10 s now in file 14 of 43 (/tbate/c001/The Beginning After the End_c001_015.jpg), document row 17996
-jview[new]: t=18.53 s now in file 15 of 43 (/tbate/c001/The Beginning After the End_c001_016.jpg), document row 19276
-jview[new]: t=20.20 s now in file 16 of 43 (/tbate/c001/The Beginning After the End_c001_017.jpg), document row 20799
-jview[new]: t=20.43 s now in file 17 of 43 (/tbate/c001/The Beginning After the End_c001_018.jpg), document row 22033
-jview[new]: t=22.26 s now in file 18 of 43 (/tbate/c001/The Beginning After the End_c001_019.jpg), document row 23394
-jview[new]: t=22.50 s now in file 19 of 43 (/tbate/c001/The Beginning After the End_c001_020.jpg), document row 24752
-jview[new]: t=22.97 s now in file 20 of 43 (/tbate/c001/The Beginning After the End_c001_021.jpg), document row 26075
-jview[new]: t=24.60 s now in file 21 of 43 (/tbate/c001/The Beginning After the End_c001_022.jpg), document row 27556
-jview[new]: t=24.83 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 28790
-jview[new]: t=26.66 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 30150
-jview[new]: t=26.90 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 31509
-jview[new]: t=27.37 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 32832
-jview[new]: t=29.00 s now in file 26 of 43 (/tbate/c001/The Beginning After the End_c001_027.jpg), document row 34312
-jview[new]: t=29.24 s now in file 27 of 43 (/tbate/c001/The Beginning After the End_c001_028.jpg), document row 35547
-jview[new]: t=31.23 s now in file 26 of 43 (/tbate/c001/The Beginning After the End_c001_027.jpg), document row 35337
-jview[new]: t=31.50 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 34126
-jview[new]: t=33.30 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 32655
-jview[new]: t=33.53 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 31436
-jview[new]: t=34.17 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 30090
-jview[new]: t=35.93 s now in file 21 of 43 (/tbate/c001/The Beginning After the End_c001_022.jpg), document row 28722
-jview[new]: t=39.00 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 28752
-jview[new]: t=41.00 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 30106
-jview[new] gesture 1: 1254 frames in 41768 ms, 1205 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 34.6 / min 33.3 / max 100.0 ms (28.9 fps); 0 lag frames; top speed 8910 px/s
-jview[new] gesture 1: per frame avg/max ms: work 3.82/32.58, touch 0.01/0.03, decode 2.93/31.36 (demand 0.00, prefetch 2.93), display start 0.104, display DMA wait 0.00/0.02, strip DMA wait 0.055, cache maint 0.000, sleep 29.39 (88%)
-jview[new] gesture 1: decoder: 3385 MCU rows (0 demand, 3385 prefetch; 1084 us/row incl. refills), 149 refills (avg 2199 / max 3348 us), slowest row 5079 us, 50 restores, 7 reopens, 96 rows discarded, 353 checkpoints (152 us each)
-jview[new] gesture 1: document: 28 files probed (7.56 ms each, 0 urgent), 57 decoder session switches (55 unparks, 2.12 ms avg, max 2.34; 2 reopens after eviction, 7.73 ms avg; 0 evictions inside the look-ahead), 92 decode yields
-jview[new] gesture 1: overruns by frame content (frames / overruns / max work ms): header probe 21/0/32.0; urgent probe 0/0/0.0; session switch 53/0/32.6; reopen 2/0/28.6; SD refill 97/0/32.6; decode yield 92/0/32.6; none of these 1132/0/29.9; excess over 33.3 ms avg 0.00 / max 0.00 ms
-jview[new] gesture 1: display: stream 8 KB chunks, 1204 transfers avg 15.71 / max 27.89 ms; P waited for X 5996 times (0.741 ms/transfer); paused for SD 0 times
-jview[new] gesture 1: power: avg 852 mW (334 samples, max 991); active windows 852 mW (334), idle windows 0 mW (0)
-jview[new] session: 1320 frames in 44001 ms, 1205 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 34.6 / min 33.3 / max 100.0 ms (28.9 fps); 0 lag frames; top speed 8910 px/s
-jview[new] session: per frame avg/max ms: work 3.66/32.58, touch 0.01/0.03, decode 2.79/31.36 (demand 0.00, prefetch 2.79), display start 0.099, display DMA wait 0.00/0.02, strip DMA wait 0.053, cache maint 0.000, sleep 29.58 (89%)
-jview[new] session: decoder: 3417 MCU rows (0 demand, 3417 prefetch; 1078 us/row incl. refills), 151 refills (avg 2191 / max 3348 us), slowest row 5079 us, 50 restores, 7 reopens, 96 rows discarded, 357 checkpoints (152 us each)
-jview[new] session: document: 29 files probed (7.51 ms each, 1 urgent), 58 decoder session switches (56 unparks, 2.12 ms avg, max 2.34; 2 reopens after eviction, 7.73 ms avg; 0 evictions inside the look-ahead), 92 decode yields
-jview[new] session: overruns by frame content (frames / overruns / max work ms): header probe 22/0/32.0; urgent probe 1/0/21.0; session switch 54/0/32.6; reopen 2/0/28.6; SD refill 98/0/32.6; decode yield 92/0/32.6; none of these 1197/0/29.9; excess over 33.3 ms avg 0.00 / max 0.00 ms
-jview[new] session: display: stream 8 KB chunks, 1205 transfers avg 15.71 / max 27.89 ms; P waited for X 5996 times (0.740 ms/transfer); paused for SD 0 times
-jview[new] session: power: avg 850 mW (351 samples, max 991); active windows 851 mW (335), idle windows 814 mW (16)
-jview[new] session: ring stats: 303 runs (1 demand, 302 ahead, 0 behind), 3421 rows stored, 0 io errors; document: files [0, 29] of 43 probed (30 probes, 0 chain ends), 58 session switches, 2 reopens after eviction (24 evictions), 0 decode errors, 0 rows cleared
-jview[new] session: SD 662 reads (7801 blocks), 0 retries, 0 failures, 0 CRC errors, RXSTALL in 0 attempts; direct-path panel DMA paused 0 times for SD, 0.00 ms total
-jview bench [new] /tbate/c001/The Beginning After the End_c001_001.jpg: result 1
-
-jview bench [legacy2] /tbate/c001/The Beginning After the End_c001_001.jpg: chapter script (44 s), legacy scheduling; scripted gestures: 1:slow drag up 500 px/s; 2:flick up 3100 px/s; 3:flick up 3100 px/s; 4:flick up 3100 px/s; 5:flick up 3100 px/s; 6:flick up 3100 px/s; 7:flick up 3100 px/s; 8:flick up 5000 px/s; 9:flick up 5000 px/s; 10:flick up 5000 px/s; 11:fling up 8000 px/s; 12:fling up 8000 px/s; 13:fling up 8000 px/s; 14:fling up 8000 px/s; 15:fling up 8000 px/s; 16:fling up 8000 px/s; 17:fling down 8000 px/s; 18:fling down 8000 px/s; 19:flick down 3100 px/s; 20:steady drag up 200 px/s; 21:flick up 3100 px/s;
-jview[legacy2] open /tbate/c001/The Beginning After the End_c001_001.jpg: 480x1296, MCU 8 px; document: file 0 of 43, files [0, 0] probed so far (rows 0 to 1296), viewport 800 rows; legacy scheduling, 4 decoder sessions; ring 3822 rows (3583 KB PSRAM), checkpoints every 8 MCU rows (124 per file); open+header 4.84 ms, cache clean+invalidate 99 us (once), panel fill 0 us; first screen 100 rows decoded in 42.90 ms; panel transfer 15179 us DMA, 15484 us total incl. setup and drain (480x800, uncontended, stream) -> on screen 63.76 ms after open
-jview[legacy2]: t=2.60 s now in file 1 of 43 (/tbate/c001/The Beginning After the End_c001_002.jpg), document row 932
-jview[legacy2]: t=3.87 s now in file 2 of 43 (/tbate/c001/The Beginning After the End_c001_003.jpg), document row 2193
-jview[legacy2]: t=4.81 s now in file 3 of 43 (/tbate/c001/The Beginning After the End_c001_004.jpg), document row 3504
-jview[legacy2]: t=6.18 s now in file 4 of 43 (/tbate/c001/The Beginning After the End_c001_005.jpg), document row 4802
-jview[legacy2]: t=7.65 s now in file 5 of 43 (/tbate/c001/The Beginning After the End_c001_006.jpg), document row 6093
-jview[legacy2]: t=9.18 s now in file 6 of 43 (/tbate/c001/The Beginning After the End_c001_007.jpg), document row 7432
-jview[legacy2]: t=10.70 s now in file 7 of 43 (/tbate/c001/The Beginning After the End_c001_008.jpg), document row 8705
-jview[legacy2]: t=12.23 s now in file 8 of 43 (/tbate/c001/The Beginning After the End_c001_009.jpg), document row 10017
-jview[legacy2]: t=12.70 s now in file 9 of 43 (/tbate/c001/The Beginning After the End_c001_010.jpg), document row 11293
-jview[legacy2]: t=14.27 s now in file 10 of 43 (/tbate/c001/The Beginning After the End_c001_011.jpg), document row 12617
-jview[legacy2]: t=15.96 s now in file 11 of 43 (/tbate/c001/The Beginning After the End_c001_012.jpg), document row 13953
-jview[legacy2]: t=16.31 s now in file 12 of 43 (/tbate/c001/The Beginning After the End_c001_013.jpg), document row 15247
-jview[legacy2]: t=17.96 s now in file 13 of 43 (/tbate/c001/The Beginning After the End_c001_014.jpg), document row 16567
-jview[legacy2]: t=18.19 s now in file 14 of 43 (/tbate/c001/The Beginning After the End_c001_015.jpg), document row 17939
-jview[legacy2]: t=20.09 s now in file 15 of 43 (/tbate/c001/The Beginning After the End_c001_016.jpg), document row 19395
-jview[legacy2]: t=20.34 s now in file 16 of 43 (/tbate/c001/The Beginning After the End_c001_017.jpg), document row 20665
-jview[legacy2]: t=21.01 s now in file 17 of 43 (/tbate/c001/The Beginning After the End_c001_018.jpg), document row 21988
-jview[legacy2]: t=22.44 s now in file 18 of 43 (/tbate/c001/The Beginning After the End_c001_019.jpg), document row 23490
-jview[legacy2]: t=22.71 s now in file 19 of 43 (/tbate/c001/The Beginning After the End_c001_020.jpg), document row 24689
-jview[legacy2]: t=24.51 s now in file 20 of 43 (/tbate/c001/The Beginning After the End_c001_021.jpg), document row 26144
-jview[legacy2]: t=24.76 s now in file 21 of 43 (/tbate/c001/The Beginning After the End_c001_022.jpg), document row 27436
-jview[legacy2]: t=25.46 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 28758
-jview[legacy2]: t=26.90 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 30276
-jview[legacy2]: t=27.27 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 31476
-jview[legacy2]: t=28.98 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 32891
-jview[legacy2]: t=29.19 s now in file 26 of 43 (/tbate/c001/The Beginning After the End_c001_027.jpg), document row 34172
-jview[legacy2] gesture 1: 903 frames in 30387 ms, 867 display updates; frame interval avg 33.7 / min 33.3 / max 131.5 ms, 36 overruns (> 33.3 ms); update interval avg 34.9 / min 33.3 / max 100.0 ms (28.7 fps); 0 lag frames; top speed 8940 px/s
-jview[legacy2] gesture 1: per frame avg/max ms: work 4.07/131.07, touch 0.01/0.06, decode 3.11/128.80 (demand 0.00, prefetch 3.11), display start 0.103, display DMA wait 0.00/0.02, strip DMA wait 0.050, cache maint 0.000, sleep 29.49 (88%)
-jview[legacy2] gesture 1: decoder: 2773 MCU rows (0 demand, 2773 prefetch; 1013 us/row incl. refills), 100 refills (avg 2135 / max 3263 us), slowest row 4593 us, 0 restores, 1 reopens, 63 rows discarded, 335 checkpoints (157 us each)
-jview[legacy2] gesture 1: document: 28 files probed (7.57 ms each, 0 urgent), 48 decoder session switches (33 unparks, 2.15 ms avg, max 2.36; 15 reopens after eviction, 7.88 ms avg; 0 evictions inside the look-ahead), 0 decode yields
-jview[legacy2] gesture 1: overruns by frame content (frames / overruns / max work ms): header probe 19/11/58.7; urgent probe 0/0/0.0; session switch 30/17/131.1; reopen 15/12/131.1; SD refill 63/36/131.1; decode yield 0/0/0.0; none of these 834/0/33.0; excess over 33.3 ms avg 8.60 / max 97.74 ms
-jview[legacy2] gesture 1: display: stream 8 KB chunks, 866 transfers avg 15.72 / max 28.74 ms; P waited for X 4311 times (0.752 ms/transfer); paused for SD 0 times
-jview[legacy2] gesture 1: power: avg 850 mW (240 samples, max 961); active windows 850 mW (240), idle windows 0 mW (0)
-jview[legacy2] gesture 1: overrun t=2.57 s (gesture 1, 3089 px/s): work 34.81 ms (+1.48) = touch 0.01 + demand 0.00 (0 rows) + prefetch 33.59 (27 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.19; within decode: switches 2.03 (1), reopens 0.00 (0), SD refills 2.99 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=4.13 s (gesture 1, 3090 px/s): work 35.53 ms (+2.20) = touch 0.00 + demand 0.00 (0 rows) + prefetch 27.95 (13 rows, 2 runs, 0 yields) + probes 6.62 (1) + display wait 0.00 + other 0.95; within decode: switches 4.00 (2), reopens 0.00 (0), SD refills 4.08 (2), 0 restores
-jview[legacy2] gesture 1: overrun t=5.74 s (gesture 1, 3180 px/s): work 38.82 ms (+5.49) = touch 0.00 + demand 0.00 (0 rows) + prefetch 31.46 (21 rows, 1 runs, 0 yields) + probes 6.55 (1) + display wait 0.00 + other 0.81; within decode: switches 2.17 (1), reopens 0.00 (0), SD refills 2.92 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=5.78 s (gesture 1, 3156 px/s): work 38.72 ms (+5.39) = touch 0.02 + demand 0.00 (0 rows) + prefetch 37.63 (26 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.06; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 1.57 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=7.35 s (gesture 1, 3090 px/s): work 38.04 ms (+4.70) = touch 0.00 + demand 0.00 (0 rows) + prefetch 31.01 (18 rows, 1 runs, 0 yields) + probes 6.22 (1) + display wait 0.00 + other 0.80; within decode: switches 2.16 (1), reopens 0.00 (0), SD refills 2.89 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=8.99 s (gesture 1, 3134 px/s): work 58.69 ms (+25.36) = touch 0.02 + demand 0.00 (0 rows) + prefetch 49.91 (47 rows, 2 runs, 0 yields) + probes 7.12 (1) + display wait 0.02 + other 1.62; within decode: switches 4.29 (2), reopens 0.00 (0), SD refills 3.67 (2), 0 restores
-jview[legacy2] gesture 1: overrun t=10.55 s (gesture 1, 3090 px/s): work 38.14 ms (+4.80) = touch 0.00 + demand 0.00 (0 rows) + prefetch 30.29 (33 rows, 1 runs, 0 yields) + probes 6.88 (1) + display wait 0.00 + other 0.97; within decode: switches 2.20 (1), reopens 0.00 (0), SD refills 1.24 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=10.58 s (gesture 1, 3088 px/s): work 45.91 ms (+12.58) = touch 0.02 + demand 0.00 (0 rows) + prefetch 44.40 (37 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.47; within decode: switches 2.14 (1), reopens 0.00 (0), SD refills 3.26 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=14.10 s (gesture 1, 4949 px/s): work 36.58 ms (+3.24) = touch 0.02 + demand 0.00 (0 rows) + prefetch 34.42 (68 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 2.12; within decode: switches 0.00 (0), reopens 6.49 (1), SD refills 1.50 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=15.97 s (gesture 1, 4949 px/s): work 35.83 ms (+2.50) = touch 0.02 + demand 0.00 (0 rows) + prefetch 26.89 (49 rows, 1 runs, 0 yields) + probes 7.49 (1) + display wait 0.02 + other 1.42; within decode: switches 2.18 (1), reopens 0.00 (0), SD refills 2.45 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=16.04 s (gesture 1, 4963 px/s): work 43.28 ms (+9.94) = touch 0.02 + demand 0.00 (0 rows) + prefetch 41.35 (51 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 1.90; within decode: switches 2.16 (1), reopens 0.00 (0), SD refills 1.89 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=17.85 s (gesture 1, 8670 px/s): work 35.67 ms (+2.34) = touch 0.00 + demand 0.00 (0 rows) + prefetch 10.96 (8 rows, 1 runs, 0 yields) + probes 23.38 (3) + display wait 0.00 + other 1.32; within decode: switches 2.01 (1), reopens 0.00 (0), SD refills 1.46 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=17.92 s (gesture 1, 7273 px/s): work 47.22 ms (+13.89) = touch 0.02 + demand 0.00 (0 rows) + prefetch 45.84 (40 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.34; within decode: switches 0.00 (0), reopens 7.54 (1), SD refills 2.09 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=17.96 s (gesture 1, 6345 px/s): work 48.56 ms (+15.23) = touch 0.06 + demand 0.00 (0 rows) + prefetch 47.08 (39 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.41; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.37 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=18.01 s (gesture 1, 5517 px/s): work 40.87 ms (+7.54) = touch 0.02 + demand 0.00 (0 rows) + prefetch 39.12 (33 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.72; within decode: switches 0.00 (0), reopens 7.84 (1), SD refills 2.16 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=20.05 s (gesture 1, 8670 px/s): work 39.49 ms (+6.16) = touch 0.00 + demand 0.00 (0 rows) + prefetch 22.47 (13 rows, 1 runs, 0 yields) + probes 15.98 (2) + display wait 0.00 + other 1.04; within decode: switches 2.22 (1), reopens 0.00 (0), SD refills 1.83 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=20.09 s (gesture 1, 8000 px/s): work 41.46 ms (+8.12) = touch 0.02 + demand 0.00 (0 rows) + prefetch 40.47 (24 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 0.97; within decode: switches 0.00 (0), reopens 7.51 (1), SD refills 2.09 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=20.20 s (gesture 1, 5872 px/s): work 36.49 ms (+3.16) = touch 0.02 + demand 0.00 (0 rows) + prefetch 34.93 (25 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.53; within decode: switches 0.00 (0), reopens 7.86 (1), SD refills 2.18 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=22.34 s (gesture 1, 7273 px/s): work 37.73 ms (+4.40) = touch 0.02 + demand 0.00 (0 rows) + prefetch 36.11 (31 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.59; within decode: switches 0.00 (0), reopens 8.17 (1), SD refills 2.17 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=22.44 s (gesture 1, 5391 px/s): work 34.73 ms (+1.40) = touch 0.02 + demand 0.00 (0 rows) + prefetch 32.80 (19 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.90; within decode: switches 1.97 (1), reopens 0.00 (0), SD refills 4.93 (2), 0 restores
-jview[legacy2] gesture 1: overrun t=24.51 s (gesture 1, 8000 px/s): work 42.80 ms (+9.46) = touch 0.02 + demand 0.00 (0 rows) + prefetch 41.75 (22 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 1.03; within decode: switches 0.00 (0), reopens 7.90 (1), SD refills 2.10 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=24.62 s (gesture 1, 5844 px/s): work 39.83 ms (+6.50) = touch 0.02 + demand 0.00 (0 rows) + prefetch 38.12 (22 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.68; within decode: switches 0.00 (0), reopens 8.22 (1), SD refills 2.05 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=26.66 s (gesture 1, 8670 px/s): work 34.67 ms (+1.34) = touch 0.01 + demand 0.00 (0 rows) + prefetch 16.56 (12 rows, 1 runs, 0 yields) + probes 16.96 (2) + display wait 0.00 + other 1.14; within decode: switches 2.23 (1), reopens 0.00 (0), SD refills 3.06 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=26.70 s (gesture 1, 8000 px/s): work 44.70 ms (+11.37) = touch 0.02 + demand 0.00 (0 rows) + prefetch 43.85 (29 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 0.83; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.28 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=26.77 s (gesture 1, 6399 px/s): work 40.17 ms (+6.84) = touch 0.02 + demand 0.00 (0 rows) + prefetch 38.45 (30 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.68; within decode: switches 0.00 (0), reopens 8.43 (1), SD refills 2.10 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=26.82 s (gesture 1, 5699 px/s): work 45.77 ms (+12.44) = touch 0.02 + demand 0.00 (0 rows) + prefetch 44.27 (27 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.46; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.69 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=26.86 s (gesture 1, 4999 px/s): work 34.59 ms (+1.26) = touch 0.02 + demand 0.00 (0 rows) + prefetch 33.10 (24 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.46; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.14 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=26.90 s (gesture 1, 4523 px/s): work 36.01 ms (+2.67) = touch 0.06 + demand 0.00 (0 rows) + prefetch 33.87 (22 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 2.06; within decode: switches 1.95 (1), reopens 0.00 (0), SD refills 4.18 (2), 0 restores
-jview[legacy2] gesture 1: overrun t=26.93 s (gesture 1, 4077 px/s): work 34.05 ms (+0.72) = touch 0.02 + demand 0.00 (0 rows) + prefetch 32.33 (23 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.68; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.50 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=28.83 s (gesture 1, 8670 px/s): work 36.22 ms (+2.88) = touch 0.00 + demand 0.00 (0 rows) + prefetch 17.70 (9 rows, 1 runs, 0 yields) + probes 17.34 (2) + display wait 0.00 + other 1.17; within decode: switches 2.20 (1), reopens 0.00 (0), SD refills 2.95 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=28.87 s (gesture 1, 8674 px/s): work 35.04 ms (+1.71) = touch 0.02 + demand 0.00 (0 rows) + prefetch 25.04 (15 rows, 1 runs, 0 yields) + probes 8.83 (1) + display wait 0.01 + other 1.15; within decode: switches 2.18 (1), reopens 0.00 (0), SD refills 2.92 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=28.91 s (gesture 1, 8000 px/s): work 35.24 ms (+1.91) = touch 0.02 + demand 0.00 (0 rows) + prefetch 34.41 (23 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 0.81; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 1.37 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=28.94 s (gesture 1, 7232 px/s): work 38.48 ms (+5.14) = touch 0.02 + demand 0.00 (0 rows) + prefetch 36.88 (26 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.56; within decode: switches 0.00 (0), reopens 8.52 (1), SD refills 2.04 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=28.98 s (gesture 1, 6470 px/s): work 36.80 ms (+3.47) = touch 0.06 + demand 0.00 (0 rows) + prefetch 35.37 (24 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.36; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.66 (1), 0 restores
-jview[legacy2] gesture 1: overrun t=29.05 s (gesture 1, 5290 px/s): work 37.51 ms (+4.18) = touch 0.02 + demand 0.00 (0 rows) + prefetch 35.65 (25 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.84; within decode: switches 0.00 (0), reopens 8.49 (1), SD refills 3.18 (2), 0 restores
-jview[legacy2] gesture 1: overrun t=31.05 s (gesture 1, 8940 px/s): work 131.07 ms (+97.74) = touch 0.00 + demand 0.00 (0 rows) + prefetch 128.80 (88 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 2.26; within decode: switches 2.06 (1), reopens 8.10 (1), SD refills 10.27 (5), 0 restores
-jview[legacy2]: t=33.54 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 34082
-jview[legacy2]: t=33.77 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 32767
-jview[legacy2] gesture 2: 67 frames in 2373 ms, 63 display updates; frame interval avg 36.0 / min 33.3 / max 122.0 ms, 5 overruns (> 33.3 ms); update interval avg 36.0 / min 33.3 / max 122.0 ms (27.8 fps); 0 lag frames; top speed 8910 px/s
-jview[legacy2] gesture 2: per frame avg/max ms: work 7.47/121.12, touch 0.01/0.03, decode 6.55/117.96 (demand 0.00, prefetch 6.55), display start 0.101, display DMA wait 0.00/0.02, strip DMA wait 0.110, cache maint 0.000, sleep 27.84 (79%)
-jview[legacy2] gesture 2: decoder: 328 MCU rows (0 demand, 328 prefetch; 1338 us/row incl. refills), 18 refills (avg 2430 / max 3145 us), slowest row 4762 us, 20 restores, 2 reopens, 114 rows discarded, 20 checkpoints (124 us each)
-jview[legacy2] gesture 2: document: 0 files probed (0.00 ms each, 0 urgent), 2 decoder session switches (0 unparks, 0.00 ms avg, max 2.36; 2 reopens after eviction, 7.95 ms avg; 0 evictions inside the look-ahead), 0 decode yields
-jview[legacy2] gesture 2: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 0/0/0.0; reopen 2/2/121.1; SD refill 8/5/121.1; decode yield 0/0/0.0; none of these 59/0/30.9; excess over 33.3 ms avg 34.16 / max 87.79 ms
-jview[legacy2] gesture 2: display: stream 8 KB chunks, 63 transfers avg 15.64 / max 21.59 ms; P waited for X 326 times (0.652 ms/transfer); paused for SD 0 times
-jview[legacy2] gesture 2: power: avg 866 mW (20 samples, max 984); active windows 866 mW (20), idle windows 0 mW (0)
-jview[legacy2] gesture 2: overrun t=33.27 s (gesture 2, 8910 px/s): work 38.11 ms (+4.78) = touch 0.00 + demand 0.00 (0 rows) + prefetch 35.48 (21 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 2.62; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 8.03 (3), 3 restores
-jview[legacy2] gesture 2: overrun t=33.34 s (gesture 2, 7273 px/s): work 38.32 ms (+4.99) = touch 0.01 + demand 0.00 (0 rows) + prefetch 35.71 (19 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 2.59; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 4.88 (2), 3 restores
-jview[legacy2] gesture 2: overrun t=33.38 s (gesture 2, 6517 px/s): work 35.06 ms (+1.72) = touch 0.02 + demand 0.00 (0 rows) + prefetch 32.06 (20 rows, 4 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 2.97; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 4.77 (2), 3 restores
-jview[legacy2] gesture 2: overrun t=33.41 s (gesture 2, 5891 px/s): work 121.12 ms (+87.79) = touch 0.02 + demand 0.00 (0 rows) + prefetch 117.96 (98 rows, 4 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 3.13; within decode: switches 0.00 (0), reopens 7.90 (1), SD refills 6.92 (3), 1 restores
-jview[legacy2] gesture 2: overrun t=35.50 s (gesture 2, 3129 px/s): work 104.86 ms (+71.53) = touch 0.02 + demand 0.00 (0 rows) + prefetch 103.14 (88 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.69; within decode: switches 0.00 (0), reopens 8.01 (1), SD refills 3.79 (2), 0 restores
-jview[legacy2]: t=40.72 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 32876
-jview[legacy2] gesture 3: 168 frames in 5577 ms, 161 display updates; frame interval avg 33.4 / min 33.3 / max 43.3 ms, 1 overruns (> 33.3 ms); update interval avg 34.4 / min 33.3 / max 76.6 ms (29.0 fps); 0 lag frames; top speed 3135 px/s
-jview[legacy2] gesture 3: per frame avg/max ms: work 1.81/42.86, touch 0.01/0.02, decode 1.13/41.43 (demand 0.00, prefetch 1.13), display start 0.094, display DMA wait 0.00/0.02, strip DMA wait 0.038, cache maint 0.000, sleep 31.31 (94%)
-jview[legacy2] gesture 3: decoder: 131 MCU rows (0 demand, 131 prefetch; 1455 us/row incl. refills), 5 refills (avg 2460 / max 3094 us), slowest row 4587 us, 0 restores, 0 reopens, 0 rows discarded, 6 checkpoints (160 us each)
-jview[legacy2] gesture 3: document: 0 files probed (0.00 ms each, 0 urgent), 2 decoder session switches (1 unparks, 2.01 ms avg, max 2.36; 1 reopens after eviction, 8.37 ms avg; 0 evictions inside the look-ahead), 0 decode yields
-jview[legacy2] gesture 3: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 1/0/9.3; reopen 1/1/42.9; SD refill 5/1/42.9; decode yield 0/0/0.0; none of these 163/0/29.6; excess over 33.3 ms avg 9.53 / max 9.53 ms
-jview[legacy2] gesture 3: display: stream 8 KB chunks, 161 transfers avg 15.30 / max 19.76 ms; P waited for X 522 times (0.334 ms/transfer); paused for SD 0 times
-jview[legacy2] gesture 3: power: avg 851 mW (45 samples, max 923); active windows 851 mW (45), idle windows 0 mW (0)
-jview[legacy2] gesture 3: overrun t=40.64 s (gesture 3, 3112 px/s): work 42.86 ms (+9.53) = touch 0.01 + demand 0.00 (0 rows) + prefetch 41.43 (27 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 1.42; within decode: switches 0.00 (0), reopens 8.37 (1), SD refills 2.03 (1), 0 restores
-jview[legacy2] session: 1305 frames in 44019 ms, 1091 display updates; frame interval avg 33.7 / min 33.3 / max 131.5 ms, 42 overruns (> 33.3 ms); update interval avg 38.3 / min 33.3 / max 2214.8 ms (26.1 fps); 0 lag frames; top speed 8940 px/s
-jview[legacy2] session: per frame avg/max ms: work 3.49/131.07, touch 0.01/0.06, decode 2.65/128.80 (demand 0.00, prefetch 2.65), display start 0.088, display DMA wait 0.00/0.02, strip DMA wait 0.045, cache maint 0.000, sleep 30.13 (89%)
-jview[legacy2] session: decoder: 3264 MCU rows (0 demand, 3264 prefetch; 1058 us/row incl. refills), 125 refills (avg 2181 / max 3263 us), slowest row 4762 us, 20 restores, 3 reopens, 177 rows discarded, 365 checkpoints (155 us each)
-jview[legacy2] session: document: 29 files probed (7.52 ms each, 1 urgent), 53 decoder session switches (35 unparks, 2.14 ms avg, max 2.36; 18 reopens after eviction, 7.91 ms avg; 0 evictions inside the look-ahead), 0 decode yields
-jview[legacy2] session: overruns by frame content (frames / overruns / max work ms): header probe 20/11/58.7; urgent probe 1/0/20.7; session switch 32/17/131.1; reopen 18/15/131.1; SD refill 77/42/131.1; decode yield 0/0/0.0; none of these 1222/0/33.0; excess over 33.3 ms avg 11.66 / max 97.74 ms
-jview[legacy2] session: display: stream 8 KB chunks, 1091 transfers avg 15.66 / max 28.74 ms; P waited for X 5159 times (0.684 ms/transfer); paused for SD 0 times
-jview[legacy2] session: power: avg 847 mW (349 samples, max 984); active windows 851 mW (306), idle windows 812 mW (43)
-jview[legacy2] session: ring stats: 254 runs (1 demand, 253 ahead, 0 behind), 3187 rows stored, 0 io errors; document: files [0, 29] of 43 probed (30 probes, 0 chain ends), 53 session switches, 18 reopens after eviction (44 evictions), 0 decode errors, 0 rows cleared
-jview[legacy2] session: SD 768 reads (7050 blocks), 0 retries, 0 failures, 0 CRC errors, RXSTALL in 0 attempts; direct-path panel DMA paused 0 times for SD, 0.00 ms total
-jview bench [legacy2] /tbate/c001/The Beginning After the End_c001_001.jpg: result 1
-
-jview bench [new2] /tbate/c001/The Beginning After the End_c001_001.jpg: chapter script (44 s), deadline-aware scheduling; scripted gestures: 1:slow drag up 500 px/s; 2:flick up 3100 px/s; 3:flick up 3100 px/s; 4:flick up 3100 px/s; 5:flick up 3100 px/s; 6:flick up 3100 px/s; 7:flick up 3100 px/s; 8:flick up 5000 px/s; 9:flick up 5000 px/s; 10:flick up 5000 px/s; 11:fling up 8000 px/s; 12:fling up 8000 px/s; 13:fling up 8000 px/s; 14:fling up 8000 px/s; 15:fling up 8000 px/s; 16:fling up 8000 px/s; 17:fling down 8000 px/s; 18:fling down 8000 px/s; 19:flick down 3100 px/s; 20:steady drag up 200 px/s; 21:flick up 3100 px/s;
-jview[new2] open /tbate/c001/The Beginning After the End_c001_001.jpg: 480x1296, MCU 8 px; document: file 0 of 43, files [0, 0] probed so far (rows 0 to 1296), viewport 800 rows; deadline-aware scheduling, 8 decoder sessions; ring 3822 rows (3583 KB PSRAM), checkpoints every 8 MCU rows (124 per file); open+header 4.86 ms, cache clean+invalidate 105 us (once), panel fill 1 us; first screen 100 rows decoded in 42.90 ms; panel transfer 15176 us DMA, 15480 us total incl. setup and drain (480x800, uncontended, stream) -> on screen 63.79 ms after open
-jview[new2]: t=2.60 s now in file 1 of 43 (/tbate/c001/The Beginning After the End_c001_002.jpg), document row 932
-jview[new2]: t=3.93 s now in file 2 of 43 (/tbate/c001/The Beginning After the End_c001_003.jpg), document row 2194
-jview[new2]: t=4.87 s now in file 3 of 43 (/tbate/c001/The Beginning After the End_c001_004.jpg), document row 3504
-jview[new2]: t=6.23 s now in file 4 of 43 (/tbate/c001/The Beginning After the End_c001_005.jpg), document row 4796
-jview[new2]: t=7.70 s now in file 5 of 43 (/tbate/c001/The Beginning After the End_c001_006.jpg), document row 6097
-jview[new2]: t=9.20 s now in file 6 of 43 (/tbate/c001/The Beginning After the End_c001_007.jpg), document row 7390
-jview[new2]: t=10.73 s now in file 7 of 43 (/tbate/c001/The Beginning After the End_c001_008.jpg), document row 8711
-jview[new2]: t=12.23 s now in file 8 of 43 (/tbate/c001/The Beginning After the End_c001_009.jpg), document row 10085
-jview[new2]: t=12.63 s now in file 9 of 43 (/tbate/c001/The Beginning After the End_c001_010.jpg), document row 11301
-jview[new2]: t=14.21 s now in file 10 of 43 (/tbate/c001/The Beginning After the End_c001_011.jpg), document row 12667
-jview[new2]: t=14.80 s now in file 11 of 43 (/tbate/c001/The Beginning After the End_c001_012.jpg), document row 13876
-jview[new2]: t=16.20 s now in file 12 of 43 (/tbate/c001/The Beginning After the End_c001_013.jpg), document row 15285
-jview[new2]: t=17.86 s now in file 13 of 43 (/tbate/c001/The Beginning After the End_c001_014.jpg), document row 16637
-jview[new2]: t=18.10 s now in file 14 of 43 (/tbate/c001/The Beginning After the End_c001_015.jpg), document row 17996
-jview[new2]: t=18.53 s now in file 15 of 43 (/tbate/c001/The Beginning After the End_c001_016.jpg), document row 19276
-jview[new2]: t=20.20 s now in file 16 of 43 (/tbate/c001/The Beginning After the End_c001_017.jpg), document row 20799
-jview[new2]: t=20.43 s now in file 17 of 43 (/tbate/c001/The Beginning After the End_c001_018.jpg), document row 22033
-jview[new2]: t=22.26 s now in file 18 of 43 (/tbate/c001/The Beginning After the End_c001_019.jpg), document row 23394
-jview[new2]: t=22.50 s now in file 19 of 43 (/tbate/c001/The Beginning After the End_c001_020.jpg), document row 24752
-jview[new2]: t=22.97 s now in file 20 of 43 (/tbate/c001/The Beginning After the End_c001_021.jpg), document row 26075
-jview[new2]: t=24.60 s now in file 21 of 43 (/tbate/c001/The Beginning After the End_c001_022.jpg), document row 27556
-jview[new2]: t=24.83 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 28790
-jview[new2]: t=26.66 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 30150
-jview[new2]: t=26.90 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 31509
-jview[new2]: t=27.37 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 32832
-jview[new2]: t=29.00 s now in file 26 of 43 (/tbate/c001/The Beginning After the End_c001_027.jpg), document row 34312
-jview[new2]: t=29.24 s now in file 27 of 43 (/tbate/c001/The Beginning After the End_c001_028.jpg), document row 35546
-jview[new2]: t=31.23 s now in file 26 of 43 (/tbate/c001/The Beginning After the End_c001_027.jpg), document row 35337
-jview[new2]: t=31.50 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 34126
-jview[new2]: t=33.30 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 32655
-jview[new2]: t=33.53 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 31436
-jview[new2]: t=34.17 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 30090
-jview[new2]: t=35.93 s now in file 21 of 43 (/tbate/c001/The Beginning After the End_c001_022.jpg), document row 28722
-jview[new2]: t=39.00 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 28752
-jview[new2]: t=41.00 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 30106
-jview[new2] gesture 1: 1254 frames in 41768 ms, 1207 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 34.6 / min 33.3 / max 100.0 ms (28.9 fps); 0 lag frames; top speed 8910 px/s
-jview[new2] gesture 1: per frame avg/max ms: work 3.83/32.59, touch 0.01/0.03, decode 2.93/31.36 (demand 0.00, prefetch 2.93), display start 0.105, display DMA wait 0.00/0.02, strip DMA wait 0.055, cache maint 0.000, sleep 29.39 (88%)
-jview[new2] gesture 1: decoder: 3387 MCU rows (0 demand, 3387 prefetch; 1085 us/row incl. refills), 149 refills (avg 2198 / max 3341 us), slowest row 5072 us, 50 restores, 7 reopens, 98 rows discarded, 353 checkpoints (152 us each)
-jview[new2] gesture 1: document: 28 files probed (7.55 ms each, 0 urgent), 57 decoder session switches (55 unparks, 2.12 ms avg, max 2.34; 2 reopens after eviction, 7.72 ms avg; 0 evictions inside the look-ahead), 93 decode yields
-jview[new2] gesture 1: overruns by frame content (frames / overruns / max work ms): header probe 21/0/32.0; urgent probe 0/0/0.0; session switch 53/0/32.6; reopen 2/0/28.5; SD refill 97/0/32.6; decode yield 93/0/32.6; none of these 1131/0/29.8; excess over 33.3 ms avg 0.00 / max 0.00 ms
-jview[new2] gesture 1: display: stream 8 KB chunks, 1206 transfers avg 15.71 / max 27.92 ms; P waited for X 5991 times (0.740 ms/transfer); paused for SD 0 times
-jview[new2] gesture 1: power: avg 853 mW (336 samples, max 999); active windows 853 mW (336), idle windows 0 mW (0)
-jview[new2] session: 1320 frames in 44001 ms, 1207 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 34.6 / min 33.3 / max 100.0 ms (28.9 fps); 0 lag frames; top speed 8910 px/s
-jview[new2] session: per frame avg/max ms: work 3.66/32.59, touch 0.01/0.03, decode 2.79/31.36 (demand 0.00, prefetch 2.79), display start 0.099, display DMA wait 0.00/0.02, strip DMA wait 0.053, cache maint 0.000, sleep 29.57 (89%)
-jview[new2] session: decoder: 3419 MCU rows (0 demand, 3419 prefetch; 1078 us/row incl. refills), 151 refills (avg 2190 / max 3341 us), slowest row 5072 us, 50 restores, 7 reopens, 98 rows discarded, 357 checkpoints (152 us each)
-jview[new2] session: document: 29 files probed (7.51 ms each, 1 urgent), 58 decoder session switches (56 unparks, 2.12 ms avg, max 2.34; 2 reopens after eviction, 7.72 ms avg; 0 evictions inside the look-ahead), 93 decode yields
-jview[new2] session: overruns by frame content (frames / overruns / max work ms): header probe 22/0/32.0; urgent probe 1/0/20.8; session switch 54/0/32.6; reopen 2/0/28.5; SD refill 98/0/32.6; decode yield 93/0/32.6; none of these 1196/0/29.8; excess over 33.3 ms avg 0.00 / max 0.00 ms
-jview[new2] session: display: stream 8 KB chunks, 1207 transfers avg 15.71 / max 27.92 ms; P waited for X 5991 times (0.739 ms/transfer); paused for SD 0 times
-jview[new2] session: power: avg 851 mW (352 samples, max 999); active windows 853 mW (336), idle windows 811 mW (16)
-jview[new2] session: ring stats: 301 runs (1 demand, 300 ahead, 0 behind), 3421 rows stored, 0 io errors; document: files [0, 29] of 43 probed (30 probes, 0 chain ends), 58 session switches, 2 reopens after eviction (24 evictions), 0 decode errors, 0 rows cleared
-jview[new2] session: SD 662 reads (7801 blocks), 0 retries, 0 failures, 0 CRC errors, RXSTALL in 0 attempts; direct-path panel DMA paused 0 times for SD, 0.00 ms total
-jview bench [new2] /tbate/c001/The Beginning After the End_c001_001.jpg: result 1
-disk_read count histogram: 1:2231 2:4 3-4:13 5-8:115 9-16:68 17-32:134 33-64:404 >64:0
-drv2605l_init done
-RTC: 2000-01-09 22:24:58 (weekday 1)
-INA226: bus-v: 4.392500, shunt-v: 7.400000
-rail voltages: sys rail: 4.311914, bat rail: 4.159644
-system clock: 258000000
-lv_init + display + indev done
-demo screen built, entering main loop
 
 
 ------------------------------------------------- all printouts aftert this message are from older versions ----------------------------------------
@@ -3122,3 +2860,965 @@ jview session: ring stats: 294 runs (1 demand, 293 ahead, 0 behind), 3571 rows s
 jview session: SD 767 reads (7717 blocks), 0 retries, 0 failures, 0 CRC errors, RXSTALL in 0 attempts; direct-path panel DMA paused 0 times for SD, 0.00 ms total
 jpeg viewer /tbate/c001/The Beginning After the End_c001_001.jpg: exit 0
 ---- Closed serial port /dev/tty.usbmodem2101 due to disconnection from the machine ----
+
+
+
+
+
+//////////////////////
+
+
+
+---- Reopened serial port /dev/tty.usbmodem2101 ----
+rpr480 bare-metal: boot
+Dec 24 2026 22:16:08
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+---- Closed serial port /dev/tty.usbmodem2101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem2101 ----
+rpr480 bare-metal: boot
+Dec 24 2026 22:16:08
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem2101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem2101 ----
+rpr480 bare-metal: boot
+Dec 24 2026 22:16:08
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem2101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem2101 ----
+rpr480 bare-metal: boot
+Dec 24 2026 22:16:08
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem2101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem2101 ----
+rpr480 bare-metal: boot
+Dec 24 2026 22:16:08
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+PSRAM ID: kgd=0x5d eid=0x53
+psram bringup debug, psram detectpsram_brignup done, size: 8388608
+psram readback: 0x42
+nt35510_init done, system clock now: 258mhz
+cst3240_init done
+init writes done
+lis2dw12_init done
+x: 2371, y: 375, z: 3322 
+sdio_sdcard_init: starting SD card init (0, 0)
+sdcard_init: ocr=0xc0ff8000 is_sdhc=1
+sdcard_init: CID MID=0x1b OID=SM PNM=ED2S5 PRV=3.0
+sdcard_init: CID raw: 1b 53 4d 45 44 32 53 35 30 93 4b 57 67 01 56 29
+sdcard_init: rca=0x59b40000 CMD3_status=0x0520
+sdcard_init: CSD ver=1 TRAN_SPEED=0x32 CCCL=0x5b5 sectors=250347520
+sdcard_init: CSD raw: 40 0e 00 32 5b 59 00 03 ba ff 7f 80 0a 40 00 0b
+sdcard_init: CMD7 reply=0x00000700
+sdcard_init: ACMD42 reply=0x00000920
+sdcard_init: CMD55 reply=0x00000920 (APP_CMD=1)
+sdcard_init: ACMD6 reply=0x00000920 (ILLEGAL_CMD=0)
+sdcard_init: CMD16 reply=0x00000900
+sdcard_init: GPIO after ACMD6/CMD16: CLK=0 CMD=1 D0=1 D1=1 D2=1 D3=1
+sdcard_init: SCR st=0 raw: 02 05 84 83 00 00 00 00
+enable_high_speed: switched to high-speed mode (43000 kHz)
+SDIO: card ready, 250347520 sectors
+Mounting sd card:
+sdio_sdcard_init: starting SD card init (0, 0)
+sdcard_init: ocr=0xc0ff8000 is_sdhc=1
+sdcard_init: CID MID=0x1b OID=SM PNM=ED2S5 PRV=3.0
+sdcard_init: CID raw: 1b 53 4d 45 44 32 53 35 30 93 4b 57 67 01 56 29
+sdcard_init: rca=0x59b40000 CMD3_status=0x0520
+sdcard_init: CSD ver=1 TRAN_SPEED=0x32 CCCL=0x5b5 sectors=250347520
+sdcard_init: CSD raw: 40 0e 00 32 5b 59 00 03 ba ff 7f 80 0a 40 00 0b
+sdcard_init: CMD7 reply=0x00000700
+sdcard_init: ACMD42 reply=0x00000920
+sdcard_init: CMD55 reply=0x00000920 (APP_CMD=1)
+sdcard_init: ACMD6 reply=0x00000920 (ILLEGAL_CMD=0)
+sdcard_init: CMD16 reply=0x00000900
+sdcard_init: GPIO after ACMD6/CMD16: CLK=0 CMD=1 D0=1 D1=1 D2=1 D3=1
+sdcard_init: SCR st=0 raw: 02 05 84 83 00 00 00 00
+enable_high_speed: switched to high-speed mode (43000 kHz)
+Mount result: 0 - 1
+FatFs cluster size: 64 sectors (32768 bytes)
+Opening dir
+Printing dir contents:
+  .Spotlight-V100
+  .fseventsd
+  testimage2-rpr.jpeg
+  ._testimage2-rpr.jpeg
+  IMG_6754 Medium.jpeg
+  ._IMG_6754 Medium.jpeg
+  Leviathen_demo.jpg
+  ._Leviathen_demo.jpg
+  After_Surviving_the_Apocalypse_I_Built_a_City_in_Another_World
+  bigcat Small.jpeg
+  ._bigcat Small.jpeg
+  Radiant_Blade_of_the_Wilderness
+  leviathen0
+  c000
+  c001
+  Shadow_Slave
+  Bones
+  tbate
+Closing link to dir
+
+chapter bench: /tbate/c001, 43 files; legacy = previous scheduling (4 sessions, probes whenever a row's time is left, whole runs), new = deadline-aware (8 sessions, header look-ahead, yields between MCU rows); interleaved twice to expose drift
+
+jview bench [legacy] /tbate/c001/The Beginning After the End_c001_001.jpg: chapter script (44 s), legacy scheduling; scripted gestures: 1:slow drag up 500 px/s; 2:flick up 3100 px/s; 3:flick up 3100 px/s; 4:flick up 3100 px/s; 5:flick up 3100 px/s; 6:flick up 3100 px/s; 7:flick up 3100 px/s; 8:flick up 5000 px/s; 9:flick up 5000 px/s; 10:flick up 5000 px/s; 11:fling up 8000 px/s; 12:fling up 8000 px/s; 13:fling up 8000 px/s; 14:fling up 8000 px/s; 15:fling up 8000 px/s; 16:fling up 8000 px/s; 17:fling down 8000 px/s; 18:fling down 8000 px/s; 19:flick down 3100 px/s; 20:steady drag up 200 px/s; 21:flick up 3100 px/s;
+jview[legacy] open /tbate/c001/The Beginning After the End_c001_001.jpg: 480x1296, MCU 8 px; document: file 0 of 43, files [0, 0] probed so far (rows 0 to 1296), viewport 800 rows; legacy scheduling, 4 decoder sessions; ring 3822 rows (3583 KB PSRAM), checkpoints every 8 MCU rows (124 per file); open+header 4.77 ms, cache clean+invalidate 98 us (once), panel fill 1 us; first screen 100 rows decoded in 42.90 ms; panel transfer 15175 us DMA, 15561 us total incl. setup and drain (480x800, uncontended, stream) -> on screen 63.79 ms after open
+jview[legacy]: t=2.60 s now in file 1 of 43 (/tbate/c001/The Beginning After the End_c001_002.jpg), document row 932
+jview[legacy]: t=3.87 s now in file 2 of 43 (/tbate/c001/The Beginning After the End_c001_003.jpg), document row 2193
+jview[legacy]: t=4.81 s now in file 3 of 43 (/tbate/c001/The Beginning After the End_c001_004.jpg), document row 3504
+jview[legacy]: t=6.18 s now in file 4 of 43 (/tbate/c001/The Beginning After the End_c001_005.jpg), document row 4798
+jview[legacy]: t=7.66 s now in file 5 of 43 (/tbate/c001/The Beginning After the End_c001_006.jpg), document row 6097
+jview[legacy]: t=9.18 s now in file 6 of 43 (/tbate/c001/The Beginning After the End_c001_007.jpg), document row 7433
+jview[legacy]: t=10.70 s now in file 7 of 43 (/tbate/c001/The Beginning After the End_c001_008.jpg), document row 8703
+jview[legacy]: t=12.23 s now in file 8 of 43 (/tbate/c001/The Beginning After the End_c001_009.jpg), document row 10010
+jview[legacy]: t=12.70 s now in file 9 of 43 (/tbate/c001/The Beginning After the End_c001_010.jpg), document row 11286
+jview[legacy]: t=14.27 s now in file 10 of 43 (/tbate/c001/The Beginning After the End_c001_011.jpg), document row 12610
+jview[legacy]: t=15.97 s now in file 11 of 43 (/tbate/c001/The Beginning After the End_c001_012.jpg), document row 13946
+jview[legacy]: t=16.32 s now in file 12 of 43 (/tbate/c001/The Beginning After the End_c001_013.jpg), document row 15252
+jview[legacy]: t=17.97 s now in file 13 of 43 (/tbate/c001/The Beginning After the End_c001_014.jpg), document row 16572
+jview[legacy]: t=18.19 s now in file 14 of 43 (/tbate/c001/The Beginning After the End_c001_015.jpg), document row 17939
+jview[legacy]: t=20.10 s now in file 15 of 43 (/tbate/c001/The Beginning After the End_c001_016.jpg), document row 19409
+jview[legacy]: t=20.34 s now in file 16 of 43 (/tbate/c001/The Beginning After the End_c001_017.jpg), document row 20681
+jview[legacy]: t=20.98 s now in file 17 of 43 (/tbate/c001/The Beginning After the End_c001_018.jpg), document row 21981
+jview[legacy]: t=22.44 s now in file 18 of 43 (/tbate/c001/The Beginning After the End_c001_019.jpg), document row 23503
+jview[legacy]: t=22.72 s now in file 19 of 43 (/tbate/c001/The Beginning After the End_c001_020.jpg), document row 24702
+jview[legacy]: t=24.56 s now in file 20 of 43 (/tbate/c001/The Beginning After the End_c001_021.jpg), document row 26123
+jview[legacy]: t=24.77 s now in file 21 of 43 (/tbate/c001/The Beginning After the End_c001_022.jpg), document row 27431
+jview[legacy]: t=26.67 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 28950
+jview[legacy]: t=26.91 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 30350
+jview[legacy]: t=27.26 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 31469
+jview[legacy]: t=29.00 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 32830
+jview[legacy]: t=29.27 s now in file 26 of 43 (/tbate/c001/The Beginning After the End_c001_027.jpg), document row 34192
+jview[legacy] gesture 1: 902 frames in 30344 ms, 864 display updates; frame interval avg 33.7 / min 33.3 / max 105.6 ms, 34 overruns (> 33.3 ms); update interval avg 35.0 / min 33.3 / max 100.0 ms (28.6 fps); 0 lag frames; top speed 8940 px/s
+jview[legacy] gesture 1: per frame avg/max ms: work 4.02/105.17, touch 0.01/0.06, decode 3.06/103.36 (demand 0.00, prefetch 3.06), display start 0.103, display DMA wait 0.00/0.02, strip DMA wait 0.049, cache maint 0.000, sleep 29.53 (88%)
+jview[legacy] gesture 1: decoder: 2738 MCU rows (0 demand, 2738 prefetch; 1009 us/row incl. refills), 97 refills (avg 2115 / max 3269 us), slowest row 4416 us, 0 restores, 0 reopens, 45 rows discarded, 330 checkpoints (157 us each)
+jview[legacy] gesture 1: document: 28 files probed (7.57 ms each, 0 urgent), 47 decoder session switches (31 unparks, 2.15 ms avg, max 2.36; 16 reopens after eviction, 7.93 ms avg; 0 evictions inside the look-ahead), 0 decode yields
+jview[legacy] gesture 1: overruns by frame content (frames / overruns / max work ms): header probe 19/9/58.7; urgent probe 0/0/0.0; session switch 28/13/58.7; reopen 16/14/105.2; SD refill 62/33/105.2; decode yield 0/0/0.0; none of these 835/1/34.7; excess over 33.3 ms avg 8.81 / max 71.83 ms
+jview[legacy] gesture 1: display: stream 8 KB chunks, 863 transfers avg 15.73 / max 28.73 ms; P waited for X 4293 times (0.749 ms/transfer); paused for SD 0 times
+jview[legacy] gesture 1: power: avg 848 mW (242 samples, max 977); active windows 848 mW (242), idle windows 0 mW (0)
+jview[legacy] gesture 1: overrun t=2.57 s (gesture 1, 3089 px/s): work 34.79 ms (+1.46) = touch 0.01 + demand 0.00 (0 rows) + prefetch 33.58 (27 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.19; within decode: switches 2.04 (1), reopens 0.00 (0), SD refills 3.00 (1), 0 restores
+jview[legacy] gesture 1: overrun t=4.13 s (gesture 1, 3090 px/s): work 35.58 ms (+2.24) = touch 0.00 + demand 0.00 (0 rows) + prefetch 27.95 (13 rows, 2 runs, 0 yields) + probes 6.65 (1) + display wait 0.00 + other 0.97; within decode: switches 3.99 (2), reopens 0.00 (0), SD refills 4.07 (2), 0 restores
+jview[legacy] gesture 1: overrun t=5.74 s (gesture 1, 3180 px/s): work 37.32 ms (+3.98) = touch 0.00 + demand 0.00 (0 rows) + prefetch 29.97 (20 rows, 1 runs, 0 yields) + probes 6.54 (1) + display wait 0.00 + other 0.80; within decode: switches 2.16 (1), reopens 0.00 (0), SD refills 2.92 (1), 0 restores
+jview[legacy] gesture 1: overrun t=5.78 s (gesture 1, 3125 px/s): work 39.10 ms (+5.76) = touch 0.02 + demand 0.00 (0 rows) + prefetch 38.02 (26 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.04; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 1.57 (1), 0 restores
+jview[legacy] gesture 1: overrun t=7.35 s (gesture 1, 3120 px/s): work 39.64 ms (+6.31) = touch 0.00 + demand 0.00 (0 rows) + prefetch 32.63 (19 rows, 1 runs, 0 yields) + probes 6.21 (1) + display wait 0.00 + other 0.80; within decode: switches 2.16 (1), reopens 0.00 (0), SD refills 2.89 (1), 0 restores
+jview[legacy] gesture 1: overrun t=8.99 s (gesture 1, 3149 px/s): work 58.70 ms (+25.36) = touch 0.02 + demand 0.00 (0 rows) + prefetch 49.92 (47 rows, 2 runs, 0 yields) + probes 7.12 (1) + display wait 0.02 + other 1.62; within decode: switches 4.30 (2), reopens 0.00 (0), SD refills 3.67 (2), 0 restores
+jview[legacy] gesture 1: overrun t=10.55 s (gesture 1, 3090 px/s): work 38.16 ms (+4.83) = touch 0.00 + demand 0.00 (0 rows) + prefetch 30.30 (33 rows, 1 runs, 0 yields) + probes 6.90 (1) + display wait 0.00 + other 0.96; within decode: switches 2.20 (1), reopens 0.00 (0), SD refills 1.23 (1), 0 restores
+jview[legacy] gesture 1: overrun t=10.59 s (gesture 1, 3128 px/s): work 46.88 ms (+13.55) = touch 0.02 + demand 0.00 (0 rows) + prefetch 45.38 (38 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.47; within decode: switches 2.12 (1), reopens 0.00 (0), SD refills 3.27 (1), 0 restores
+jview[legacy] gesture 1: overrun t=14.10 s (gesture 1, 4949 px/s): work 36.78 ms (+3.45) = touch 0.02 + demand 0.00 (0 rows) + prefetch 34.63 (68 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 2.11; within decode: switches 0.00 (0), reopens 6.57 (1), SD refills 1.57 (1), 0 restores
+jview[legacy] gesture 1: overrun t=15.97 s (gesture 1, 5024 px/s): work 34.89 ms (+1.55) = touch 0.02 + demand 0.00 (0 rows) + prefetch 25.97 (47 rows, 1 runs, 0 yields) + probes 7.49 (1) + display wait 0.02 + other 1.40; within decode: switches 2.18 (1), reopens 0.00 (0), SD refills 2.45 (1), 0 restores
+jview[legacy] gesture 1: overrun t=16.04 s (gesture 1, 4999 px/s): work 45.03 ms (+11.70) = touch 0.02 + demand 0.00 (0 rows) + prefetch 43.11 (56 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 1.90; within decode: switches 2.19 (1), reopens 0.00 (0), SD refills 1.89 (1), 0 restores
+jview[legacy] gesture 1: overrun t=17.85 s (gesture 1, 8670 px/s): work 35.61 ms (+2.28) = touch 0.00 + demand 0.00 (0 rows) + prefetch 10.95 (8 rows, 1 runs, 0 yields) + probes 23.34 (3) + display wait 0.00 + other 1.31; within decode: switches 2.01 (1), reopens 0.00 (0), SD refills 1.46 (1), 0 restores
+jview[legacy] gesture 1: overrun t=17.92 s (gesture 1, 7272 px/s): work 45.94 ms (+12.60) = touch 0.02 + demand 0.00 (0 rows) + prefetch 44.56 (39 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.34; within decode: switches 0.00 (0), reopens 7.53 (1), SD refills 2.09 (1), 0 restores
+jview[legacy] gesture 1: overrun t=17.97 s (gesture 1, 6369 px/s): work 48.69 ms (+15.35) = touch 0.02 + demand 0.00 (0 rows) + prefetch 47.22 (39 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.43; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.36 (1), 0 restores
+jview[legacy] gesture 1: overrun t=18.02 s (gesture 1, 5535 px/s): work 40.60 ms (+7.27) = touch 0.02 + demand 0.00 (0 rows) + prefetch 38.83 (32 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.73; within decode: switches 0.00 (0), reopens 7.88 (1), SD refills 2.17 (1), 0 restores
+jview[legacy] gesture 1: overrun t=20.06 s (gesture 1, 8940 px/s): work 39.50 ms (+6.17) = touch 0.00 + demand 0.00 (0 rows) + prefetch 22.45 (13 rows, 1 runs, 0 yields) + probes 15.98 (2) + display wait 0.00 + other 1.06; within decode: switches 2.19 (1), reopens 0.00 (0), SD refills 1.84 (1), 0 restores
+jview[legacy] gesture 1: overrun t=20.10 s (gesture 1, 8000 px/s): work 41.46 ms (+8.13) = touch 0.06 + demand 0.00 (0 rows) + prefetch 40.44 (24 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 0.97; within decode: switches 0.00 (0), reopens 7.49 (1), SD refills 2.09 (1), 0 restores
+jview[legacy] gesture 1: overrun t=20.20 s (gesture 1, 5867 px/s): work 36.49 ms (+3.16) = touch 0.02 + demand 0.00 (0 rows) + prefetch 34.93 (25 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.53; within decode: switches 0.00 (0), reopens 7.88 (1), SD refills 2.18 (1), 0 restores
+jview[legacy] gesture 1: overrun t=22.34 s (gesture 1, 7273 px/s): work 37.70 ms (+4.37) = touch 0.02 + demand 0.00 (0 rows) + prefetch 36.08 (31 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.59; within decode: switches 0.00 (0), reopens 8.14 (1), SD refills 2.16 (1), 0 restores
+jview[legacy] gesture 1: overrun t=22.45 s (gesture 1, 5391 px/s): work 34.74 ms (+1.41) = touch 0.02 + demand 0.00 (0 rows) + prefetch 32.82 (19 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.89; within decode: switches 1.97 (1), reopens 0.00 (0), SD refills 4.94 (2), 0 restores
+jview[legacy] gesture 1: overrun t=24.51 s (gesture 1, 7273 px/s): work 43.78 ms (+10.45) = touch 0.02 + demand 0.00 (0 rows) + prefetch 42.28 (22 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.46; within decode: switches 0.00 (0), reopens 8.06 (1), SD refills 2.10 (1), 0 restores
+jview[legacy] gesture 1: overrun t=24.62 s (gesture 1, 5298 px/s): work 39.88 ms (+6.54) = touch 0.02 + demand 0.00 (0 rows) + prefetch 38.13 (22 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.71; within decode: switches 0.00 (0), reopens 8.23 (1), SD refills 2.05 (1), 0 restores
+jview[legacy] gesture 1: overrun t=24.66 s (gesture 1, 4726 px/s): work 34.71 ms (+1.38) = touch 0.02 + demand 0.00 (0 rows) + prefetch 33.17 (25 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.50; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 0.00 (0), 0 restores
+jview[legacy] gesture 1: overrun t=26.67 s (gesture 1, 8789 px/s): work 36.62 ms (+3.29) = touch 0.02 + demand 0.00 (0 rows) + prefetch 35.34 (27 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.24; within decode: switches 0.00 (0), reopens 8.15 (1), SD refills 2.10 (1), 0 restores
+jview[legacy] gesture 1: overrun t=26.70 s (gesture 1, 8000 px/s): work 46.29 ms (+12.96) = touch 0.02 + demand 0.00 (0 rows) + prefetch 45.37 (28 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 0.90; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.82 (1), 0 restores
+jview[legacy] gesture 1: overrun t=26.78 s (gesture 1, 6371 px/s): work 43.38 ms (+10.05) = touch 0.02 + demand 0.00 (0 rows) + prefetch 41.63 (27 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.71; within decode: switches 0.00 (0), reopens 8.34 (1), SD refills 2.10 (1), 0 restores
+jview[legacy] gesture 1: overrun t=26.83 s (gesture 1, 5622 px/s): work 51.50 ms (+18.16) = touch 0.02 + demand 0.00 (0 rows) + prefetch 49.90 (28 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.55; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 4.80 (2), 0 restores
+jview[legacy] gesture 1: overrun t=26.91 s (gesture 1, 4410 px/s): work 43.25 ms (+9.92) = touch 0.02 + demand 0.00 (0 rows) + prefetch 41.16 (25 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 2.05; within decode: switches 0.00 (0), reopens 8.48 (1), SD refills 2.09 (1), 0 restores
+jview[legacy] gesture 1: overrun t=28.86 s (gesture 1, 8940 px/s): work 35.35 ms (+2.01) = touch 0.00 + demand 0.00 (0 rows) + prefetch 7.78 (2 rows, 1 runs, 0 yields) + probes 26.25 (3) + display wait 0.00 + other 1.32; within decode: switches 2.01 (1), reopens 0.00 (0), SD refills 2.92 (1), 0 restores
+jview[legacy] gesture 1: overrun t=28.93 s (gesture 1, 7272 px/s): work 34.06 ms (+0.73) = touch 0.01 + demand 0.00 (0 rows) + prefetch 32.76 (23 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.27; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 1.76 (1), 0 restores
+jview[legacy] gesture 1: overrun t=28.96 s (gesture 1, 6596 px/s): work 40.71 ms (+7.38) = touch 0.02 + demand 0.00 (0 rows) + prefetch 39.17 (26 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.52; within decode: switches 0.00 (0), reopens 8.55 (1), SD refills 2.04 (1), 0 restores
+jview[legacy] gesture 1: overrun t=29.00 s (gesture 1, 5864 px/s): work 34.16 ms (+0.83) = touch 0.06 + demand 0.00 (0 rows) + prefetch 32.66 (24 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.42; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.67 (1), 0 restores
+jview[legacy] gesture 1: overrun t=29.07 s (gesture 1, 4830 px/s): work 36.47 ms (+3.14) = touch 0.02 + demand 0.00 (0 rows) + prefetch 34.46 (23 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.97; within decode: switches 0.00 (0), reopens 8.58 (1), SD refills 3.23 (2), 0 restores
+jview[legacy] gesture 1: overrun t=31.04 s (gesture 1, 8910 px/s): work 105.17 ms (+71.83) = touch 0.01 + demand 0.00 (0 rows) + prefetch 103.36 (70 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 1.80; within decode: switches 0.00 (0), reopens 8.25 (1), SD refills 6.88 (3), 0 restores
+jview[legacy]: t=33.50 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 34051
+jview[legacy]: t=33.67 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 32763
+jview[legacy] gesture 2: 67 frames in 2362 ms, 63 display updates; frame interval avg 35.8 / min 33.3 / max 117.8 ms, 4 overruns (> 33.3 ms); update interval avg 35.8 / min 33.3 / max 117.8 ms (27.9 fps); 0 lag frames; top speed 8910 px/s
+jview[legacy] gesture 2: per frame avg/max ms: work 6.83/117.02, touch 0.01/0.03, decode 5.94/114.21 (demand 0.00, prefetch 5.94), display start 0.100, display DMA wait 0.00/0.02, strip DMA wait 0.097, cache maint 0.000, sleep 28.31 (80%)
+jview[legacy] gesture 2: decoder: 300 MCU rows (0 demand, 300 prefetch; 1326 us/row incl. refills), 16 refills (avg 2395 / max 3074 us), slowest row 4705 us, 17 restores, 2 reopens, 93 rows discarded, 20 checkpoints (126 us each)
+jview[legacy] gesture 2: document: 0 files probed (0.00 ms each, 0 urgent), 2 decoder session switches (0 unparks, 0.00 ms avg, max 2.36; 2 reopens after eviction, 8.03 ms avg; 0 evictions inside the look-ahead), 0 decode yields
+jview[legacy] gesture 2: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 0/0/0.0; reopen 2/2/117.0; SD refill 7/4/117.0; decode yield 0/0/0.0; none of these 60/0/30.7; excess over 33.3 ms avg 40.00 / max 83.68 ms
+jview[legacy] gesture 2: display: stream 8 KB chunks, 63 transfers avg 15.56 / max 21.28 ms; P waited for X 308 times (0.628 ms/transfer); paused for SD 0 times
+jview[legacy] gesture 2: power: avg 863 mW (19 samples, max 954); active windows 863 mW (19), idle windows 0 mW (0)
+jview[legacy] gesture 2: overrun t=33.28 s (gesture 2, 8910 px/s): work 36.19 ms (+2.85) = touch 0.00 + demand 0.00 (0 rows) + prefetch 33.56 (16 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 2.61; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 7.31 (3), 3 restores
+jview[legacy] gesture 2: overrun t=33.38 s (gesture 2, 6612 px/s): work 117.02 ms (+83.68) = touch 0.02 + demand 0.00 (0 rows) + prefetch 114.21 (95 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 2.78; within decode: switches 0.00 (0), reopens 8.04 (1), SD refills 6.94 (3), 1 restores
+jview[legacy] gesture 2: overrun t=33.53 s (gesture 2, 4293 px/s): work 33.58 ms (+0.25) = touch 0.02 + demand 0.00 (0 rows) + prefetch 31.09 (16 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 2.46; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 6.06 (2), 2 restores
+jview[legacy] gesture 2: overrun t=35.50 s (gesture 2, 3149 px/s): work 106.55 ms (+73.22) = touch 0.02 + demand 0.00 (0 rows) + prefetch 104.94 (89 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.58; within decode: switches 0.00 (0), reopens 8.03 (1), SD refills 3.78 (2), 0 restores
+jview[legacy]: t=40.78 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 32866
+jview[legacy] gesture 3: 168 frames in 5571 ms, 161 display updates; frame interval avg 33.4 / min 33.3 / max 37.5 ms, 1 overruns (> 33.3 ms); update interval avg 34.4 / min 33.3 / max 70.8 ms (29.1 fps); 0 lag frames; top speed 3130 px/s
+jview[legacy] gesture 3: per frame avg/max ms: work 1.97/37.10, touch 0.01/0.03, decode 1.30/35.21 (demand 0.00, prefetch 1.30), display start 0.097, display DMA wait 0.00/0.02, strip DMA wait 0.034, cache maint 0.000, sleep 31.10 (94%)
+jview[legacy] gesture 3: decoder: 143 MCU rows (0 demand, 143 prefetch; 1528 us/row incl. refills), 6 refills (avg 2408 / max 2757 us), slowest row 4186 us, 1 restores, 0 reopens, 0 rows discarded, 16 checkpoints (151 us each)
+jview[legacy] gesture 3: document: 0 files probed (0.00 ms each, 0 urgent), 3 decoder session switches (1 unparks, 2.02 ms avg, max 2.36; 2 reopens after eviction, 8.47 ms avg; 0 evictions inside the look-ahead), 0 decode yields
+jview[legacy] gesture 3: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 1/0/22.7; reopen 2/1/37.1; SD refill 6/1/37.1; decode yield 0/0/0.0; none of these 162/0/31.0; excess over 33.3 ms avg 3.77 / max 3.77 ms
+jview[legacy] gesture 3: display: stream 8 KB chunks, 161 transfers avg 15.33 / max 19.63 ms; P waited for X 538 times (0.361 ms/transfer); paused for SD 0 times
+jview[legacy] gesture 3: power: avg 848 mW (46 samples, max 925); active windows 848 mW (46), idle windows 0 mW (0)
+jview[legacy] gesture 3: overrun t=40.64 s (gesture 3, 3119 px/s): work 37.10 ms (+3.77) = touch 0.02 + demand 0.00 (0 rows) + prefetch 35.21 (25 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.86; within decode: switches 0.00 (0), reopens 8.46 (1), SD refills 2.03 (1), 0 restores
+jview[legacy] session: 1305 frames in 44009 ms, 1088 display updates; frame interval avg 33.7 / min 33.3 / max 117.8 ms, 39 overruns (> 33.3 ms); update interval avg 38.4 / min 33.3 / max 2238.9 ms (26.1 fps); 0 lag frames; top speed 8940 px/s
+jview[legacy] session: per frame avg/max ms: work 3.44/117.02, touch 0.01/0.06, decode 2.60/114.21 (demand 0.00, prefetch 2.60), display start 0.089, display DMA wait 0.00/0.02, strip DMA wait 0.044, cache maint 0.000, sleep 30.17 (89%)
+jview[legacy] session: decoder: 3213 MCU rows (0 demand, 3213 prefetch; 1056 us/row incl. refills), 121 refills (avg 2157 / max 3269 us), slowest row 4705 us, 18 restores, 2 reopens, 138 rows discarded, 370 checkpoints (155 us each)
+jview[legacy] session: document: 29 files probed (7.52 ms each, 1 urgent), 53 decoder session switches (33 unparks, 2.14 ms avg, max 2.36; 20 reopens after eviction, 7.99 ms avg; 0 evictions inside the look-ahead), 0 decode yields
+jview[legacy] session: overruns by frame content (frames / overruns / max work ms): header probe 20/9/58.7; urgent probe 1/0/20.9; session switch 30/13/58.7; reopen 20/17/117.0; SD refill 76/38/117.0; decode yield 0/0/0.0; none of these 1224/1/34.7; excess over 33.3 ms avg 11.88 / max 83.68 ms
+jview[legacy] session: display: stream 8 KB chunks, 1088 transfers avg 15.66 / max 28.73 ms; P waited for X 5139 times (0.684 ms/transfer); paused for SD 0 times
+jview[legacy] session: power: avg 844 mW (351 samples, max 977); active windows 849 mW (308), idle windows 808 mW (43)
+jview[legacy] session: ring stats: 245 runs (1 demand, 244 ahead, 0 behind), 3175 rows stored, 0 io errors; document: files [0, 29] of 43 probed (30 probes, 0 chain ends), 53 session switches, 20 reopens after eviction (46 evictions), 0 decode errors, 0 rows cleared
+jview[legacy] session: SD 783 reads (6837 blocks), 0 retries, 0 failures, 0 CRC errors, RXSTALL in 0 attempts; direct-path panel DMA paused 0 times for SD, 0.00 ms total
+jview bench [legacy] /tbate/c001/The Beginning After the End_c001_001.jpg: result 1
+
+jview bench [new] /tbate/c001/The Beginning After the End_c001_001.jpg: chapter script (44 s), deadline-aware scheduling; scripted gestures: 1:slow drag up 500 px/s; 2:flick up 3100 px/s; 3:flick up 3100 px/s; 4:flick up 3100 px/s; 5:flick up 3100 px/s; 6:flick up 3100 px/s; 7:flick up 3100 px/s; 8:flick up 5000 px/s; 9:flick up 5000 px/s; 10:flick up 5000 px/s; 11:fling up 8000 px/s; 12:fling up 8000 px/s; 13:fling up 8000 px/s; 14:fling up 8000 px/s; 15:fling up 8000 px/s; 16:fling up 8000 px/s; 17:fling down 8000 px/s; 18:fling down 8000 px/s; 19:flick down 3100 px/s; 20:steady drag up 200 px/s; 21:flick up 3100 px/s;
+jview[new] open /tbate/c001/The Beginning After the End_c001_001.jpg: 480x1296, MCU 8 px; document: file 0 of 43, files [0, 0] probed so far (rows 0 to 1296), viewport 800 rows; deadline-aware scheduling, 8 decoder sessions; ring 3822 rows (3583 KB PSRAM), checkpoints every 8 MCU rows (124 per file); open+header 4.87 ms, cache clean+invalidate 105 us (once), panel fill 0 us; first screen 100 rows decoded in 42.89 ms; panel transfer 15180 us DMA, 15481 us total incl. setup and drain (480x800, uncontended, stream) -> on screen 63.79 ms after open
+jview[new]: t=2.60 s now in file 1 of 43 (/tbate/c001/The Beginning After the End_c001_002.jpg), document row 932
+jview[new]: t=3.93 s now in file 2 of 43 (/tbate/c001/The Beginning After the End_c001_003.jpg), document row 2194
+jview[new]: t=4.87 s now in file 3 of 43 (/tbate/c001/The Beginning After the End_c001_004.jpg), document row 3504
+jview[new]: t=6.23 s now in file 4 of 43 (/tbate/c001/The Beginning After the End_c001_005.jpg), document row 4796
+jview[new]: t=7.70 s now in file 5 of 43 (/tbate/c001/The Beginning After the End_c001_006.jpg), document row 6097
+jview[new]: t=9.20 s now in file 6 of 43 (/tbate/c001/The Beginning After the End_c001_007.jpg), document row 7390
+jview[new]: t=10.73 s now in file 7 of 43 (/tbate/c001/The Beginning After the End_c001_008.jpg), document row 8711
+jview[new]: t=12.23 s now in file 8 of 43 (/tbate/c001/The Beginning After the End_c001_009.jpg), document row 10085
+jview[new]: t=12.63 s now in file 9 of 43 (/tbate/c001/The Beginning After the End_c001_010.jpg), document row 11301
+jview[new]: t=14.21 s now in file 10 of 43 (/tbate/c001/The Beginning After the End_c001_011.jpg), document row 12667
+jview[new]: t=14.80 s now in file 11 of 43 (/tbate/c001/The Beginning After the End_c001_012.jpg), document row 13876
+jview[new]: t=16.20 s now in file 12 of 43 (/tbate/c001/The Beginning After the End_c001_013.jpg), document row 15285
+jview[new]: t=17.86 s now in file 13 of 43 (/tbate/c001/The Beginning After the End_c001_014.jpg), document row 16637
+jview[new]: t=18.10 s now in file 14 of 43 (/tbate/c001/The Beginning After the End_c001_015.jpg), document row 17996
+jview[new]: t=18.53 s now in file 15 of 43 (/tbate/c001/The Beginning After the End_c001_016.jpg), document row 19276
+jview[new]: t=20.20 s now in file 16 of 43 (/tbate/c001/The Beginning After the End_c001_017.jpg), document row 20799
+jview[new]: t=20.43 s now in file 17 of 43 (/tbate/c001/The Beginning After the End_c001_018.jpg), document row 22033
+jview[new]: t=22.26 s now in file 18 of 43 (/tbate/c001/The Beginning After the End_c001_019.jpg), document row 23394
+jview[new]: t=22.50 s now in file 19 of 43 (/tbate/c001/The Beginning After the End_c001_020.jpg), document row 24752
+jview[new]: t=22.97 s now in file 20 of 43 (/tbate/c001/The Beginning After the End_c001_021.jpg), document row 26075
+jview[new]: t=24.60 s now in file 21 of 43 (/tbate/c001/The Beginning After the End_c001_022.jpg), document row 27556
+jview[new]: t=24.83 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 28790
+jview[new]: t=26.66 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 30150
+jview[new]: t=26.90 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 31509
+jview[new]: t=27.37 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 32832
+jview[new]: t=29.00 s now in file 26 of 43 (/tbate/c001/The Beginning After the End_c001_027.jpg), document row 34312
+jview[new]: t=29.24 s now in file 27 of 43 (/tbate/c001/The Beginning After the End_c001_028.jpg), document row 35547
+jview[new]: t=31.23 s now in file 26 of 43 (/tbate/c001/The Beginning After the End_c001_027.jpg), document row 35337
+jview[new]: t=31.50 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 34126
+jview[new]: t=33.30 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 32655
+jview[new]: t=33.53 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 31436
+jview[new]: t=34.17 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 30090
+jview[new]: t=35.93 s now in file 21 of 43 (/tbate/c001/The Beginning After the End_c001_022.jpg), document row 28722
+jview[new]: t=39.00 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 28752
+jview[new]: t=41.00 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 30106
+jview[new] gesture 1: 1254 frames in 41768 ms, 1205 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 34.6 / min 33.3 / max 100.0 ms (28.9 fps); 0 lag frames; top speed 8910 px/s
+jview[new] gesture 1: per frame avg/max ms: work 3.82/32.58, touch 0.01/0.03, decode 2.93/31.36 (demand 0.00, prefetch 2.93), display start 0.104, display DMA wait 0.00/0.02, strip DMA wait 0.055, cache maint 0.000, sleep 29.39 (88%)
+jview[new] gesture 1: decoder: 3385 MCU rows (0 demand, 3385 prefetch; 1084 us/row incl. refills), 149 refills (avg 2199 / max 3348 us), slowest row 5079 us, 50 restores, 7 reopens, 96 rows discarded, 353 checkpoints (152 us each)
+jview[new] gesture 1: document: 28 files probed (7.56 ms each, 0 urgent), 57 decoder session switches (55 unparks, 2.12 ms avg, max 2.34; 2 reopens after eviction, 7.73 ms avg; 0 evictions inside the look-ahead), 92 decode yields
+jview[new] gesture 1: overruns by frame content (frames / overruns / max work ms): header probe 21/0/32.0; urgent probe 0/0/0.0; session switch 53/0/32.6; reopen 2/0/28.6; SD refill 97/0/32.6; decode yield 92/0/32.6; none of these 1132/0/29.9; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview[new] gesture 1: display: stream 8 KB chunks, 1204 transfers avg 15.71 / max 27.89 ms; P waited for X 5996 times (0.741 ms/transfer); paused for SD 0 times
+jview[new] gesture 1: power: avg 852 mW (334 samples, max 991); active windows 852 mW (334), idle windows 0 mW (0)
+jview[new] session: 1320 frames in 44001 ms, 1205 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 34.6 / min 33.3 / max 100.0 ms (28.9 fps); 0 lag frames; top speed 8910 px/s
+jview[new] session: per frame avg/max ms: work 3.66/32.58, touch 0.01/0.03, decode 2.79/31.36 (demand 0.00, prefetch 2.79), display start 0.099, display DMA wait 0.00/0.02, strip DMA wait 0.053, cache maint 0.000, sleep 29.58 (89%)
+jview[new] session: decoder: 3417 MCU rows (0 demand, 3417 prefetch; 1078 us/row incl. refills), 151 refills (avg 2191 / max 3348 us), slowest row 5079 us, 50 restores, 7 reopens, 96 rows discarded, 357 checkpoints (152 us each)
+jview[new] session: document: 29 files probed (7.51 ms each, 1 urgent), 58 decoder session switches (56 unparks, 2.12 ms avg, max 2.34; 2 reopens after eviction, 7.73 ms avg; 0 evictions inside the look-ahead), 92 decode yields
+jview[new] session: overruns by frame content (frames / overruns / max work ms): header probe 22/0/32.0; urgent probe 1/0/21.0; session switch 54/0/32.6; reopen 2/0/28.6; SD refill 98/0/32.6; decode yield 92/0/32.6; none of these 1197/0/29.9; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview[new] session: display: stream 8 KB chunks, 1205 transfers avg 15.71 / max 27.89 ms; P waited for X 5996 times (0.740 ms/transfer); paused for SD 0 times
+jview[new] session: power: avg 850 mW (351 samples, max 991); active windows 851 mW (335), idle windows 814 mW (16)
+jview[new] session: ring stats: 303 runs (1 demand, 302 ahead, 0 behind), 3421 rows stored, 0 io errors; document: files [0, 29] of 43 probed (30 probes, 0 chain ends), 58 session switches, 2 reopens after eviction (24 evictions), 0 decode errors, 0 rows cleared
+jview[new] session: SD 662 reads (7801 blocks), 0 retries, 0 failures, 0 CRC errors, RXSTALL in 0 attempts; direct-path panel DMA paused 0 times for SD, 0.00 ms total
+jview bench [new] /tbate/c001/The Beginning After the End_c001_001.jpg: result 1
+
+jview bench [legacy2] /tbate/c001/The Beginning After the End_c001_001.jpg: chapter script (44 s), legacy scheduling; scripted gestures: 1:slow drag up 500 px/s; 2:flick up 3100 px/s; 3:flick up 3100 px/s; 4:flick up 3100 px/s; 5:flick up 3100 px/s; 6:flick up 3100 px/s; 7:flick up 3100 px/s; 8:flick up 5000 px/s; 9:flick up 5000 px/s; 10:flick up 5000 px/s; 11:fling up 8000 px/s; 12:fling up 8000 px/s; 13:fling up 8000 px/s; 14:fling up 8000 px/s; 15:fling up 8000 px/s; 16:fling up 8000 px/s; 17:fling down 8000 px/s; 18:fling down 8000 px/s; 19:flick down 3100 px/s; 20:steady drag up 200 px/s; 21:flick up 3100 px/s;
+jview[legacy2] open /tbate/c001/The Beginning After the End_c001_001.jpg: 480x1296, MCU 8 px; document: file 0 of 43, files [0, 0] probed so far (rows 0 to 1296), viewport 800 rows; legacy scheduling, 4 decoder sessions; ring 3822 rows (3583 KB PSRAM), checkpoints every 8 MCU rows (124 per file); open+header 4.84 ms, cache clean+invalidate 99 us (once), panel fill 0 us; first screen 100 rows decoded in 42.90 ms; panel transfer 15179 us DMA, 15484 us total incl. setup and drain (480x800, uncontended, stream) -> on screen 63.76 ms after open
+jview[legacy2]: t=2.60 s now in file 1 of 43 (/tbate/c001/The Beginning After the End_c001_002.jpg), document row 932
+jview[legacy2]: t=3.87 s now in file 2 of 43 (/tbate/c001/The Beginning After the End_c001_003.jpg), document row 2193
+jview[legacy2]: t=4.81 s now in file 3 of 43 (/tbate/c001/The Beginning After the End_c001_004.jpg), document row 3504
+jview[legacy2]: t=6.18 s now in file 4 of 43 (/tbate/c001/The Beginning After the End_c001_005.jpg), document row 4802
+jview[legacy2]: t=7.65 s now in file 5 of 43 (/tbate/c001/The Beginning After the End_c001_006.jpg), document row 6093
+jview[legacy2]: t=9.18 s now in file 6 of 43 (/tbate/c001/The Beginning After the End_c001_007.jpg), document row 7432
+jview[legacy2]: t=10.70 s now in file 7 of 43 (/tbate/c001/The Beginning After the End_c001_008.jpg), document row 8705
+jview[legacy2]: t=12.23 s now in file 8 of 43 (/tbate/c001/The Beginning After the End_c001_009.jpg), document row 10017
+jview[legacy2]: t=12.70 s now in file 9 of 43 (/tbate/c001/The Beginning After the End_c001_010.jpg), document row 11293
+jview[legacy2]: t=14.27 s now in file 10 of 43 (/tbate/c001/The Beginning After the End_c001_011.jpg), document row 12617
+jview[legacy2]: t=15.96 s now in file 11 of 43 (/tbate/c001/The Beginning After the End_c001_012.jpg), document row 13953
+jview[legacy2]: t=16.31 s now in file 12 of 43 (/tbate/c001/The Beginning After the End_c001_013.jpg), document row 15247
+jview[legacy2]: t=17.96 s now in file 13 of 43 (/tbate/c001/The Beginning After the End_c001_014.jpg), document row 16567
+jview[legacy2]: t=18.19 s now in file 14 of 43 (/tbate/c001/The Beginning After the End_c001_015.jpg), document row 17939
+jview[legacy2]: t=20.09 s now in file 15 of 43 (/tbate/c001/The Beginning After the End_c001_016.jpg), document row 19395
+jview[legacy2]: t=20.34 s now in file 16 of 43 (/tbate/c001/The Beginning After the End_c001_017.jpg), document row 20665
+jview[legacy2]: t=21.01 s now in file 17 of 43 (/tbate/c001/The Beginning After the End_c001_018.jpg), document row 21988
+jview[legacy2]: t=22.44 s now in file 18 of 43 (/tbate/c001/The Beginning After the End_c001_019.jpg), document row 23490
+jview[legacy2]: t=22.71 s now in file 19 of 43 (/tbate/c001/The Beginning After the End_c001_020.jpg), document row 24689
+jview[legacy2]: t=24.51 s now in file 20 of 43 (/tbate/c001/The Beginning After the End_c001_021.jpg), document row 26144
+jview[legacy2]: t=24.76 s now in file 21 of 43 (/tbate/c001/The Beginning After the End_c001_022.jpg), document row 27436
+jview[legacy2]: t=25.46 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 28758
+jview[legacy2]: t=26.90 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 30276
+jview[legacy2]: t=27.27 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 31476
+jview[legacy2]: t=28.98 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 32891
+jview[legacy2]: t=29.19 s now in file 26 of 43 (/tbate/c001/The Beginning After the End_c001_027.jpg), document row 34172
+jview[legacy2] gesture 1: 903 frames in 30387 ms, 867 display updates; frame interval avg 33.7 / min 33.3 / max 131.5 ms, 36 overruns (> 33.3 ms); update interval avg 34.9 / min 33.3 / max 100.0 ms (28.7 fps); 0 lag frames; top speed 8940 px/s
+jview[legacy2] gesture 1: per frame avg/max ms: work 4.07/131.07, touch 0.01/0.06, decode 3.11/128.80 (demand 0.00, prefetch 3.11), display start 0.103, display DMA wait 0.00/0.02, strip DMA wait 0.050, cache maint 0.000, sleep 29.49 (88%)
+jview[legacy2] gesture 1: decoder: 2773 MCU rows (0 demand, 2773 prefetch; 1013 us/row incl. refills), 100 refills (avg 2135 / max 3263 us), slowest row 4593 us, 0 restores, 1 reopens, 63 rows discarded, 335 checkpoints (157 us each)
+jview[legacy2] gesture 1: document: 28 files probed (7.57 ms each, 0 urgent), 48 decoder session switches (33 unparks, 2.15 ms avg, max 2.36; 15 reopens after eviction, 7.88 ms avg; 0 evictions inside the look-ahead), 0 decode yields
+jview[legacy2] gesture 1: overruns by frame content (frames / overruns / max work ms): header probe 19/11/58.7; urgent probe 0/0/0.0; session switch 30/17/131.1; reopen 15/12/131.1; SD refill 63/36/131.1; decode yield 0/0/0.0; none of these 834/0/33.0; excess over 33.3 ms avg 8.60 / max 97.74 ms
+jview[legacy2] gesture 1: display: stream 8 KB chunks, 866 transfers avg 15.72 / max 28.74 ms; P waited for X 4311 times (0.752 ms/transfer); paused for SD 0 times
+jview[legacy2] gesture 1: power: avg 850 mW (240 samples, max 961); active windows 850 mW (240), idle windows 0 mW (0)
+jview[legacy2] gesture 1: overrun t=2.57 s (gesture 1, 3089 px/s): work 34.81 ms (+1.48) = touch 0.01 + demand 0.00 (0 rows) + prefetch 33.59 (27 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.19; within decode: switches 2.03 (1), reopens 0.00 (0), SD refills 2.99 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=4.13 s (gesture 1, 3090 px/s): work 35.53 ms (+2.20) = touch 0.00 + demand 0.00 (0 rows) + prefetch 27.95 (13 rows, 2 runs, 0 yields) + probes 6.62 (1) + display wait 0.00 + other 0.95; within decode: switches 4.00 (2), reopens 0.00 (0), SD refills 4.08 (2), 0 restores
+jview[legacy2] gesture 1: overrun t=5.74 s (gesture 1, 3180 px/s): work 38.82 ms (+5.49) = touch 0.00 + demand 0.00 (0 rows) + prefetch 31.46 (21 rows, 1 runs, 0 yields) + probes 6.55 (1) + display wait 0.00 + other 0.81; within decode: switches 2.17 (1), reopens 0.00 (0), SD refills 2.92 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=5.78 s (gesture 1, 3156 px/s): work 38.72 ms (+5.39) = touch 0.02 + demand 0.00 (0 rows) + prefetch 37.63 (26 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.06; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 1.57 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=7.35 s (gesture 1, 3090 px/s): work 38.04 ms (+4.70) = touch 0.00 + demand 0.00 (0 rows) + prefetch 31.01 (18 rows, 1 runs, 0 yields) + probes 6.22 (1) + display wait 0.00 + other 0.80; within decode: switches 2.16 (1), reopens 0.00 (0), SD refills 2.89 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=8.99 s (gesture 1, 3134 px/s): work 58.69 ms (+25.36) = touch 0.02 + demand 0.00 (0 rows) + prefetch 49.91 (47 rows, 2 runs, 0 yields) + probes 7.12 (1) + display wait 0.02 + other 1.62; within decode: switches 4.29 (2), reopens 0.00 (0), SD refills 3.67 (2), 0 restores
+jview[legacy2] gesture 1: overrun t=10.55 s (gesture 1, 3090 px/s): work 38.14 ms (+4.80) = touch 0.00 + demand 0.00 (0 rows) + prefetch 30.29 (33 rows, 1 runs, 0 yields) + probes 6.88 (1) + display wait 0.00 + other 0.97; within decode: switches 2.20 (1), reopens 0.00 (0), SD refills 1.24 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=10.58 s (gesture 1, 3088 px/s): work 45.91 ms (+12.58) = touch 0.02 + demand 0.00 (0 rows) + prefetch 44.40 (37 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.47; within decode: switches 2.14 (1), reopens 0.00 (0), SD refills 3.26 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=14.10 s (gesture 1, 4949 px/s): work 36.58 ms (+3.24) = touch 0.02 + demand 0.00 (0 rows) + prefetch 34.42 (68 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 2.12; within decode: switches 0.00 (0), reopens 6.49 (1), SD refills 1.50 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=15.97 s (gesture 1, 4949 px/s): work 35.83 ms (+2.50) = touch 0.02 + demand 0.00 (0 rows) + prefetch 26.89 (49 rows, 1 runs, 0 yields) + probes 7.49 (1) + display wait 0.02 + other 1.42; within decode: switches 2.18 (1), reopens 0.00 (0), SD refills 2.45 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=16.04 s (gesture 1, 4963 px/s): work 43.28 ms (+9.94) = touch 0.02 + demand 0.00 (0 rows) + prefetch 41.35 (51 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 1.90; within decode: switches 2.16 (1), reopens 0.00 (0), SD refills 1.89 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=17.85 s (gesture 1, 8670 px/s): work 35.67 ms (+2.34) = touch 0.00 + demand 0.00 (0 rows) + prefetch 10.96 (8 rows, 1 runs, 0 yields) + probes 23.38 (3) + display wait 0.00 + other 1.32; within decode: switches 2.01 (1), reopens 0.00 (0), SD refills 1.46 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=17.92 s (gesture 1, 7273 px/s): work 47.22 ms (+13.89) = touch 0.02 + demand 0.00 (0 rows) + prefetch 45.84 (40 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.34; within decode: switches 0.00 (0), reopens 7.54 (1), SD refills 2.09 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=17.96 s (gesture 1, 6345 px/s): work 48.56 ms (+15.23) = touch 0.06 + demand 0.00 (0 rows) + prefetch 47.08 (39 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.41; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.37 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=18.01 s (gesture 1, 5517 px/s): work 40.87 ms (+7.54) = touch 0.02 + demand 0.00 (0 rows) + prefetch 39.12 (33 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.72; within decode: switches 0.00 (0), reopens 7.84 (1), SD refills 2.16 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=20.05 s (gesture 1, 8670 px/s): work 39.49 ms (+6.16) = touch 0.00 + demand 0.00 (0 rows) + prefetch 22.47 (13 rows, 1 runs, 0 yields) + probes 15.98 (2) + display wait 0.00 + other 1.04; within decode: switches 2.22 (1), reopens 0.00 (0), SD refills 1.83 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=20.09 s (gesture 1, 8000 px/s): work 41.46 ms (+8.12) = touch 0.02 + demand 0.00 (0 rows) + prefetch 40.47 (24 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 0.97; within decode: switches 0.00 (0), reopens 7.51 (1), SD refills 2.09 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=20.20 s (gesture 1, 5872 px/s): work 36.49 ms (+3.16) = touch 0.02 + demand 0.00 (0 rows) + prefetch 34.93 (25 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.53; within decode: switches 0.00 (0), reopens 7.86 (1), SD refills 2.18 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=22.34 s (gesture 1, 7273 px/s): work 37.73 ms (+4.40) = touch 0.02 + demand 0.00 (0 rows) + prefetch 36.11 (31 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.59; within decode: switches 0.00 (0), reopens 8.17 (1), SD refills 2.17 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=22.44 s (gesture 1, 5391 px/s): work 34.73 ms (+1.40) = touch 0.02 + demand 0.00 (0 rows) + prefetch 32.80 (19 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.90; within decode: switches 1.97 (1), reopens 0.00 (0), SD refills 4.93 (2), 0 restores
+jview[legacy2] gesture 1: overrun t=24.51 s (gesture 1, 8000 px/s): work 42.80 ms (+9.46) = touch 0.02 + demand 0.00 (0 rows) + prefetch 41.75 (22 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 1.03; within decode: switches 0.00 (0), reopens 7.90 (1), SD refills 2.10 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=24.62 s (gesture 1, 5844 px/s): work 39.83 ms (+6.50) = touch 0.02 + demand 0.00 (0 rows) + prefetch 38.12 (22 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.68; within decode: switches 0.00 (0), reopens 8.22 (1), SD refills 2.05 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=26.66 s (gesture 1, 8670 px/s): work 34.67 ms (+1.34) = touch 0.01 + demand 0.00 (0 rows) + prefetch 16.56 (12 rows, 1 runs, 0 yields) + probes 16.96 (2) + display wait 0.00 + other 1.14; within decode: switches 2.23 (1), reopens 0.00 (0), SD refills 3.06 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=26.70 s (gesture 1, 8000 px/s): work 44.70 ms (+11.37) = touch 0.02 + demand 0.00 (0 rows) + prefetch 43.85 (29 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 0.83; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.28 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=26.77 s (gesture 1, 6399 px/s): work 40.17 ms (+6.84) = touch 0.02 + demand 0.00 (0 rows) + prefetch 38.45 (30 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.68; within decode: switches 0.00 (0), reopens 8.43 (1), SD refills 2.10 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=26.82 s (gesture 1, 5699 px/s): work 45.77 ms (+12.44) = touch 0.02 + demand 0.00 (0 rows) + prefetch 44.27 (27 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.46; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.69 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=26.86 s (gesture 1, 4999 px/s): work 34.59 ms (+1.26) = touch 0.02 + demand 0.00 (0 rows) + prefetch 33.10 (24 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.46; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.14 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=26.90 s (gesture 1, 4523 px/s): work 36.01 ms (+2.67) = touch 0.06 + demand 0.00 (0 rows) + prefetch 33.87 (22 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 2.06; within decode: switches 1.95 (1), reopens 0.00 (0), SD refills 4.18 (2), 0 restores
+jview[legacy2] gesture 1: overrun t=26.93 s (gesture 1, 4077 px/s): work 34.05 ms (+0.72) = touch 0.02 + demand 0.00 (0 rows) + prefetch 32.33 (23 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.68; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.50 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=28.83 s (gesture 1, 8670 px/s): work 36.22 ms (+2.88) = touch 0.00 + demand 0.00 (0 rows) + prefetch 17.70 (9 rows, 1 runs, 0 yields) + probes 17.34 (2) + display wait 0.00 + other 1.17; within decode: switches 2.20 (1), reopens 0.00 (0), SD refills 2.95 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=28.87 s (gesture 1, 8674 px/s): work 35.04 ms (+1.71) = touch 0.02 + demand 0.00 (0 rows) + prefetch 25.04 (15 rows, 1 runs, 0 yields) + probes 8.83 (1) + display wait 0.01 + other 1.15; within decode: switches 2.18 (1), reopens 0.00 (0), SD refills 2.92 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=28.91 s (gesture 1, 8000 px/s): work 35.24 ms (+1.91) = touch 0.02 + demand 0.00 (0 rows) + prefetch 34.41 (23 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 0.81; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 1.37 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=28.94 s (gesture 1, 7232 px/s): work 38.48 ms (+5.14) = touch 0.02 + demand 0.00 (0 rows) + prefetch 36.88 (26 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.56; within decode: switches 0.00 (0), reopens 8.52 (1), SD refills 2.04 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=28.98 s (gesture 1, 6470 px/s): work 36.80 ms (+3.47) = touch 0.06 + demand 0.00 (0 rows) + prefetch 35.37 (24 rows, 1 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 1.36; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 2.66 (1), 0 restores
+jview[legacy2] gesture 1: overrun t=29.05 s (gesture 1, 5290 px/s): work 37.51 ms (+4.18) = touch 0.02 + demand 0.00 (0 rows) + prefetch 35.65 (25 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.84; within decode: switches 0.00 (0), reopens 8.49 (1), SD refills 3.18 (2), 0 restores
+jview[legacy2] gesture 1: overrun t=31.05 s (gesture 1, 8940 px/s): work 131.07 ms (+97.74) = touch 0.00 + demand 0.00 (0 rows) + prefetch 128.80 (88 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 2.26; within decode: switches 2.06 (1), reopens 8.10 (1), SD refills 10.27 (5), 0 restores
+jview[legacy2]: t=33.54 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 34082
+jview[legacy2]: t=33.77 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 32767
+jview[legacy2] gesture 2: 67 frames in 2373 ms, 63 display updates; frame interval avg 36.0 / min 33.3 / max 122.0 ms, 5 overruns (> 33.3 ms); update interval avg 36.0 / min 33.3 / max 122.0 ms (27.8 fps); 0 lag frames; top speed 8910 px/s
+jview[legacy2] gesture 2: per frame avg/max ms: work 7.47/121.12, touch 0.01/0.03, decode 6.55/117.96 (demand 0.00, prefetch 6.55), display start 0.101, display DMA wait 0.00/0.02, strip DMA wait 0.110, cache maint 0.000, sleep 27.84 (79%)
+jview[legacy2] gesture 2: decoder: 328 MCU rows (0 demand, 328 prefetch; 1338 us/row incl. refills), 18 refills (avg 2430 / max 3145 us), slowest row 4762 us, 20 restores, 2 reopens, 114 rows discarded, 20 checkpoints (124 us each)
+jview[legacy2] gesture 2: document: 0 files probed (0.00 ms each, 0 urgent), 2 decoder session switches (0 unparks, 0.00 ms avg, max 2.36; 2 reopens after eviction, 7.95 ms avg; 0 evictions inside the look-ahead), 0 decode yields
+jview[legacy2] gesture 2: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 0/0/0.0; reopen 2/2/121.1; SD refill 8/5/121.1; decode yield 0/0/0.0; none of these 59/0/30.9; excess over 33.3 ms avg 34.16 / max 87.79 ms
+jview[legacy2] gesture 2: display: stream 8 KB chunks, 63 transfers avg 15.64 / max 21.59 ms; P waited for X 326 times (0.652 ms/transfer); paused for SD 0 times
+jview[legacy2] gesture 2: power: avg 866 mW (20 samples, max 984); active windows 866 mW (20), idle windows 0 mW (0)
+jview[legacy2] gesture 2: overrun t=33.27 s (gesture 2, 8910 px/s): work 38.11 ms (+4.78) = touch 0.00 + demand 0.00 (0 rows) + prefetch 35.48 (21 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.02 + other 2.62; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 8.03 (3), 3 restores
+jview[legacy2] gesture 2: overrun t=33.34 s (gesture 2, 7273 px/s): work 38.32 ms (+4.99) = touch 0.01 + demand 0.00 (0 rows) + prefetch 35.71 (19 rows, 3 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 2.59; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 4.88 (2), 3 restores
+jview[legacy2] gesture 2: overrun t=33.38 s (gesture 2, 6517 px/s): work 35.06 ms (+1.72) = touch 0.02 + demand 0.00 (0 rows) + prefetch 32.06 (20 rows, 4 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 2.97; within decode: switches 0.00 (0), reopens 0.00 (0), SD refills 4.77 (2), 3 restores
+jview[legacy2] gesture 2: overrun t=33.41 s (gesture 2, 5891 px/s): work 121.12 ms (+87.79) = touch 0.02 + demand 0.00 (0 rows) + prefetch 117.96 (98 rows, 4 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 3.13; within decode: switches 0.00 (0), reopens 7.90 (1), SD refills 6.92 (3), 1 restores
+jview[legacy2] gesture 2: overrun t=35.50 s (gesture 2, 3129 px/s): work 104.86 ms (+71.53) = touch 0.02 + demand 0.00 (0 rows) + prefetch 103.14 (88 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.01 + other 1.69; within decode: switches 0.00 (0), reopens 8.01 (1), SD refills 3.79 (2), 0 restores
+jview[legacy2]: t=40.72 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 32876
+jview[legacy2] gesture 3: 168 frames in 5577 ms, 161 display updates; frame interval avg 33.4 / min 33.3 / max 43.3 ms, 1 overruns (> 33.3 ms); update interval avg 34.4 / min 33.3 / max 76.6 ms (29.0 fps); 0 lag frames; top speed 3135 px/s
+jview[legacy2] gesture 3: per frame avg/max ms: work 1.81/42.86, touch 0.01/0.02, decode 1.13/41.43 (demand 0.00, prefetch 1.13), display start 0.094, display DMA wait 0.00/0.02, strip DMA wait 0.038, cache maint 0.000, sleep 31.31 (94%)
+jview[legacy2] gesture 3: decoder: 131 MCU rows (0 demand, 131 prefetch; 1455 us/row incl. refills), 5 refills (avg 2460 / max 3094 us), slowest row 4587 us, 0 restores, 0 reopens, 0 rows discarded, 6 checkpoints (160 us each)
+jview[legacy2] gesture 3: document: 0 files probed (0.00 ms each, 0 urgent), 2 decoder session switches (1 unparks, 2.01 ms avg, max 2.36; 1 reopens after eviction, 8.37 ms avg; 0 evictions inside the look-ahead), 0 decode yields
+jview[legacy2] gesture 3: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 1/0/9.3; reopen 1/1/42.9; SD refill 5/1/42.9; decode yield 0/0/0.0; none of these 163/0/29.6; excess over 33.3 ms avg 9.53 / max 9.53 ms
+jview[legacy2] gesture 3: display: stream 8 KB chunks, 161 transfers avg 15.30 / max 19.76 ms; P waited for X 522 times (0.334 ms/transfer); paused for SD 0 times
+jview[legacy2] gesture 3: power: avg 851 mW (45 samples, max 923); active windows 851 mW (45), idle windows 0 mW (0)
+jview[legacy2] gesture 3: overrun t=40.64 s (gesture 3, 3112 px/s): work 42.86 ms (+9.53) = touch 0.01 + demand 0.00 (0 rows) + prefetch 41.43 (27 rows, 2 runs, 0 yields) + probes 0.00 (0) + display wait 0.00 + other 1.42; within decode: switches 0.00 (0), reopens 8.37 (1), SD refills 2.03 (1), 0 restores
+jview[legacy2] session: 1305 frames in 44019 ms, 1091 display updates; frame interval avg 33.7 / min 33.3 / max 131.5 ms, 42 overruns (> 33.3 ms); update interval avg 38.3 / min 33.3 / max 2214.8 ms (26.1 fps); 0 lag frames; top speed 8940 px/s
+jview[legacy2] session: per frame avg/max ms: work 3.49/131.07, touch 0.01/0.06, decode 2.65/128.80 (demand 0.00, prefetch 2.65), display start 0.088, display DMA wait 0.00/0.02, strip DMA wait 0.045, cache maint 0.000, sleep 30.13 (89%)
+jview[legacy2] session: decoder: 3264 MCU rows (0 demand, 3264 prefetch; 1058 us/row incl. refills), 125 refills (avg 2181 / max 3263 us), slowest row 4762 us, 20 restores, 3 reopens, 177 rows discarded, 365 checkpoints (155 us each)
+jview[legacy2] session: document: 29 files probed (7.52 ms each, 1 urgent), 53 decoder session switches (35 unparks, 2.14 ms avg, max 2.36; 18 reopens after eviction, 7.91 ms avg; 0 evictions inside the look-ahead), 0 decode yields
+jview[legacy2] session: overruns by frame content (frames / overruns / max work ms): header probe 20/11/58.7; urgent probe 1/0/20.7; session switch 32/17/131.1; reopen 18/15/131.1; SD refill 77/42/131.1; decode yield 0/0/0.0; none of these 1222/0/33.0; excess over 33.3 ms avg 11.66 / max 97.74 ms
+jview[legacy2] session: display: stream 8 KB chunks, 1091 transfers avg 15.66 / max 28.74 ms; P waited for X 5159 times (0.684 ms/transfer); paused for SD 0 times
+jview[legacy2] session: power: avg 847 mW (349 samples, max 984); active windows 851 mW (306), idle windows 812 mW (43)
+jview[legacy2] session: ring stats: 254 runs (1 demand, 253 ahead, 0 behind), 3187 rows stored, 0 io errors; document: files [0, 29] of 43 probed (30 probes, 0 chain ends), 53 session switches, 18 reopens after eviction (44 evictions), 0 decode errors, 0 rows cleared
+jview[legacy2] session: SD 768 reads (7050 blocks), 0 retries, 0 failures, 0 CRC errors, RXSTALL in 0 attempts; direct-path panel DMA paused 0 times for SD, 0.00 ms total
+jview bench [legacy2] /tbate/c001/The Beginning After the End_c001_001.jpg: result 1
+
+jview bench [new2] /tbate/c001/The Beginning After the End_c001_001.jpg: chapter script (44 s), deadline-aware scheduling; scripted gestures: 1:slow drag up 500 px/s; 2:flick up 3100 px/s; 3:flick up 3100 px/s; 4:flick up 3100 px/s; 5:flick up 3100 px/s; 6:flick up 3100 px/s; 7:flick up 3100 px/s; 8:flick up 5000 px/s; 9:flick up 5000 px/s; 10:flick up 5000 px/s; 11:fling up 8000 px/s; 12:fling up 8000 px/s; 13:fling up 8000 px/s; 14:fling up 8000 px/s; 15:fling up 8000 px/s; 16:fling up 8000 px/s; 17:fling down 8000 px/s; 18:fling down 8000 px/s; 19:flick down 3100 px/s; 20:steady drag up 200 px/s; 21:flick up 3100 px/s;
+jview[new2] open /tbate/c001/The Beginning After the End_c001_001.jpg: 480x1296, MCU 8 px; document: file 0 of 43, files [0, 0] probed so far (rows 0 to 1296), viewport 800 rows; deadline-aware scheduling, 8 decoder sessions; ring 3822 rows (3583 KB PSRAM), checkpoints every 8 MCU rows (124 per file); open+header 4.86 ms, cache clean+invalidate 105 us (once), panel fill 1 us; first screen 100 rows decoded in 42.90 ms; panel transfer 15176 us DMA, 15480 us total incl. setup and drain (480x800, uncontended, stream) -> on screen 63.79 ms after open
+jview[new2]: t=2.60 s now in file 1 of 43 (/tbate/c001/The Beginning After the End_c001_002.jpg), document row 932
+jview[new2]: t=3.93 s now in file 2 of 43 (/tbate/c001/The Beginning After the End_c001_003.jpg), document row 2194
+jview[new2]: t=4.87 s now in file 3 of 43 (/tbate/c001/The Beginning After the End_c001_004.jpg), document row 3504
+jview[new2]: t=6.23 s now in file 4 of 43 (/tbate/c001/The Beginning After the End_c001_005.jpg), document row 4796
+jview[new2]: t=7.70 s now in file 5 of 43 (/tbate/c001/The Beginning After the End_c001_006.jpg), document row 6097
+jview[new2]: t=9.20 s now in file 6 of 43 (/tbate/c001/The Beginning After the End_c001_007.jpg), document row 7390
+jview[new2]: t=10.73 s now in file 7 of 43 (/tbate/c001/The Beginning After the End_c001_008.jpg), document row 8711
+jview[new2]: t=12.23 s now in file 8 of 43 (/tbate/c001/The Beginning After the End_c001_009.jpg), document row 10085
+jview[new2]: t=12.63 s now in file 9 of 43 (/tbate/c001/The Beginning After the End_c001_010.jpg), document row 11301
+jview[new2]: t=14.21 s now in file 10 of 43 (/tbate/c001/The Beginning After the End_c001_011.jpg), document row 12667
+jview[new2]: t=14.80 s now in file 11 of 43 (/tbate/c001/The Beginning After the End_c001_012.jpg), document row 13876
+jview[new2]: t=16.20 s now in file 12 of 43 (/tbate/c001/The Beginning After the End_c001_013.jpg), document row 15285
+jview[new2]: t=17.86 s now in file 13 of 43 (/tbate/c001/The Beginning After the End_c001_014.jpg), document row 16637
+jview[new2]: t=18.10 s now in file 14 of 43 (/tbate/c001/The Beginning After the End_c001_015.jpg), document row 17996
+jview[new2]: t=18.53 s now in file 15 of 43 (/tbate/c001/The Beginning After the End_c001_016.jpg), document row 19276
+jview[new2]: t=20.20 s now in file 16 of 43 (/tbate/c001/The Beginning After the End_c001_017.jpg), document row 20799
+jview[new2]: t=20.43 s now in file 17 of 43 (/tbate/c001/The Beginning After the End_c001_018.jpg), document row 22033
+jview[new2]: t=22.26 s now in file 18 of 43 (/tbate/c001/The Beginning After the End_c001_019.jpg), document row 23394
+jview[new2]: t=22.50 s now in file 19 of 43 (/tbate/c001/The Beginning After the End_c001_020.jpg), document row 24752
+jview[new2]: t=22.97 s now in file 20 of 43 (/tbate/c001/The Beginning After the End_c001_021.jpg), document row 26075
+jview[new2]: t=24.60 s now in file 21 of 43 (/tbate/c001/The Beginning After the End_c001_022.jpg), document row 27556
+jview[new2]: t=24.83 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 28790
+jview[new2]: t=26.66 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 30150
+jview[new2]: t=26.90 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 31509
+jview[new2]: t=27.37 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 32832
+jview[new2]: t=29.00 s now in file 26 of 43 (/tbate/c001/The Beginning After the End_c001_027.jpg), document row 34312
+jview[new2]: t=29.24 s now in file 27 of 43 (/tbate/c001/The Beginning After the End_c001_028.jpg), document row 35546
+jview[new2]: t=31.23 s now in file 26 of 43 (/tbate/c001/The Beginning After the End_c001_027.jpg), document row 35337
+jview[new2]: t=31.50 s now in file 25 of 43 (/tbate/c001/The Beginning After the End_c001_026.jpg), document row 34126
+jview[new2]: t=33.30 s now in file 24 of 43 (/tbate/c001/The Beginning After the End_c001_025.jpg), document row 32655
+jview[new2]: t=33.53 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 31436
+jview[new2]: t=34.17 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 30090
+jview[new2]: t=35.93 s now in file 21 of 43 (/tbate/c001/The Beginning After the End_c001_022.jpg), document row 28722
+jview[new2]: t=39.00 s now in file 22 of 43 (/tbate/c001/The Beginning After the End_c001_023.jpg), document row 28752
+jview[new2]: t=41.00 s now in file 23 of 43 (/tbate/c001/The Beginning After the End_c001_024.jpg), document row 30106
+jview[new2] gesture 1: 1254 frames in 41768 ms, 1207 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 34.6 / min 33.3 / max 100.0 ms (28.9 fps); 0 lag frames; top speed 8910 px/s
+jview[new2] gesture 1: per frame avg/max ms: work 3.83/32.59, touch 0.01/0.03, decode 2.93/31.36 (demand 0.00, prefetch 2.93), display start 0.105, display DMA wait 0.00/0.02, strip DMA wait 0.055, cache maint 0.000, sleep 29.39 (88%)
+jview[new2] gesture 1: decoder: 3387 MCU rows (0 demand, 3387 prefetch; 1085 us/row incl. refills), 149 refills (avg 2198 / max 3341 us), slowest row 5072 us, 50 restores, 7 reopens, 98 rows discarded, 353 checkpoints (152 us each)
+jview[new2] gesture 1: document: 28 files probed (7.55 ms each, 0 urgent), 57 decoder session switches (55 unparks, 2.12 ms avg, max 2.34; 2 reopens after eviction, 7.72 ms avg; 0 evictions inside the look-ahead), 93 decode yields
+jview[new2] gesture 1: overruns by frame content (frames / overruns / max work ms): header probe 21/0/32.0; urgent probe 0/0/0.0; session switch 53/0/32.6; reopen 2/0/28.5; SD refill 97/0/32.6; decode yield 93/0/32.6; none of these 1131/0/29.8; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview[new2] gesture 1: display: stream 8 KB chunks, 1206 transfers avg 15.71 / max 27.92 ms; P waited for X 5991 times (0.740 ms/transfer); paused for SD 0 times
+jview[new2] gesture 1: power: avg 853 mW (336 samples, max 999); active windows 853 mW (336), idle windows 0 mW (0)
+jview[new2] session: 1320 frames in 44001 ms, 1207 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 34.6 / min 33.3 / max 100.0 ms (28.9 fps); 0 lag frames; top speed 8910 px/s
+jview[new2] session: per frame avg/max ms: work 3.66/32.59, touch 0.01/0.03, decode 2.79/31.36 (demand 0.00, prefetch 2.79), display start 0.099, display DMA wait 0.00/0.02, strip DMA wait 0.053, cache maint 0.000, sleep 29.57 (89%)
+jview[new2] session: decoder: 3419 MCU rows (0 demand, 3419 prefetch; 1078 us/row incl. refills), 151 refills (avg 2190 / max 3341 us), slowest row 5072 us, 50 restores, 7 reopens, 98 rows discarded, 357 checkpoints (152 us each)
+jview[new2] session: document: 29 files probed (7.51 ms each, 1 urgent), 58 decoder session switches (56 unparks, 2.12 ms avg, max 2.34; 2 reopens after eviction, 7.72 ms avg; 0 evictions inside the look-ahead), 93 decode yields
+jview[new2] session: overruns by frame content (frames / overruns / max work ms): header probe 22/0/32.0; urgent probe 1/0/20.8; session switch 54/0/32.6; reopen 2/0/28.5; SD refill 98/0/32.6; decode yield 93/0/32.6; none of these 1196/0/29.8; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview[new2] session: display: stream 8 KB chunks, 1207 transfers avg 15.71 / max 27.92 ms; P waited for X 5991 times (0.739 ms/transfer); paused for SD 0 times
+jview[new2] session: power: avg 851 mW (352 samples, max 999); active windows 853 mW (336), idle windows 811 mW (16)
+jview[new2] session: ring stats: 301 runs (1 demand, 300 ahead, 0 behind), 3421 rows stored, 0 io errors; document: files [0, 29] of 43 probed (30 probes, 0 chain ends), 58 session switches, 2 reopens after eviction (24 evictions), 0 decode errors, 0 rows cleared
+jview[new2] session: SD 662 reads (7801 blocks), 0 retries, 0 failures, 0 CRC errors, RXSTALL in 0 attempts; direct-path panel DMA paused 0 times for SD, 0.00 ms total
+jview bench [new2] /tbate/c001/The Beginning After the End_c001_001.jpg: result 1
+disk_read count histogram: 1:2231 2:4 3-4:13 5-8:115 9-16:68 17-32:134 33-64:404 >64:0
+drv2605l_init done
+RTC: 2000-01-09 22:24:58 (weekday 1)
+INA226: bus-v: 4.392500, shunt-v: 7.400000
+rail voltages: sys rail: 4.311914, bat rail: 4.159644
+system clock: 258000000
+lv_init + display + indev done
+demo screen built, entering main loop
+
+
+/////// heavy psram reloop sequence /////
+
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+---- Closed serial port /dev/tty.usbmodem101 due to disconnection from the machine ----
+---- Reopened serial port /dev/tty.usbmodem101 ----
+rpr480 bare-metal: boot
+Dec 26 2026 01:36:41
+start up system clock: 150mhz
+overclocked, system clock now: 258mhz
+ws2818_init done
+setting color...
+color set to green-blue
+boot caused by watchdog timeout (likely PSRAM bring-up stall, see PSRAM.c)
+Bringing up PSRAM...
+PSRAM ID: kgd=0x5d eid=0x53
+psram bringup debug, psram detectpsram_brignup done, size: 8388608
+psram readback: 0x42
+nt35510_init done, system clock now: 258mhz
+cst3240_init done
+init writes done
+lis2dw12_init done
+x: 120, y: 44, z: 4150 
+sdio_sdcard_init: starting SD card init (0, 0)
+sdcard_init: ocr=0xc0ff8000 is_sdhc=1
+sdcard_init: CID MID=0x1b OID=SM PNM=ED2S5 PRV=3.0
+sdcard_init: CID raw: 1b 53 4d 45 44 32 53 35 30 93 4b 57 67 01 56 29
+sdcard_init: rca=0x59b40000 CMD3_status=0x0520
+sdcard_init: CSD ver=1 TRAN_SPEED=0x32 CCCL=0x5b5 sectors=250347520
+sdcard_init: CSD raw: 40 0e 00 32 5b 59 00 03 ba ff 7f 80 0a 40 00 0b
+sdcard_init: CMD7 reply=0x00000700
+sdcard_init: ACMD42 reply=0x00000920
+sdcard_init: CMD55 reply=0x00000920 (APP_CMD=1)
+sdcard_init: ACMD6 reply=0x00000920 (ILLEGAL_CMD=0)
+sdcard_init: CMD16 reply=0x00000900
+sdcard_init: GPIO after ACMD6/CMD16: CLK=1 CMD=1 D0=1 D1=1 D2=1 D3=1
+sdcard_init: SCR st=0 raw: 02 05 84 83 00 00 00 00
+enable_high_speed: switched to high-speed mode (43000 kHz)
+SDIO: card ready, 250347520 sectors
+Mounting sd card:
+sdio_sdcard_init: starting SD card init (0, 0)
+sdcard_init: ocr=0xc0ff8000 is_sdhc=1
+sdcard_init: CID MID=0x1b OID=SM PNM=ED2S5 PRV=3.0
+sdcard_init: CID raw: 1b 53 4d 45 44 32 53 35 30 93 4b 57 67 01 56 29
+sdcard_init: rca=0x59b40000 CMD3_status=0x0520
+sdcard_init: CSD ver=1 TRAN_SPEED=0x32 CCCL=0x5b5 sectors=250347520
+sdcard_init: CSD raw: 40 0e 00 32 5b 59 00 03 ba ff 7f 80 0a 40 00 0b
+sdcard_init: CMD7 reply=0x00000700
+sdcard_init: ACMD42 reply=0x00000920
+sdcard_init: CMD55 reply=0x00000920 (APP_CMD=1)
+sdcard_init: ACMD6 reply=0x00000920 (ILLEGAL_CMD=0)
+sdcard_init: CMD16 reply=0x00000900
+sdcard_init: GPIO after ACMD6/CMD16: CLK=1 CMD=1 D0=1 D1=1 D2=1 D3=1
+sdcard_init: SCR st=0 raw: 02 05 84 83 00 00 00 00
+enable_high_speed: switched to high-speed mode (43000 kHz)
+Mount result: 0 - 1
+FatFs cluster size: 64 sectors (32768 bytes)
+Opening dir
+Printing dir contents:
+  .Spotlight-V100
+  .fseventsd
+  testimage2-rpr.jpeg
+  ._testimage2-rpr.jpeg
+  IMG_6754 Medium.jpeg
+  ._IMG_6754 Medium.jpeg
+  Leviathen_demo.jpg
+  ._Leviathen_demo.jpg
+  After_Surviving_the_Apocalypse_I_Built_a_City_in_Another_World
+  bigcat Small.jpeg
+  ._bigcat Small.jpeg
+  Radiant_Blade_of_the_Wilderness
+  leviathen0
+  c000
+  c001
+  Shadow_Slave
+  Bones
+  tbate
+  The Extra's Academy Survival Guide
+  Reincarnated Streamer
+  Horimiya
+  omniscient-reader
+  Star-Embracing Swordmaster
+Closing link to dir
+disk_read count histogram: 1:43 2:0 3-4:0 5-8:0 9-16:0 17-32:0 33-64:0 >64:0
+drv2605l_init done
+RTC: 2000-01-11 16:53:10 (weekday 3)
+INA226: bus-v: 4.392500, shunt-v: 8.600000
+rail voltages: sys rail: 4.198316, bat rail: 4.166894
+system clock: 258000000
+lv_init + display + indev done
+file list /: 23 entries, page 1 of 1, heap in use 27 KB
+demo screen built, entering main loop
+tapped file: /Leviathen_demo.jpg, opening as jpeg viewer
+viewer document: file 2 of 4 in reading order
+jview open /Leviathen_demo.jpg: 480x4667, MCU 16 px; document: file 2 of 4, files [2, 2] probed so far (rows 0 to 4667), viewport 800 rows; deadline-aware scheduling, 8 decoder sessions; ring 3822 rows (3583 KB PSRAM), checkpoints every 8 MCU rows (124 per file); open+header 3.64 ms, cache clean+invalidate 98 us (once), panel fill 1 us; first screen 50 rows decoded in 91.11 ms; panel transfer 15224 us DMA, 15504 us total incl. setup and drain (480x800, uncontended, stream) -> on screen 110.78 ms after open
+jview gesture 1: 40 frames in 1301 ms, 36 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 35.2 / min 33.3 / max 66.7 ms (28.4 fps); 0 lag frames; top speed 1320 px/s
+jview gesture 1: per frame avg/max ms: work 3.70/28.79, touch 0.44/0.44, decode 2.80/27.73 (demand 0.00, prefetch 2.80), display start 0.099, display DMA wait 0.01/0.02, strip DMA wait 0.044, cache maint 0.000, sleep 28.74 (88%)
+jview gesture 1: decoder: 53 MCU rows (0 demand, 53 prefetch; 2115 us/row incl. refills), 5 refills (avg 2598 / max 3084 us), slowest row 4989 us, 0 restores, 0 reopens, 0 rows discarded, 6 checkpoints (147 us each)
+jview gesture 1: document: 0 files probed (0.00 ms each, 0 urgent), 1 decoder session switches (1 unparks, 2.03 ms avg, max 2.03; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 3 decode yields
+jview gesture 1: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 1/0/28.2; reopen 0/0/0.0; SD refill 4/0/28.8; decode yield 3/0/28.8; none of these 36/0/23.7; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 1: display: stream 8 KB chunks, 35 transfers avg 15.51 / max 20.22 ms; P waited for X 114 times (0.559 ms/transfer); paused for SD 0 times
+jview gesture 1: power: avg 844 mW (10 samples, max 879); active windows 844 mW (10), idle windows 0 mW (0)
+jview gesture 2: 9 frames in 267 ms, 0 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 0.0 / min 0.0 / max 0.0 ms (0.0 fps); 0 lag frames; top speed 0 px/s
+jview gesture 2: per frame avg/max ms: work 0.64/0.66, touch 0.43/0.44, decode 0.00/0.00 (demand 0.00, prefetch 0.00), display start 0.000, display DMA wait 0.00/0.00, strip DMA wait 0.000, cache maint 0.000, sleep 29.00 (98%)
+jview gesture 2: decoder: 0 MCU rows (0 demand, 0 prefetch; 0 us/row incl. refills), 0 refills (avg 0 / max 0 us), slowest row 0 us, 0 restores, 0 reopens, 0 rows discarded, 0 checkpoints (0 us each)
+jview gesture 2: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 0/0/0.0; reopen 0/0/0.0; SD refill 0/0/0.0; decode yield 0/0/0.0; none of these 9/0/0.7; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 2: display: stream 8 KB chunks, 0 transfers avg 0.00 / max 0.00 ms; P waited for X 0 times (0.000 ms/transfer); paused for SD 0 times
+jview gesture 2: power: avg 802 mW (2 samples, max 803); active windows 802 mW (2), idle windows 0 mW (0)
+jview session: 111 frames in 3669 ms, 36 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 35.2 / min 33.3 / max 66.7 ms (28.4 fps); 0 lag frames; top speed 1320 px/s
+jview session: per frame avg/max ms: work 2.95/29.93, touch 0.44/0.52, decode 2.12/29.21 (demand 0.00, prefetch 2.12), display start 0.036, display DMA wait 0.00/0.02, strip DMA wait 0.029, cache maint 0.000, sleep 29.99 (91%)
+jview session: decoder: 109 MCU rows (0 demand, 109 prefetch; 2163 us/row incl. refills), 11 refills (avg 2445 / max 3084 us), slowest row 4989 us, 0 restores, 0 reopens, 0 rows discarded, 12 checkpoints (147 us each)
+jview session: document: 2 files probed (5.01 ms each, 2 urgent), 3 decoder session switches (3 unparks, 1.51 ms avg, max 2.03; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 6 decode yields
+jview session: overruns by frame content (frames / overruns / max work ms): header probe 1/0/28.2; urgent probe 1/0/28.2; session switch 3/0/28.8; reopen 0/0/0.0; SD refill 9/0/29.9; decode yield 6/0/29.9; none of these 102/0/23.7; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview session: display: stream 8 KB chunks, 36 transfers avg 15.50 / max 20.22 ms; P waited for X 114 times (0.543 ms/transfer); paused for SD 0 times
+jview session: power: avg 818 mW (29 samples, max 879); active windows 835 mW (14), idle windows 803 mW (15)
+jview session: ring stats: 14 runs (1 demand, 9 ahead, 4 behind), 159 rows stored, 0 io errors; document: files [1, 2] of 4 probed (3 probes, 1 chain ends), 3 session switches, 0 reopens after eviction (0 evictions), 0 decode errors, 0 rows cleared
+jview session: SD 28 reads (731 blocks), 0 retries, 0 failures, 0 CRC errors, RXSTALL in 0 attempts; direct-path panel DMA paused 0 times for SD, 0.00 ms total
+jpeg viewer /Leviathen_demo.jpg: exit 0
+tapped file: /Leviathen_demo.jpg, opening as jpeg viewer
+viewer document: file 2 of 4 in reading order
+jview open /Leviathen_demo.jpg: 480x4667, MCU 16 px; document: file 2 of 4, files [2, 2] probed so far (rows 0 to 4667), viewport 800 rows; deadline-aware scheduling, 8 decoder sessions; ring 3822 rows (3583 KB PSRAM), checkpoints every 8 MCU rows (124 per file); open+header 3.76 ms, cache clean+invalidate 98 us (once), panel fill 1 us; first screen 50 rows decoded in 91.11 ms; panel transfer 15156 us DMA, 15439 us total incl. setup and drain (480x800, uncontended, stream) -> on screen 110.83 ms after open
+jview gesture 1: 97 frames in 3201 ms, 80 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 38.8 / min 33.3 / max 100.0 ms (25.8 fps); 0 lag frames; top speed 3180 px/s
+jview gesture 1: per frame avg/max ms: work 4.40/31.36, touch 0.44/0.44, decode 3.49/30.09 (demand 0.00, prefetch 3.49), display start 0.090, display DMA wait 0.01/0.02, strip DMA wait 0.046, cache maint 0.000, sleep 28.51 (86%)
+jview gesture 1: decoder: 170 MCU rows (0 demand, 170 prefetch; 1992 us/row incl. refills), 13 refills (avg 2540 / max 3088 us), slowest row 4989 us, 0 restores, 0 reopens, 0 rows discarded, 21 checkpoints (149 us each)
+jview gesture 1: document: 0 files probed (0.00 ms each, 0 urgent), 1 decoder session switches (1 unparks, 2.02 ms avg, max 2.02; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 8 decode yields
+jview gesture 1: overruns by frame content (frames / overruns / max work ms): header probe 0/0/0.0; urgent probe 0/0/0.0; session switch 1/0/28.2; reopen 0/0/0.0; SD refill 11/0/31.4; decode yield 8/0/31.4; none of these 86/0/26.0; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview gesture 1: display: stream 8 KB chunks, 79 transfers avg 15.49 / max 19.38 ms; P waited for X 261 times (0.531 ms/transfer); paused for SD 0 times
+jview gesture 1: power: avg 857 mW (26 samples, max 970); active windows 857 mW (26), idle windows 0 mW (0)
+jview session: 111 frames in 3670 ms, 80 display updates; frame interval avg 33.3 / min 33.3 / max 33.3 ms, 0 overruns (> 33.3 ms); update interval avg 38.8 / min 33.3 / max 100.0 ms (25.8 fps); 0 lag frames; top speed 3180 px/s
+jview session: per frame avg/max ms: work 5.14/31.36, touch 0.44/0.44, decode 4.17/30.09 (demand 0.00, prefetch 4.17), display start 0.079, display DMA wait 0.00/0.02, strip DMA wait 0.056, cache maint 0.000, sleep 27.82 (84%)
+jview session: decoder: 226 MCU rows (0 demand, 226 prefetch; 2047 us/row incl. refills), 19 refills (avg 2469 / max 3088 us), slowest row 4989 us, 0 restores, 0 reopens, 0 rows discarded, 27 checkpoints (149 us each)
+jview session: document: 2 files probed (5.01 ms each, 2 urgent), 3 decoder session switches (3 unparks, 1.51 ms avg, max 2.02; 0 reopens after eviction, 0.00 ms avg; 0 evictions inside the look-ahead), 11 decode yields
+jview session: overruns by frame content (frames / overruns / max work ms): header probe 1/0/28.5; urgent probe 1/0/28.5; session switch 3/0/28.7; reopen 0/0/0.0; SD refill 16/0/31.4; decode yield 11/0/31.4; none of these 95/0/26.0; excess over 33.3 ms avg 0.00 / max 0.00 ms
+jview session: display: stream 8 KB chunks, 80 transfers avg 15.48 / max 19.38 ms; P waited for X 261 times (0.524 ms/transfer); paused for SD 0 times
+jview session: power: avg 856 mW (28 samples, max 970); active windows 857 mW (27), idle windows 812 mW (1)
+jview session: ring stats: 26 runs (1 demand, 21 ahead, 4 behind), 276 rows stored, 0 io errors; document: files [1, 2] of 4 probed (3 probes, 1 chain ends), 3 session switches, 0 reopens after eviction (0 evictions), 0 decode errors, 0 rows cleared
+jview session: SD 44 reads (1243 blocks), 0 retries, 0 failures, 0 CRC errors, RXSTALL in 0 attempts; direct-path panel DMA paused 0 times for SD, 0.00 ms total
+jpeg viewer /Leviathen_demo.jpg: exit 0

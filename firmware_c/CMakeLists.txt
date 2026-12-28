@@ -109,6 +109,8 @@ add_executable(rpr480_bare
     src/jpeg_var_decoder.c
     src/jpeg_count_decoder.c
     src/jpeg_profile.c
+    src/usb_drive.c
+    src/usb_descriptors.c
     src/fatfs/ff.c
     src/fatfs/ffunicode.c
     src/fatfs/diskio.c
@@ -137,6 +139,7 @@ target_link_libraries(rpr480_bare
     hardware_watchdog
     hardware_vreg
     pico_multicore
+    tinyusb_device
     lvgl
 )
 
@@ -152,6 +155,20 @@ target_link_options(rpr480_bare PRIVATE
 # been accessed all project (USB REPL in the MicroPython build).
 pico_enable_stdio_usb(rpr480_bare 1)
 pico_enable_stdio_uart(rpr480_bare 0)
+
+# The SD card as a USB drive next to the serial port (src/usb_drive.c): the
+# app links tinyusb_device itself and supplies tusb_config.h and the composite
+# descriptors (src/usb_descriptors.c). Linking TinyUSB directly turns off
+# pico_stdio_usb's defaults for that case; these keep its behaviour as before:
+# it still calls tusb_init(), runs tud_task() from its background IRQ, and
+# keeps the 1200-baud and picotool resets into BOOTSEL.
+target_compile_definitions(rpr480_bare PRIVATE
+    PICO_STDIO_USB_ENABLE_TINYUSB_INIT=1
+    PICO_STDIO_USB_ENABLE_IRQ_BACKGROUND_TASK=1
+    PICO_STDIO_USB_ENABLE_RESET_VIA_BAUD_RATE=1
+    PICO_STDIO_USB_ENABLE_RESET_VIA_VENDOR_INTERFACE=1
+    PICO_STDIO_USB_USE_DEFAULT_DESCRIPTORS=0
+)
 
 # PSRAM warm-reset soak test (src/main.c PSRAM_REBOOT_TEST): boots per
 # power-on, off unless configured, e.g. cmake -DPSRAM_REBOOT_TEST=20 ..

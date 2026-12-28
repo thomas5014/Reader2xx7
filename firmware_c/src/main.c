@@ -60,6 +60,7 @@
 #include "jpeg_viewer.h"
 #include "psram_feed.h"
 #include "jpeg_prof.h"
+#include "usb_drive.h"
 #include "ff.h"
 #include "diskio.h"
 
@@ -149,6 +150,7 @@ static int natcmp(const char *a, const char *b) {
 }
 
 static FATFS fs;
+static bool s_fs_mounted;   // FatFs mounted on the device (not while the card is a USB drive)
 
 // Set to 1 to run the boot-time SDIO/copy/FatFs benchmarks below. Off by
 // default: compiling them out also tests whether their presence shifted
@@ -929,9 +931,15 @@ static void read_dir(void) {
     row_count = 0;
     row_truncated = false;
     list_page = 0;
+    if (!s_fs_mounted) {
+        printf("file list: no filesystem mounted\n");
+        return;
+    }
     if (f_opendir(&fs, &dir, cur_path) != FR_OK) {
         printf("file list: can't open %s\n", cur_path);
-        return;
+        if (strcmp(cur_path, "/") == 0) return;
+        strcpy(cur_path, "/");   // e.g. the folder was removed over USB
+        if (f_opendir(&fs, &dir, cur_path) != FR_OK) return;
     }
     size_t used = 0;
     while (f_readdir(&dir, &fno) == FR_OK && fno.fname[0]) {
@@ -992,6 +1000,154 @@ static void build_file_list(lv_obj_t *lst) {
 }
 
 
+// ── SD card as a USB drive (usb_drive.c) ──────────────────────────────
+// The card belongs to either the device or the computer (see usb_drive.h).
+// Tapping "USB drive" hands it to the computer: FatFs is unmounted, a screen
+// replaces the browser, and the computer sees a removable disk. Ejecting it
+// on the computer (or unplugging) brings it back: remount, browser rebuilt.
+// USB_DRIVE_AUTO_SHARE 1 shares it as soon as a computer connects instead --
+// off by default because the board is usually plugged in for its serial log,
+// which would take the card away from the viewer at every boot.
+#define USB_DRIVE_AUTO_SHARE 0
+#define USB_GONE_MS 1500   // host unconfigured this long while shared = unplugged (not a bus reset)
+
+static lv_obj_t *usb_screen, *usb_status, *usb_btn_label;
+static usb_drive_stats_t s_usb_shown;
+
+static void usb_status_show(bool force) {
+    usb_drive_stats_t st;
+    usb_drive_get_stats(&st);
+    if (!force && !memcmp(&st, &s_usb_shown, sizeof st)) return;   // no redraw while nothing changed
+    s_usb_shown = st;
+    lv_label_set_text_fmt(usb_status,
+                          "The SD card is shared with the computer.\n\n"
+                          "Read %lu.%lu MB, written %lu.%lu MB%s\n\n"
+                          "Eject the drive on the computer to use the card here again.",
+                          (unsigned long)(st.read_bytes >> 20), (unsigned long)((st.read_bytes & 0xFFFFF) * 10 >> 20),
+                          (unsigned long)(st.written_bytes >> 20),
+                          (unsigned long)((st.written_bytes & 0xFFFFF) * 10 >> 20),
+                          st.read_errors || st.write_errors ? " (SD errors!)" : "");
+}
+
+static void usb_status_timer_cb(lv_timer_t *t) {
+    (void)t;
+    if (usb_drive_shared()) usb_status_show(false);
+}
+
+static void usb_share_stop(const char *why);
+
+static void usb_stop_btn_cb(lv_event_t *e) {
+    (void)e;
+    usb_share_stop("stopped on the device");
+}
+
+static void build_usb_screen(void) {
+    usb_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(usb_screen, lv_color_hex(0x101418), 0);
+
+    lv_obj_t *title = lv_label_create(usb_screen);
+    lv_obj_set_style_text_font(title, &lv_font_montserrat_24, 0);
+    lv_obj_set_style_text_color(title, lv_color_hex(0xE8ECF0), 0);
+    lv_label_set_text(title, LV_SYMBOL_USB " USB drive");
+    lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 60);
+
+    usb_status = lv_label_create(usb_screen);
+    lv_obj_set_style_text_font(usb_status, &lv_font_montserrat_24, 0);
+    lv_obj_set_style_text_color(usb_status, lv_color_hex(0xE8ECF0), 0);
+    lv_obj_set_width(usb_status, 420);
+    lv_label_set_long_mode(usb_status, LV_LABEL_LONG_WRAP);
+    lv_obj_align(usb_status, LV_ALIGN_TOP_MID, 0, 140);
+
+    lv_obj_t *btn = lv_button_create(usb_screen);
+    lv_obj_set_size(btn, 300, 80);
+    lv_obj_align(btn, LV_ALIGN_BOTTOM_MID, 0, -120);
+    lv_obj_t *lbl = lv_label_create(btn);
+    lv_obj_set_style_text_font(lbl, &lv_font_montserrat_24, 0);
+    lv_label_set_text(lbl, "Stop sharing");
+    lv_obj_center(lbl);
+    lv_obj_add_event_cb(btn, usb_stop_btn_cb, LV_EVENT_CLICKED, NULL);
+
+    lv_obj_t *note = lv_label_create(usb_screen);
+    lv_obj_set_style_text_color(note, lv_color_hex(0xA0A8B0), 0);
+    lv_obj_set_width(note, 420);
+    lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
+    lv_label_set_text(note, "Only after ejecting: stopping while the computer still has the drive open can lose "
+                            "what it was writing.");
+    lv_obj_align(note, LV_ALIGN_BOTTOM_MID, 0, -50);
+
+    lv_timer_create(usb_status_timer_cb, 1000, NULL);
+}
+
+static void usb_share_start(void) {
+    if (usb_drive_shared()) return;
+    if (!usb_drive_host_connected()) {
+        printf("usb drive: no computer connected\n");
+        if (usb_btn_label) lv_label_set_text(usb_btn_label, "No computer");
+        return;
+    }
+    if (sdio_sdcard_sector_count() == 0) {   // the card never came up
+        printf("usb drive: no SD card\n");
+        if (usb_btn_label) lv_label_set_text(usb_btn_label, "No SD card");
+        return;
+    }
+    f_umount(&fs);   // nothing is open at the browser; the device stays off the card from here
+    s_fs_mounted = false;
+    usb_drive_share(true);
+    if (!usb_screen) build_usb_screen();
+    usb_status_show(true);
+    lv_screen_load(usb_screen);
+    if (usb_btn_label) lv_label_set_text(usb_btn_label, LV_SYMBOL_USB " USB drive");
+    printf("usb drive: SD card shared with the computer (%lu sectors)\n", (unsigned long)sdio_sdcard_sector_count());
+}
+
+static void usb_share_stop(const char *why) {
+    if (!usb_drive_shared()) return;
+    usb_drive_share(false);   // from here the MSC callbacks report "no medium" and leave the card alone
+    usb_drive_stats_t st;
+    usb_drive_get_stats(&st);
+    FRESULT r = f_mount(&fs);
+    s_fs_mounted = r == FR_OK;
+    printf("usb drive: card back on the device (%s): %lu KB read, %lu KB written, %lu read / %lu write errors; "
+           "remount %d\n",
+           why, (unsigned long)(st.read_bytes >> 10), (unsigned long)(st.written_bytes >> 10),
+           (unsigned long)st.read_errors, (unsigned long)st.write_errors, (int)r);
+    lv_screen_load(demo_screen);
+    build_file_list(file_list);   // the computer may have changed the folder
+}
+
+static void usb_btn_cb(lv_event_t *e) {
+    (void)e;
+    usb_share_start();
+}
+
+// Main loop: gives the card back when the computer ejects it or goes away.
+static void usb_drive_poll(void) {
+#if USB_DRIVE_AUTO_SHARE
+    static bool was_connected;
+#endif
+    static uint32_t gone_since;
+    bool conn = usb_drive_host_connected();
+    uint32_t now = to_ms_since_boot(get_absolute_time());
+    if (usb_drive_shared()) {
+        if (usb_drive_ejected()) {
+            usb_share_stop("ejected by the computer");
+        } else if (conn) {
+            gone_since = 0;
+        } else if (!gone_since) {
+            gone_since = now | 1;
+        } else if (now - gone_since >= USB_GONE_MS) {
+            gone_since = 0;
+            usb_share_stop("USB disconnected");
+        }
+    }
+#if USB_DRIVE_AUTO_SHARE
+    else if (conn && !was_connected && lv_screen_active() == demo_screen) {
+        usb_share_start();
+    }
+    was_connected = conn;
+#endif
+}
+
 static void build_demo_screen(void) {
     lv_obj_t *scr = lv_screen_active();
     demo_screen = scr;   // tap target for the image viewer's "back" handler
@@ -1028,6 +1184,15 @@ static void build_demo_screen(void) {
     lv_obj_t *sw = lv_switch_create(scr);
     lv_obj_align(sw, LV_ALIGN_TOP_MID, 0, 540);
 
+    // Hands the SD card to a connected computer as a USB drive
+    lv_obj_t *usb_btn = lv_button_create(scr);
+    lv_obj_set_size(usb_btn, 170, 60);
+    lv_obj_align(usb_btn, LV_ALIGN_TOP_LEFT, 20, 525);
+    usb_btn_label = lv_label_create(usb_btn);
+    lv_label_set_text(usb_btn_label, LV_SYMBOL_USB " USB drive");
+    lv_obj_center(usb_btn_label);
+    lv_obj_add_event_cb(usb_btn, usb_btn_cb, LV_EVENT_CLICKED, NULL);
+    
     // Test list, no functionality
     lv_obj_t *lst = lv_list_create(scr);
     file_list = lst;
@@ -1226,6 +1391,7 @@ int main(void) {
         // Creating/Mounting file system
         printf("Mounting sd card:\n");
         FRESULT result = f_mount(&fs);
+        s_fs_mounted = result == FR_OK;
         printf("Mount result: %d - %d\n",result,result==FR_OK);
         printf("FatFs cluster size: %u sectors (%lu bytes)\n",
                (unsigned)fs.csize, (unsigned long)fs.csize * 512UL);
@@ -1385,6 +1551,7 @@ int main(void) {
     while (true) {
         uint32_t next_ms = lv_timer_handler();
         check_flush_state(disp);
+        usb_drive_poll();
 #if VIEWER_SCROLL
         if (s_view_pending) {
             s_view_pending = false;
