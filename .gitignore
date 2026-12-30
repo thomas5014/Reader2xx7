@@ -12,3 +12,10 @@
 /lvgl_vscode_project_basicUI1/
 /mpy_firmwares/
 /recovered_filesystem/
+
+# macOS Finder metadata
+.DS_Store
+# KiCad: lock files, per-user view settings, local history snapshots
+*.lck
+*.kicad_prl
+.history/
